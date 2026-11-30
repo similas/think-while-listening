@@ -41,9 +41,19 @@ Per condition (guarded, unguarded), on the selection set:
   oracle's or LA-2's counts, seed 0): its g and the bootstrap CI's width, the
   smallest distance from a bar the design resolves.
 
+ANOTHER CORPUS (--corpus, from 2026-11-30): the same lines over every file of
+another corpus of step 1's labels, with no selection filter. Ali's answer Q3
+(a) on the v2 scaffold: v2's tau is chosen on librispeech-test-clean against
+LA-2's false-commit rate there under this counting, "logged first by a
+committed script". On another corpus the lines are over that corpus; its
+bars and POWER are descriptive (no prediction is registered there), and its
+ANCHORS line's LA-2 false-commit rate is the limit v2's tau is chosen
+against. Without --corpus, or with --corpus mqa-single_step, the script is
+as it was (the selection set of mqa-single_step).
+
 Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 
-    step2_anchors.py [--labels results/raw/commit_labels/num] [--log FILE]
+    step2_anchors.py [--labels results/raw/commit_labels/num] [--corpus NAME] [--log FILE]
 """
 
 from __future__ import annotations
@@ -207,6 +217,7 @@ def lines_for(files: list[File], cond: str) -> list[str]:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--labels", type=Path, default=Path("results/raw/commit_labels/num"))
+    p.add_argument("--corpus", default=CORPUS, help="default: the selection set's corpus")
     p.add_argument("--log", type=Path, default=None)
     args = p.parse_args()
     build = subprocess.run(
@@ -217,8 +228,8 @@ def main() -> None:
     ).stdout.strip()
     if args.log and build.endswith("-dirty"):
         raise SystemExit(f"build {build} is dirty: a logged run needs a clean tree")
-    rows_path = args.labels / f"{CORPUS}.parquet"
-    utts_path = args.labels / f"{CORPUS}.utterances.parquet"
+    rows_path = args.labels / f"{args.corpus}.parquet"
+    utts_path = args.labels / f"{args.corpus}.utterances.parquet"
     replay = provenance(rows_path)["settings"]["replay"]  # type: ignore[index]
     tail_guard = float(replay["tail_guard_s"])
     lines = [f"# step2_anchors.py build {build}; {' '.join(sys.argv[1:])}"]
@@ -234,8 +245,10 @@ def main() -> None:
     utts = [
         u
         for u in pq.read_table(utts_path, columns=["utt", "turns"]).to_pylist()
-        if int(str(u["utt"]).split(":")[-1]) >= SELECTION_FROM
+        if args.corpus != CORPUS or int(str(u["utt"]).split(":")[-1]) >= SELECTION_FROM
     ]
+    if args.corpus != CORPUS:  # the selection set's log stays as it was
+        lines.append(f"# corpus {args.corpus}: {len(utts)} files, no selection filter")
     for cond, guarded in (("guarded (scored)", True), ("unguarded (sensitivity)", False)):
         files = [file_counts(u, guarded, tail_guard, labels.get(str(u["utt"]), {})) for u in utts]
         lines += lines_for(files, cond)
