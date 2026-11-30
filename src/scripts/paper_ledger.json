@@ -505,5 +505,41 @@
   ],
   "qualifier": "scored again on the retrained model (Ali, 2026-11-24); the first model's beside: lag median +2.454 s [+2.451, +2.463], n=6170 words; ECE 0.0154 [0.0116, 0.0201], n=22871 rows; (c) offline, off-policy and in-sample, as registered; the secondary (L63_R200_text, seed 2, tau* 0.65) has no closed loop, and both CIs also lie above 0",
   "notes": "The first model's scoring: 2026-11-24 — STEP 2 SCORED (the primary, offline, in-sample): g = 0.6255 [0.5806, 0.6691] at tau* 0.64, HOLDS; lag MET, calibration MET; without the guard, tau* re-chosen at LA-2's unguarded limit, g is 0.2176 [0.1577, 0.2753] (0.6254 at the guarded tau*); the retrained model's scoring: 2026-11-25 — STEP 2, THE RETRAINED MODEL SCORED (offline, in-sample, off-policy; reported beside: its verdict is the closed loop's): L15_R600_text, seed 0, tau* 0.66; g = 0.6056 [0.5579, 0.6512]; lag MET, calibration MET"
+ },
+ {
+  "id": "v2",
+  "prediction": "The learned committer after three on-policy rounds on test-clean, under the v2 rule (tail guard + word-boundary snapping), on its own stream over the 574 selection files (median of three seeds' loops): g_cl >= 0.5; HOLDS if the CI lies entirely above 0.5; MEETS if the point >= 0.5 and the CI includes it; BELOW PREDICTION, NOT FALSIFIED if the point < 0.5 and the CI reaches above 0.25; FALSIFIED if the CI lies entirely below 0.25; NOT MET ON PRECISION if the loop's false-commit CI lies entirely above LA-2's 0.0458",
+  "registered": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
+  "scored": null,
+  "verdict": "PENDING",
+  "corrections": [],
+  "notes": ""
+ },
+ {
+  "id": "v2 mechanism",
+  "prediction": "After a commit, the share of offers whose prefix stops at the first word falls from 0.5714 [0.5346, 0.6069] (run (2)) to <= 0.30 on the verdict loops; FALSIFIED if its CI lies entirely above 0.45",
+  "registered": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
+  "scored": null,
+  "verdict": "PENDING",
+  "corrections": [],
+  "notes": ""
+ },
+ {
+  "id": "v2 convergence",
+  "prediction": "Across rounds, the gap between each round's off-policy correct-committed fraction and its closed-loop fraction on test-clean shrinks monotonically and is <= 0.05 by round 3; FALSIFIED if the round-3 gap's CI lies entirely above 0.10",
+  "registered": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
+  "scored": null,
+  "verdict": "PENDING",
+  "corrections": [],
+  "notes": ""
+ },
+ {
+  "id": "v2 (lag, calibration)",
+  "prediction": "On the verdict loop's own stream: lag, median >= 1.0 s earlier than LA-2 on words both commit, MET if the CI lies entirely above 1.0 s; calibration, ECE <= 0.05 from the loop's recorded P, MET if the CI lies entirely at or below 0.05",
+  "registered": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
+  "scored": null,
+  "verdict": "PENDING",
+  "corrections": [],
+  "notes": ""
  }
 ]
