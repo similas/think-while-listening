@@ -61,11 +61,12 @@ from collections import defaultdict
 from pathlib import Path
 
 import lightgbm as lgb
+import numpy as np
 import pyarrow.parquet as pq
 
 from scripts.la_operating_point import BOOT, provenance
 from scripts.step2_train import features, read_rows
-from twl.step2_count import Counts, count_prepared, prepare_turn
+from twl.step2_count import Counts, Prepared, count_prepared, prepare_turn
 from twl.step2_rules import rate
 from twl.step2_v2 import GUARD_S, choose_tau, v2_decide
 
@@ -113,6 +114,48 @@ def stream_of(models: Path) -> tuple[Path, str]:
     return Path(str(ops[-1]["dir"])), ONPOLICY_STEM
 
 
+def relabel_header(d: Path) -> dict[str, object]:
+    """A relabel's header: its jsonl's first line."""
+    with (d / f"{ONPOLICY_STEM}.jsonl").open() as fh:
+        h: dict[str, object] = json.loads(fh.readline())["header"]
+    return h
+
+
+def lineage(models: Path, r: int, config: str) -> list[Path]:
+    """Stop unless models is M(r), the registered rounds' fit (4f473db): M(0) is
+    the retrained model; M(r), r >= 1, was fit on M(0)'s on-policy directory
+    (65d5683's) and S(1), ..., S(r) in that order, each S(j) a clean, full v2
+    relabel by M(j-1)'s model file, M(j-1) itself of this lineage. Returns
+    [S(1), ..., S(r)]."""
+    if r == 0:
+        if models.resolve() != M0[0].resolve():
+            raise SystemExit(f"{models} is not M(0), {M0[0]}")
+        return []
+    ops = json.loads((models / "manifest.json").read_text()).get("onpolicy") or []
+    ops = [ops] if isinstance(ops, dict) else ops
+    dirs = [Path(str(o["dir"])) for o in ops]
+    op0 = json.loads((M0[0] / "manifest.json").read_text())["onpolicy"]["dir"]
+    if len(dirs) != r + 1 or dirs[0].resolve() != Path(str(op0)).resolve():
+        raise SystemExit(f"{models}: on-policy directories {dirs}, not 65d5683's then S(1..{r})")
+    for j, sj in enumerate(dirs[1:], 1):
+        h = relabel_header(sj)
+        argv = [str(x) for x in h["args"]]  # type: ignore[attr-defined]
+        prev = Path(flag(argv, "--models")[0])
+        seed = int(str(h["seed"]))
+        mf = prev / "models" / f"{config}_s{seed}.txt"
+        if (
+            not h.get("v2")
+            or str(h["build"]).endswith("-dirty")
+            or h.get("limit")
+            or h.get("config") != config
+            or h["model_sha256"] != sha(mf)
+        ):
+            raise SystemExit(f"S({j}) {sj}: not a clean, full v2 relabel by {mf}")
+        if lineage(prev, j - 1, config) != dirs[1:j]:
+            raise SystemExit(f"S({j}) {sj}: its model {prev} is not M({j - 1}) of this lineage")
+    return dirs[1:]
+
+
 def chosen_tau(tau_log: Path, models: Path, config: str, seed: int) -> tuple[float, Path, str]:
     """A clean step2_v2_tau.py log's tau for config_s{seed}, checked: the same
     --models (resolved), no STOP line, and chosen on the stream the registration
@@ -140,6 +183,62 @@ def sha(path: Path) -> str:
 def pct(vals: list[float]) -> tuple[float, float]:
     v = sorted(x for x in vals if x == x)
     return v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1]
+
+
+def load_stream(
+    d: Path, stem: str, held: set[str]
+) -> tuple[list[str], dict[str, list[Prepared]], dict[str, np.ndarray]]:
+    """A stream's held-out files: their utt ids in order, their prepared turns
+    (guarded) and their rows."""
+    utts = [
+        u
+        for u in pq.read_table(
+            d / f"{stem}.utterances.parquet", columns=["utt", "turns"]
+        ).to_pylist()
+        if str(u["utt"]) in held
+    ]
+    prep = {str(u["utt"]): [prepare_turn(t, guarded=True) for t in u["turns"]] for u in utts}
+    r = read_rows(d, stem)
+    keep = np.array([str(u) in held for u in r["utt"]], dtype=bool)
+    return sorted(prep), prep, {k: v[keep] for k, v in r.items()}
+
+
+def predict_p(
+    models: Path, config: str, seed: int, rows: dict[str, np.ndarray], text: bool
+) -> dict[str, dict[tuple[int, int, int], float]]:
+    """The model's P on the rows, by utt and (turn, hyp_index, word_index)."""
+    booster = lgb.Booster(model_file=str(models / "models" / f"{config}_s{seed}.txt"))
+    pr = booster.predict(features(rows, text))
+    p: dict[str, dict[tuple[int, int, int], float]] = defaultdict(dict)
+    for u, k, h, i, q in zip(
+        rows["utt"], rows["turn"], rows["hyp_index"], rows["word_index"], pr, strict=True
+    ):
+        p[str(u)][(int(k), int(h), int(i))] = float(q)
+    return p
+
+
+def counts_at(
+    order: list[str],
+    prep: dict[str, list[Prepared]],
+    p: dict[str, dict[tuple[int, int, int], float]],
+    tau: float,
+) -> list[Counts]:
+    """Per file, in order: the v2 rule off-policy at tau (v2_decide), counted as
+    step 2 counts (guarded, with memory)."""
+    out = []
+    for u in order:
+        c = Counts()
+        for k, pt in enumerate(prep[u]):
+            issued = {h: iss for h, iss, _ce, _f, _un, _al in pt.hyps}
+            dec = v2_decide(
+                lambda h, i, u=u, k=k: p[u].get((k, h, i)),
+                tau,
+                lambda h, issued=issued: issued[h],
+                GUARD_S,
+            )
+            c.add(count_prepared(pt, dec))
+        out.append(c)
+    return out
 
 
 def main() -> None:
@@ -207,36 +306,20 @@ def main() -> None:
     ops = manifest.get("onpolicy") or []
     ops = [ops] if isinstance(ops, dict) else ops
     source = next((str(o["source"]) for o in ops if Path(str(o["dir"])) == d), "step1")
-    utts = [
-        u
-        for u in pq.read_table(utts_path, columns=["utt", "turns"]).to_pylist()
-        if str(u["utt"]) in held
-    ]
-    if len(utts) != len(held):
-        raise SystemExit(f"the stream holds {len(utts)} of the {len(held)} held-out files")
+    order, prep, rows = load_stream(d, stem, held)
+    if len(order) != len(held):
+        raise SystemExit(f"the stream holds {len(order)} of the {len(held)} held-out files")
     say(
-        f"VALIDITY: {args.models}'s held-out files are {args.held_out}'s; {len(utts)} held-out "
+        f"VALIDITY: {args.models}'s held-out files are {args.held_out}'s; {len(order)} held-out "
         f"{CORPUS} files in the stream {d}/{stem}; THE LIMIT, LA-2 on them (step 1's stream, "
         f"{args.anchors}): {bad}/{n} = {limit:.4f}; tail guard {GUARD_S} s"
     )
 
-    # ---- the files: prepared turns, issue times, rows
-    prep = {str(u["utt"]): [prepare_turn(t, guarded=True) for t in u["turns"]] for u in utts}
-    order = sorted(prep)
-    r = read_rows(d, stem)
-    keep = [str(u) in held for u in r["utt"]]
-    rows = {k: v[keep] for k, v in r.items()}
     cfg = next(c for c in manifest["configs"] if c["name"] == args.config)
     rng = random.Random(0)
     dr = [[rng.randrange(len(order)) for _ in order] for _ in range(BOOT)]
     for seed in args.seeds:
-        booster = lgb.Booster(model_file=str(args.models / "models" / f"{args.config}_s{seed}.txt"))
-        pr = booster.predict(features(rows, bool(cfg["text"])))
-        p: dict[str, dict[tuple[int, int, int], float]] = defaultdict(dict)
-        for u, k, h, i, q in zip(
-            rows["utt"], rows["turn"], rows["hyp_index"], rows["word_index"], pr, strict=True
-        ):
-            p[str(u)][(int(k), int(h), int(i))] = float(q)
+        p = predict_p(args.models, args.config, seed, rows, bool(cfg["text"]))
         ho = [
             r
             for r in pq.read_table(
@@ -264,19 +347,7 @@ def main() -> None:
         per_tau: dict[float, list[Counts]] = {}
         points = []
         for tau in GRID:
-            per_file = []
-            for u in order:
-                c = Counts()
-                for k, pt in enumerate(prep[u]):
-                    issued = {h: iss for h, iss, _ce, _f, _un, _al in pt.hyps}
-                    dec = v2_decide(
-                        lambda h, i, u=u, k=k, p=p: p[u].get((k, h, i)),
-                        tau,
-                        lambda h, issued=issued: issued[h],
-                        GUARD_S,
-                    )
-                    c.add(count_prepared(pt, dec))
-                per_file.append(c)
+            per_file = counts_at(order, prep, p, tau)
             per_tau[tau] = per_file
             words = sum(c.words for c in per_file)
             corr = sum(c.correct_words for c in per_file)

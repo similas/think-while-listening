@@ -110,3 +110,20 @@ def test_a_record_that_fails_a_check_raises(change) -> None:  # type: ignore[no-
     change(h)
     with pytest.raises(ValueError):
         offers_of_turn(turn(h), TAU)
+
+
+def test_a_guard_at_or_before_the_first_scored_word_is_guard_first() -> None:
+    # v2 records: h1's guard falls on its first word (index 0); h2's after it
+    h1 = hyp(FINAL[:3], [0, 0, 0], 0.0, 1.0, [0.9, 0.9, 0.9], 3, [])
+    h1["guard"] = 0
+    h2 = hyp(FINAL[:3], [0, 0, 0], 0.0, 1.2, [0.9, 0.9, 0.9], 3, [0])
+    h2["guard"] = 1
+    got = [(o.stop, o.guard_first) for o in offers_of_turn(turn(h1, h2), TAU)]
+    assert got == [("END", True), ("END", False)]
+    # a record without a guard (run (2), the segment loop) is never guard first
+    assert not any(
+        o.guard_first
+        for o in offers_of_turn(
+            turn(hyp(FINAL[:3], [0, 0, 0], 0.0, 1.0, [0.9, 0.9, 0.9], 3, [])), TAU
+        )
+    )

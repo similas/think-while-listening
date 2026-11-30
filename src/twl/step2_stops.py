@@ -15,6 +15,11 @@ the model committed ("committed_idx") and each word's segment:
   when the next fresh word came from the same segment; BUFFER'S END when it
   was that hypothesis's last fresh word; SEGMENT END when the next fresh
   word came from another segment.
+- GUARD FIRST (the v2 PRE-REGISTRATION, 4f473db, Ali's C (b)): on a v2
+  loop's record, the tail guard cut the prefix at or before the first scored
+  fresh word ("guard", the first fresh index past the guard, is at most its
+  index), so the offer commits nothing whatever its P; the v2 mechanism
+  counts an offer whose stop is START or whose guard is first.
 - FIRST WORD: the first scored fresh word: its P, whether P < tau, whether
   its number unit has a token, and whether that unit aligns to a final unit
   (label_num 1, twl.step2_count.prepare_turn's alignment, as the edge
@@ -60,6 +65,9 @@ class Offer:
     below_first: bool
     token_first: bool
     survives_first: bool
+    # the v2 rule (4f473db, Ali's C (b)): the tail guard cut the prefix at or
+    # before the first scored fresh word (a record without a guard: False)
+    guard_first: bool = False
 
 
 def _prefix_stop(p: list[float | None], tau: float) -> int:
@@ -112,6 +120,7 @@ def offers_of_turn(turn: dict[str, Any], tau: float) -> list[Offer]:
                     below_first=p0 < tau,
                     token_first=bool(units[k][1]),
                     survives_first=bool(units[k][1]) and aligned[k] is not None,
+                    guard_first=0 <= int(hyp.get("guard", -1)) <= i0,
                 )
             )
         done = [int(i) for i in hyp.get("committed_idx") or []]

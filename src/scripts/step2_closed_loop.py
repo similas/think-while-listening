@@ -59,7 +59,10 @@ scoring log must be that script's, and only with --segments.
 
 WITH --v2 (the v2 PRE-REGISTRATION, 4f473db; a verdict loop): the committer
 cuts its prefix at the tail guard and snaps the next buffer's start
-(twl.step2_v2; ModelCommitter's tail_cut and snap); the model choice is
+(twl.step2_v2; ModelCommitter's tail_cut and snap); tiny decodes through
+twl.stt_engine.transcribe_words_segmented (the scored decode's words, times
+and outputs, tested), so each word carries its segment, as the mechanism's
+contexts (twl.step2_stops) read them; the model choice is
 step2_v2_tau.py's log (--tau-log; its TAU line for this configuration and
 seed at this tau, a clean build, the same --models, no STOP line, chosen
 on S(3), the model's latest on-policy directory), not a
@@ -321,7 +324,7 @@ def main() -> None:
     lang = cfg.stt.language
 
     def decode_hyp(buf, base_s, prompt):  # type: ignore[no-untyped-def]
-        if args.segments or args.reproduce:
+        if args.segments or args.reproduce or args.v2:
             seg, wordless = transcribe_words_segmented(
                 tiny, buf, language=lang, base_s=base_s, initial_prompt=prompt
             )
