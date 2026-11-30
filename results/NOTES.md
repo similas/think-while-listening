@@ -13046,3 +13046,105 @@ RECORDED:
   confirms.
 
 Reviewed before commit (round 77: 5 findings, 5 resolved).
+
+## 2026-11-30 — STEP 2, THE STOP READING (descriptive): Ali's item-9 hypothesis NOT SUPPORTED (not computable), as only 10 offers follow a commit ending at a segment end; after any commit the prefix stops at its first word in 0.5714 of offers, against 0.1945 from the open; the step-2 branch CLOSED as registered
+
+The reading registered in 0a3d1b0 and committed in e067abf
+(src/scripts/step2_stop_reading.py, twl.step2_stops), run once under
+Ali's decision of today (3d493e0: run (2) stands), on the clean build
+3d493e0, as a user unit (twl-stop-reading-20261130, 15.4 s by systemd's
+"Service runtime", exit 0). Log results/raw/run_logs/20261127_stop_reading/
+stop_reading.log (the directory named in e067abf's entry). Descriptive: no
+verdict, and it changes none.
+
+THE LINES, verbatim (95 % CIs over files, 2000 resamples, seed 0):
+
+    VALIDITY run (2): results/raw/step2/closed_loop_rerun/closed_loop.jsonl (build fed0e21, clean; not a smoke run); results/raw/run_logs/20261127_closed_loop_rerun_full/driver.log: DONE for 574 files, no STOP line; its commits, turn by turn, are results/raw/step2/closed_loop_retrained/closed_loop.jsonl's (build b94190d)
+    === run (2): L15_R600_text seed 0 tau 0.66; VALIDITY 574 files, 15220 scored final words; 2237 offers with a scored fresh word, each record checked (twl.step2_stops)
+    STOPS run (2): START 1005; INSIDE 656; END 576; CONTEXTS: OPEN 725; MID-PHRASE 849; BUFFER'S END 653; SEGMENT END 10
+    GROUP run (2) FROM THE OPEN: 725 offers; START 141 = 0.1945 [0.1531, 0.2373]; first word: median P 0.9072 (no CI); P < tau 141 = 0.1945 [0.1531, 0.2373]; survives 596 = 0.8221 [0.7847, 0.8569] (no number token, so not surviving: 0)
+    GROUP run (2) AFTER A COMMIT: 1512 offers; START 864 = 0.5714 [0.5346, 0.6069]; first word: median P 0.5910 (no CI); P < tau 864 = 0.5714 [0.5346, 0.6069]; survives 1014 = 0.6706 [0.6346, 0.7061] (no number token, so not surviving: 0)
+    GROUP run (2) MID-PHRASE: 849 offers; START 534 = 0.6290 [0.5821, 0.6731]; first word: median P 0.5184 (no CI); P < tau 534 = 0.6290 [0.5821, 0.6731]; survives 540 = 0.6360 [0.5859, 0.6821] (no number token, so not surviving: 0)
+    GROUP run (2) BUFFER'S END: 653 offers; START 325 = 0.4977 [0.4448, 0.5473]; first word: median P 0.6608 (no CI); P < tau 325 = 0.4977 [0.4448, 0.5473]; survives 468 = 0.7167 [0.6681, 0.7667] (no number token, so not surviving: 0)
+    NOTE run (2): 2 of 2000 resamples leave SEGMENT END empty; its CI is over the rest
+    GROUP run (2) SEGMENT END: 10 offers; START 5 = 0.5000 [0.0000, 0.8333]; first word: median P 0.6917 (no CI); P < tau 5 = 0.5000 [0.0000, 0.8333]; survives 6 = 0.6000 [0.2222, 1.0000] (no number token, so not surviving: 0)
+    GROUP run (2) MID-PHRASE OR BUFFER'S END: 1502 offers; START 859 = 0.5719 [0.5351, 0.6078]; first word: median P 0.5910 (no CI); P < tau 859 = 0.5719 [0.5351, 0.6078]; survives 1008 = 0.6711 [0.6348, 0.7068] (no number token, so not surviving: 0)
+    DIFFERENCE run (2) R1 START share AFTER A COMMIT - FROM THE OPEN: +0.3769 [+0.3222, +0.4323]
+    NOTE run (2): 2 of 2000 resamples leave a group empty; the CI is over the rest
+    DIFFERENCE run (2) R2 START share MID-PHRASE OR BUFFER'S END - SEGMENT END: +0.0719 [-0.2676, +0.5744]
+    NOTE run (2): 2 of 2000 resamples leave a group empty; the CI is over the rest
+    DIFFERENCE run (2) R2 first word's share with P < tau MID-PHRASE OR BUFFER'S END - SEGMENT END: +0.0719 [-0.2676, +0.5744]
+    READING (item 9, Ali's hypothesis, on run (2)): NOT SUPPORTED (not computable) (START difference CI entirely above 0: False; P < tau difference CI entirely above 0: False; resamples leaving a group empty: 2). Not a verdict; the association is not the cause; NOT SUPPORTED says the hypothesis is not shown on this stream, not that it is false
+    === the segment loop (beside): L15_R600_text seed 0 tau 0.5; VALIDITY 574 files, 15220 scored final words; 2226 offers with a scored fresh word, each record checked (twl.step2_stops)
+    STOPS the segment loop (beside): START 123; INSIDE 830; END 1273; CONTEXTS: OPEN 1708; MID-PHRASE 0; BUFFER'S END 0; SEGMENT END 518
+    GROUP the segment loop (beside) FROM THE OPEN: 1708 offers; START 108 = 0.0632 [0.0458, 0.0823]; first word: median P 0.9478 (no CI); P < tau 108 = 0.0632 [0.0458, 0.0823]; survives 1503 = 0.8800 [0.8535, 0.9042] (no number token, so not surviving: 0)
+    GROUP the segment loop (beside) AFTER A COMMIT: 518 offers; START 15 = 0.0290 [0.0100, 0.0513]; first word: median P 0.9795 (no CI); P < tau 15 = 0.0290 [0.0100, 0.0513]; survives 496 = 0.9575 [0.9338, 0.9778] (no number token, so not surviving: 0)
+    DIFFERENCE the segment loop (beside) R1 START share AFTER A COMMIT - FROM THE OPEN: -0.0343 [-0.0613, -0.0077]
+
+READ AS REGISTERED: Ali's hypothesis (item 9: "after a model commit that
+ends mid-phrase, the next buffer begins with a cut word of low P, and the
+prefix rule blocks everything behind it") is NOT SUPPORTED (not
+computable) on run (2). The test compares commits ending mid-phrase or at
+the buffer's end with commits ending at a segment end, and the plain
+rule's commits almost never end at a segment end: of the 1512 offers after
+a commit, 849 follow a MID-PHRASE commit, 653 a BUFFER'S END one and 10 a
+SEGMENT END one. With 10, 2 of the 2000 resamples hold none, which the
+strict rule of e067abf reads as not computable; over the rest, the
+difference's CI, [-0.2676, +0.5744], does not lie above 0 either. Not
+shown on this stream; not shown false. As e067abf found before the run,
+the START line and the P < tau line are one quantity (equal on every
+line above).
+
+DESCRIPTIVE, the registered R1 and R3 (no verdict; the association is not
+the cause):
+- AFTER ANY COMMIT THE PREFIX USUALLY STOPS AT ITS FIRST WORD. On run (2),
+  864 of the 1512 offers after a commit (0.5714 [0.5346, 0.6069]) stop at
+  their first scored word, so the model commits nothing on them, against
+  141 of the 725 from the open (0.1945 [0.1531, 0.2373]); the difference,
+  +0.3769 [+0.3222, +0.4323]. The first word's median P is 0.5910 after a
+  commit (below tau 0.66) against 0.9072 from the open, and its survival
+  0.6706 [0.6346, 0.7061] against 0.8221 [0.7847, 0.8569] (per group; no CI
+  of these differences).
+- Not registered as a comparison (no CI of the difference computed; read
+  by hand from two logged lines): after a MID-PHRASE commit the START share
+  is 0.6290 [0.5821, 0.6731], after a BUFFER'S END one 0.4977 [0.4448,
+  0.5473]; the two CIs do not overlap.
+- BESIDE, THE SEGMENT LOOP: no commit ends MID-PHRASE or at the BUFFER'S
+  END (0 and 0; 518 offers after a SEGMENT END commit), so 0a3d1b0's
+  "every commit ends at a segment end" held on this stream, and the
+  unscored-boundary case of e067abf did not arise. After a commit 15 of 518
+  offers stop at their first word (0.0290 [0.0100, 0.0513]), against 108
+  of 1708 from the open (0.0632 [0.0458, 0.0823]); the difference -0.0343
+  [-0.0613, -0.0077]. Its tau is 0.5 and run (2)'s 0.66, on different
+  streams: the two loops' shares are not comparable as a difference.
+- No first word lacks a number token in any group (0 on every line), so
+  the survival definition's departure from the edge diagnostic's (e067abf)
+  did not arise.
+
+WHAT IT SAYS OF THE RECALL DEFICIT (item 8; descriptive): on run (2) more
+than half the offers after a commit commit nothing, because their first
+word falls below tau, against about one in five from the open. Whether
+this is why the plain loop credited 5929 words on its own stream against
+9823 off-policy is not shown: the reading cannot connect a START stop to a
+word lost from the credit (0a3d1b0).
+
+THE STEP-2 BRANCH IS CLOSED as registered (Ali, 3d493e0; the AMENDMENT of
+2026-11-26, item 6, ended it with the segment loop). The verdicts stand as
+the ledger has them: "step 2" NOT MET ON PRECISION (the retrained model's
+plain loop, a6ac6d5); "step 2, segment rule" FALSIFIED (a3db152); "step 2
+(a)-(c)" (a) MET, (b) MET (e8a5cd6), (c) MET (9bc4e99). No further step-2
+run, fit or scoring follows. The freeze (since 2026-10-13) holds; it was
+lifted run by run for step 2's measured runs, the last being run (2)
+(fed0e21), and no lift stands.
+OPEN, AFTER THIS CLOSURE:
+- the sealed 80 multi_step items: unread, the registered out-of-sample test,
+  after step 5;
+- the digit sets: descriptive throughout, no bar;
+- the run skill's update for Ali's standing rule (3d493e0): after he
+  confirms;
+- zram: Ali's 3 (a) of 2026-11-25 kept it off "until step 2's measured runs
+  are done"; they are done, and whether it is restored is put to him.
+Next, by his order: the v2 scaffolding, drafted from the logged numbers for
+his predictions.
+
+Reviewed before commit (round 78: 5 findings, 5 resolved).
