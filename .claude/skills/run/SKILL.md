@@ -64,8 +64,10 @@ go() {  # tag, then run_reactive args
 }
 ```
 
-Launch it in the background and wait for the event, not a clock: for a live
-run, "pipeline is now ready" in the log is the moment to tell Ali to start.
+Launch it in the background. For a live run, "pipeline is now ready" in the
+log is the moment to tell Ali to start: that one line is read once, as part
+of the launch (Ali, 2026-11-30, (a)). Then the one message (below) and
+silence.
 
 ## The fence — "NO WRITES TO THE REPO AND NO PROCESSES, until run_complete is written"
 
@@ -77,6 +79,20 @@ repository, no builds, no tests, no git, no analysis, no "quick" parse.
   fence-compliant figure, with the affected repetition dropped; the full pass
   is the sensitivity line ('CORRECTION to "PASS 1r SCORED"', 2026-10-13).
 Neither is ever hidden.
+
+Ali's standing rule, effective 2026-11-30 (NOTES, 3d493e0): "during a
+measured run you do nothing on the box and nothing in the repository or the
+scratchpad — no reads, no edits, no drafts. One message "running until
+HH:MM", then silence until the unit exits." As recorded there:
+- No wait process either: after the launch message, end the turn. (The
+  rule's consequence: every read, check and draft is done before the full
+  run's launch.)
+- If Ali writes before HH:MM, answer without touching the box. After HH:MM,
+  the first act is to read whether the unit has exited; if it has not, say
+  so and stop.
+- The launcher's ARMED line is read with the after-run checks, once the
+  unit has exited (the launcher stops both processes itself if the watchdog
+  is not armed).
 
 ## After the run
 
