@@ -58,8 +58,8 @@ stopped and where the cut fell (item 8); the header says segments true. Its
 scoring log must be that script's, and only with --segments.
 
 WITH --v2 (the v2 PRE-REGISTRATION, 4f473db; a verdict loop): the committer
-cuts its prefix at the tail guard and snaps the next buffer's start
-(twl.step2_v2; ModelCommitter's tail_cut and snap); tiny decodes through
+cuts its prefix at the tail guard (twl.step2_v2; ModelCommitter's tail_cut;
+snapping dropped by the AMENDMENT of 2026-11-30, the header's snap false); tiny decodes through
 twl.stt_engine.transcribe_words_segmented (the scored decode's words, times
 and outputs, tested), so each word carries its segment, as the mechanism's
 contexts (twl.step2_stops) read them; the model choice is
@@ -374,6 +374,7 @@ def main() -> None:
         "segments": args.segments,
         "reproduce": str(args.reproduce) if args.reproduce else None,
         "v2": args.v2,
+        "snap": False,  # the AMENDMENT of 2026-11-30: snapping dropped
         "tau_log": str(args.tau_log) if args.tau_log else None,
     }
     t_run = time.monotonic()
@@ -424,7 +425,7 @@ def run_files(  # type: ignore[no-untyped-def]
                     tail_guard_s=settings.tail_guard_s,
                     segments=args.segments,
                     tail_cut=args.v2,
-                    snap=args.v2,
+                    snap=False,  # dropped by the AMENDMENT of 2026-11-30 (Ali's (c))
                 )
                 res = replay(
                     audio,

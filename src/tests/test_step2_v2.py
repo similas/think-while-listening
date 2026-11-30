@@ -74,7 +74,10 @@ def test_the_loop_cuts_at_the_guard_snaps_and_its_records_check() -> None:
         assert all(fresh[i]["end_s"] <= issued - 0.3 for i in h["committed_idx"])
         cut += h["guard"] >= 0
     assert cut  # the clipped last word is always within the guard
-    check_turn({"hyps": out.hyps}, 0.5)
+    check_turn({"hyps": out.hyps}, 0.5, snap=True)
+    # the v2 rule as amended (snap off) reads these snapped records as a departure
+    with pytest.raises(ValueError):
+        check_turn({"hyps": out.hyps}, 0.5)
     # snapping: words sit 0.1 s apart, so a buffer after a commit followed by
     # a next word starts 0.05 s past the committed word's end, not at it
     ends = [w.end_s for w in m.committed]
@@ -94,7 +97,7 @@ def test_without_the_v2_flags_the_loop_is_as_before() -> None:
 def test_check_turn_raises_on_any_departure() -> None:
     out = replay(pcm(5.0), TRUTH, heard, SETTINGS, EP, model=v2_model(1.0))
     turn = {"hyps": out.hyps}
-    check_turn(turn, 0.5)
+    check_turn(turn, 0.5, snap=True)
     k = next(i for i, h in enumerate(out.hyps) if h.get("committed_idx"))
     for change in (
         lambda h: h.update(committed_idx=h["committed_idx"] + [len(h["p"])]),
@@ -105,12 +108,12 @@ def test_check_turn_raises_on_any_departure() -> None:
         bad = copy.deepcopy(turn)
         change(bad["hyps"][k])
         with pytest.raises(ValueError):
-            check_turn(bad, 0.5)
+            check_turn(bad, 0.5, snap=True)
     bad = copy.deepcopy(turn)
     nxt = next(h for h in bad["hyps"][k + 1 :])
     nxt["committed_end_s"] = float(nxt["committed_end_s"]) + 0.01  # not the snap point
     with pytest.raises(ValueError):
-        check_turn(bad, 0.5)
+        check_turn(bad, 0.5, snap=True)
 
 
 def test_v2_decide_is_the_prefix_cut_at_the_guard() -> None:
@@ -142,17 +145,24 @@ def test_check_turn_on_frozen_and_guard_dropped_hypotheses() -> None:
           "words": ws(2, 4), "committed_idx": []}  # fmt: skip
     h3 = {"frozen": True, "committed_end_s": 0.95, "issued_s": 2.5, "words": []}
     turn = {"hyps": [h1, h2, h3]}
-    check_turn(turn, 0.5)
+    check_turn(turn, 0.5, snap=True)
     bad = copy.deepcopy(turn)
     bad["hyps"][1]["committed_idx"] = [0]  # a dropped hypothesis cannot commit
     with pytest.raises(ValueError):
-        check_turn(bad, 0.5)
+        check_turn(bad, 0.5, snap=True)
     with pytest.raises(ValueError):  # unguarded, h2 is an offer and needs its records
-        check_turn(turn, 0.5, guarded=False)
+        check_turn(turn, 0.5, guarded=False, snap=True)
     bad = copy.deepcopy(turn)
     bad["hyps"][2]["committed_end_s"] = 0.9  # the end, not the snap point
     with pytest.raises(ValueError):
-        check_turn(bad, 0.5)
+        check_turn(bad, 0.5, snap=True)
+    # without snapping (the v2 rule as amended), 0.9, w1's end, is the stream's end
+    unsnapped = copy.deepcopy(turn)
+    for h in unsnapped["hyps"][1:]:
+        h["committed_end_s"] = 0.9
+    check_turn(unsnapped, 0.5)
+    with pytest.raises(ValueError):
+        check_turn(turn, 0.5)  # the snapped 0.95 is a departure once snap is off
 
 
 def test_choose_tau_takes_the_largest_fraction_within_the_limit() -> None:
@@ -161,3 +171,14 @@ def test_choose_tau_takes_the_largest_fraction_within_the_limit() -> None:
     assert choose_tau(pts, 0.01) is None  # none meets it: the round stops
     # a tau that commits nothing has no rate (NaN) and meets no limit
     assert choose_tau([(0.9, 0.0, float("nan")), *pts[:1]], 0.0473) is None
+
+
+def test_the_amended_v2_loop_without_snapping_checks() -> None:
+    # tail_cut on, snap off (the AMENDMENT of 2026-11-30): each next buffer starts
+    # at the last committed word's end
+    m = ModelCommitter(
+        predict=lambda rows: [1.0] * len(rows), tau=0.5, tail_guard_s=0.3, tail_cut=True
+    )
+    out = replay(pcm(5.0), TRUTH, heard, SETTINGS, EP, model=m)
+    check_turn({"hyps": out.hyps}, 0.5)
+    assert m.committed and m.committed_end_s == m.committed[-1].end_s

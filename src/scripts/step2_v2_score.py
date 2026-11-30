@@ -164,6 +164,7 @@ def main() -> None:
         st = h["settings"]
         if (
             not h.get("v2")
+            or h.get("snap") is not False
             or h.get("segments")
             or h.get("reproduce")
             or h.get("limit")
@@ -171,7 +172,7 @@ def main() -> None:
             or float(st["tail_guard_s"]) != GUARD_S
             or not st.get("runaway_guard")
         ):
-            raise SystemExit(f"{path}: not a clean, full, guarded v2 loop")
+            raise SystemExit(f"{path}: not a clean, full, guarded v2 loop without snapping")
         mf = Path(h["model_file"])
         if hashlib.sha256(mf.read_bytes()).hexdigest() != h["model_sha256"]:
             raise SystemExit(f"{mf}: sha256 differs from the run's")

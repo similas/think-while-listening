@@ -52,8 +52,9 @@ THE CAP (Ali's GO: "≤ 3.5 h"): every progress line states the time against
 parquet, to be reported, not continued without Ali.
 
 WITH --v2 (the v2 PRE-REGISTRATION, 4f473db; a round's relabel, r = 1 .. 4):
-M(r-1) commits under the v2 rule (the tail guard's cut and snapping;
-twl.step2_v2) at tau(r). The model choice is not a step-2 scoring log (no
+M(r-1) commits under the v2 rule (the tail guard's cut, twl.step2_v2;
+snapping dropped by the AMENDMENT of 2026-11-30, the header's snap false)
+at tau(r). The model choice is not a step-2 scoring log (no
 --score): tau is step2_v2_tau.py's TAU line for this configuration and seed
 (--tau-log: a clean build, the same --models, no STOP line); the seed is the
 round's model, the MEDIAN SEED line of step2_train.py's log (--train-log,
@@ -361,6 +362,7 @@ def main() -> None:
         "cap_s": args.cap_s,
         "label_files_sha256": source_sha,
         "v2": args.v2,
+        "snap": False,  # the AMENDMENT of 2026-11-30: snapping dropped
         "tau_log": str(args.tau_log) if args.tau_log else None,
         "train_log": str(args.train_log) if args.train_log else None,
     }
@@ -415,7 +417,7 @@ def main() -> None:
                         tau=args.tau,
                         tail_guard_s=settings.tail_guard_s,
                         tail_cut=args.v2,
-                        snap=args.v2,
+                        snap=False,  # dropped by the AMENDMENT of 2026-11-30 (Ali's (c))
                     )
                     res = replay(
                         turn_audio(pcm, origin, endpoint),

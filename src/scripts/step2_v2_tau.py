@@ -145,6 +145,7 @@ def lineage(models: Path, r: int, config: str) -> list[Path]:
         mf = prev / "models" / f"{config}_s{seed}.txt"
         if (
             not h.get("v2")
+            or h.get("snap") is not False  # the AMENDMENT of 2026-11-30
             or str(h["build"]).endswith("-dirty")
             or h.get("limit")
             or h.get("config") != config

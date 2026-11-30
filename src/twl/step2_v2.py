@@ -1,4 +1,4 @@
-"""v2's commit rule: the tail guard's cut and word-boundary snapping (4f473db).
+"""v2's commit rule: the tail guard's cut (4f473db; snapping dropped by amendment).
 
 PRE-REGISTRATION 2026-11-30 (4f473db), THE V2 COMMIT RULE, per offered
 hypothesis: the longest prefix of the eligible fresh words with P(survive)
@@ -12,6 +12,11 @@ now), with two changes:
   starts at max(w.end_s, (w.end_s + v.start_s) / 2), w the last committed
   word and v the hypothesis's next fresh word after w (scored or not); at
   w.end_s if there is no v.
+SNAPPING WAS DROPPED by the AMENDMENT of 2026-11-30 (Ali's (c)): the
+decoder's word times abut, so the snap point is the committed word's end
+almost everywhere; v2 runs with snap off, and check_turn's snap=False (the
+default) checks that. snap_point and ModelCommitter's snap stay, off, for
+the record of relabel 1's first smoke, which ran with it on.
 The loop applies them in twl.closed_loop.ModelCommitter (tail_cut, snap);
 off-policy, v2_decide applies the cut (snapping is a property of a stream,
 so it does not enter an off-policy count). check_turn checks a loop's
@@ -86,7 +91,11 @@ def _prefix(p: Sequence[float | None], tau: float) -> tuple[list[int], int]:
 
 
 def check_turn(
-    turn: dict[str, Any], tau: float, guard_s: float = GUARD_S, guarded: bool = True
+    turn: dict[str, Any],
+    tau: float,
+    guard_s: float = GUARD_S,
+    guarded: bool = True,
+    snap: bool = False,
 ) -> None:
     """Raise unless the turn's records follow the v2 rule at tau.
 
@@ -96,7 +105,8 @@ def check_turn(
 
     Per hypothesis, in order: its recorded committed end is the stream's as
     the rule leaves it (0.0 at the turn's start; after a commit, the larger
-    of the previous end and the snap point); on an offered hypothesis the
+    of the previous end and the last committed word's end, or the snap
+    point with snap); on an offered hypothesis the
     guard keeps, the recorded P covers its fresh words, a scored fresh word
     has one, the recorded stop and guard index are the rule's, and the
     committed indices are the P-prefix cut at the guard (so no committed
@@ -133,7 +143,8 @@ def check_turn(
         if done != want:
             raise ValueError(f"hypothesis {k}: committed {done}, the rule's {want}")
         if done:
-            ce = max(ce, snap_point(fresh, done[-1]))
+            j = max(done)
+            ce = max(ce, snap_point(fresh, j) if snap else fresh[j].end_s)
 
 
 __all__ = ["GUARD_S", "check_turn", "choose_tau", "guard_index", "snap_point", "v2_decide"]
