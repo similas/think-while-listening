@@ -51,15 +51,24 @@ ANCHORS line's LA-2 false-commit rate is the limit v2's tau is chosen
 against. Without --corpus, or with --corpus mqa-single_step, the script is
 as it was (the selection set of mqa-single_step).
 
+HELD OUT (--held-out MANIFEST, with --corpus, from 2026-11-30): only the
+corpus's files that MANIFEST's held_out list names (step2_train.py's split,
+"corpus:utt"). Ali's answer A (a) on review round 81: v2's tau and its
+convergence are computed on the 271 test-clean files held out of the split
+that step 2's first and retrained models, and v2's rounds, share (no fit on
+that split trains on their rows), against LA-2's rate on those files.
+
 Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 
-    step2_anchors.py [--labels results/raw/commit_labels/num] [--corpus NAME] [--log FILE]
+    step2_anchors.py [--labels results/raw/commit_labels/num] [--corpus NAME]
+        [--held-out MANIFEST] [--log FILE]
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import random
 import subprocess
 import sys
@@ -218,6 +227,9 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--labels", type=Path, default=Path("results/raw/commit_labels/num"))
     p.add_argument("--corpus", default=CORPUS, help="default: the selection set's corpus")
+    p.add_argument(
+        "--held-out", type=Path, default=None, help="step2_train.py's manifest.json: its held_out"
+    )
     p.add_argument("--log", type=Path, default=None)
     args = p.parse_args()
     build = subprocess.run(
@@ -247,7 +259,21 @@ def main() -> None:
         for u in pq.read_table(utts_path, columns=["utt", "turns"]).to_pylist()
         if args.corpus != CORPUS or int(str(u["utt"]).split(":")[-1]) >= SELECTION_FROM
     ]
-    if args.corpus != CORPUS:  # the selection set's log stays as it was
+    if args.held_out is not None:
+        if args.corpus == CORPUS:
+            raise SystemExit("--held-out needs --corpus: the selection set is never trained on")
+        held = json.loads(args.held_out.read_text())["held_out"]
+        keep = {str(x).split(":", 1)[1] for x in held if str(x).startswith(f"{args.corpus}:")}
+        if not keep:
+            raise SystemExit(f"{args.held_out} names no held-out file of {args.corpus}")
+        utts = [u for u in utts if str(u["utt"]) in keep]
+        if len(utts) != len(keep):
+            raise SystemExit(f"{len(keep)} held-out files named, {len(utts)} found")
+        lines.append(
+            f"# sha256 {hashlib.sha256(args.held_out.read_bytes()).hexdigest()} {args.held_out}"
+        )
+        lines.append(f"# corpus {args.corpus}: {len(utts)} files, held out in {args.held_out}")
+    elif args.corpus != CORPUS:  # the selection set's log stays as it was
         lines.append(f"# corpus {args.corpus}: {len(utts)} files, no selection filter")
     for cond, guarded in (("guarded (scored)", True), ("unguarded (sensitivity)", False)):
         files = [file_counts(u, guarded, tail_guard, labels.get(str(u["utt"]), {})) for u in utts]
