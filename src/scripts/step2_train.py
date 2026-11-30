@@ -43,6 +43,19 @@ declared there, before any fit.
   held-out multi_step files (item 4); none is written on the sealed 80. Not
   with --onpolicy.
 
+- v2's rounds (PRE-REGISTRATION 2026-11-30, 4f473db, Q1 (a) and A (a)):
+  --onpolicy may be given more than once, each DIR a relabel's output (the
+  retrained model's, 65d5683, then each v2 round's), all added, each read as
+  above (no file added to the split; its held-out files' rows held out), its
+  rows' source "onpolicy" for the first DIR and "onpolicy<j>" for the j-th
+  after it; --configs NAME fits only the named configurations (v2: the
+  configuration fixed at L15_R600_text); --split-of MANIFEST stops the fit
+  unless its held-out files equal MANIFEST's (v2: the retrained model's, so
+  the 271 held-out test-clean files stay held out). With one configuration,
+  each seed's held-out log-loss over every held-out row is printed, and the
+  MEDIAN SEED line names the seed whose log-loss is the median of the three
+  (M(r), the round's model).
+
 Writes, under --out: manifest.json; models/<config>_s<seed>.txt;
 heldout/<config>_s<seed>.parquet (source, key, turn, hyp_index, word_index,
 label, p; source "step1" or "onpolicy", since the two share keys);
@@ -51,7 +64,8 @@ preds/<config>_s<seed>.parquet (corpus, utt, turn, hyp_index, word_index, p).
 Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 
     step2_train.py --out results/raw/step2/primary
-                   [--labels results/raw/commit_labels/num] [--onpolicy DIR] [--log FILE]
+                   [--labels results/raw/commit_labels/num] [--onpolicy DIR ...]
+                   [--configs NAME ...] [--split-of MANIFEST] [--log FILE]
     step2_train.py --out results/raw/step2/secondary --secondary [--log FILE]
 """
 
@@ -166,7 +180,9 @@ def concat(parts: list[dict[str, np.ndarray]]) -> dict[str, np.ndarray]:
     return {c: np.concatenate([p[c] for p in parts]) for c in parts[0]}
 
 
-def read_onpolicy(d: Path, ids: set[str]) -> tuple[dict[str, np.ndarray], dict[str, object]]:
+def read_onpolicy(
+    d: Path, ids: set[str], source: str = "onpolicy"
+) -> tuple[dict[str, np.ndarray], dict[str, object]]:
     """The relabel's rows, kept as the others are, keyed as step 1's test-clean files.
 
     Stops if a row's file is not among ids (the split's files): the on-policy
@@ -187,9 +203,10 @@ def read_onpolicy(d: Path, ids: set[str]) -> tuple[dict[str, np.ndarray], dict[s
         ]
     )
     r["key"] = key
-    r["source"] = np.array(["onpolicy"] * len(key), dtype=object)
+    r["source"] = np.array([source] * len(key), dtype=object)
     info: dict[str, object] = {
         "dir": str(d),
+        "source": source,
         "files": len(set(key.tolist())),
         "label_rows": len(keep),
         "kept": int(keep.sum()),
@@ -201,13 +218,21 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--labels", type=Path, default=Path("results/raw/commit_labels/num"))
-    p.add_argument("--onpolicy", type=Path, default=None, help="step2_relabel.py's output")
+    p.add_argument(
+        "--onpolicy", type=Path, action="append", default=[], help="a relabel's output (repeatable)"
+    )
+    p.add_argument("--configs", nargs="+", default=None, help="fit only these configurations")
+    p.add_argument("--split-of", type=Path, default=None, help="a manifest whose split must recur")
     p.add_argument("--secondary", action="store_true", help="add mqa-multi_step's unsealed files")
     p.add_argument("--log", type=Path, default=None)
     args = p.parse_args()
     if args.secondary and args.onpolicy:
         raise SystemExit("--secondary trains on step 1's rows only: not with --onpolicy")
     corpora = (*TRAIN, MULTI) if args.secondary else TRAIN
+    names = [c["name"] for c in CONFIGS]
+    if args.configs and set(args.configs) - set(names):
+        raise SystemExit(f"unknown configurations {sorted(set(args.configs) - set(names))}")
+    configs = [c for c in CONFIGS if not args.configs or c["name"] in args.configs]
     build = subprocess.run(
         ["git", "describe", "--always", "--dirty", "--abbrev=40"],
         capture_output=True,
@@ -251,9 +276,9 @@ def main() -> None:
             f = args.labels / f"{c}{suffix}"
             sha[str(f)] = hashlib.sha256(f.read_bytes()).hexdigest()
             say(f"# sha256 {sha[str(f)]} {f}")
-    if args.onpolicy:
+    for d in args.onpolicy:
         for suffix in (".parquet", ".utterances.parquet"):
-            f = args.onpolicy / f"{ONPOLICY_STEM}{suffix}"
+            f = d / f"{ONPOLICY_STEM}{suffix}"
             sha[str(f)] = hashlib.sha256(f.read_bytes()).hexdigest()
             say(f"# sha256 {sha[str(f)]} {f}")
 
@@ -276,18 +301,17 @@ def main() -> None:
         say(
             f"ROWS {c}: {len(keep)} label rows; kept {int(keep.sum())} (label 0/1, guard's dropped)"
         )
-    onpolicy: dict[str, object] | None = None
-    dup_masks: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None = None
-    if args.onpolicy:
-        op, onpolicy = read_onpolicy(args.onpolicy, ids)
-        dup_masks = (
-            *duplicates(parts[TRAIN.index(ONPOLICY)], op, LABEL, NUMERIC),
-            op["key"],
-        )
+    infos: list[dict[str, object]] = []
+    dup_masks: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+    step1_clean = parts[TRAIN.index(ONPOLICY)]
+    for j, d in enumerate(args.onpolicy):
+        op, info = read_onpolicy(d, ids, "onpolicy" if j == 0 else f"onpolicy{j}")
+        dup_masks.append((*duplicates(step1_clean, op, LABEL, NUMERIC), op["key"]))
         parts.append(op)
+        infos.append(info)
         say(
-            f"ROWS {ONPOLICY_STEM}: {onpolicy['label_rows']} label rows of {onpolicy['files']} "
-            f"files; kept {onpolicy['kept']} (label 0/1, guard's dropped); no file added to the "
+            f"ROWS {ONPOLICY_STEM} ({d}): {info['label_rows']} label rows of {info['files']} "
+            f"files; kept {info['kept']} (label 0/1, guard's dropped); no file added to the "
             "split"
         )
     rows = concat(parts)
@@ -299,8 +323,16 @@ def main() -> None:
         f"held-out rows {int(is_held.sum())}"
     )
     say(f"SPLIT: {rows_line}")
-    if onpolicy is not None and dup_masks is not None:
-        same_pos, same, conflict, op_keys = dup_masks
+    if args.split_of is not None:
+        theirs = json.loads(args.split_of.read_text())["held_out"]
+        if sorted(held) != sorted(theirs):
+            raise SystemExit(f"the split's held-out files are not {args.split_of}'s")
+        n_clean = sum(1 for k in held if k.startswith(f"{ONPOLICY}:"))
+        say(
+            f"VALIDITY split: the held-out files equal {args.split_of}'s ({len(held)}; "
+            f"{n_clean} of {ONPOLICY})"
+        )
+    for info, (same_pos, same, conflict, op_keys) in zip(infos, dup_masks, strict=True):
         op_held = np.array([k in held for k in op_keys], dtype=bool)
         dup = {
             "kept": len(same),
@@ -310,9 +342,10 @@ def main() -> None:
             "kept_held_out": int(op_held.sum()),
             "identical_held_out": int((same & op_held).sum()),
         }
-        onpolicy["duplicates"] = dup
+        info["duplicates"] = dup
         say(
-            f"DUPLICATES {ONPOLICY_STEM}: of {dup['kept']} kept rows, {dup['same_position']} "
+            f"DUPLICATES {ONPOLICY_STEM} ({info['dir']}): of {dup['kept']} kept rows, "
+            f"{dup['same_position']} "
             "share a kept step-1 row's position (file, turn, hypothesis, word) and "
             f"{dup['identical']} equal it (label, text_hash, every feature bit for bit), "
             f"{dup['conflicting']} with the same inputs but another label; held out: "
@@ -334,7 +367,8 @@ def main() -> None:
 
     for d in ("models", "heldout", "preds"):
         (args.out / d).mkdir(parents=True, exist_ok=True)
-    for cfg in CONFIGS:
+    logloss: dict[str, float] = {}
+    for cfg in configs:
         for seed in SEEDS:
             name = f"{cfg['name']}_s{seed}"
             params = {**BASE_PARAMS, "num_leaves": cfg["num_leaves"], "seed": seed}
@@ -345,6 +379,9 @@ def main() -> None:
             model = lgb.train(params, ds, num_boost_round=cfg["rounds"])
             model.save_model(str(args.out / "models" / f"{name}.txt"))
             ph = model.predict(features(ho, cfg["text"]))
+            y = ho[LABEL].astype(np.float64)
+            q = np.clip(ph, 1e-15, 1 - 1e-15)
+            logloss[name] = float(-np.mean(y * np.log(q) + (1 - y) * np.log(1 - q)))
             pq.write_table(
                 pa.table(
                     {
@@ -373,18 +410,27 @@ def main() -> None:
                 ),
                 args.out / "preds" / f"{name}.parquet",
             )
-            say(f"FIT {name}: {cfg['rounds']} rounds, {time.monotonic() - t0:.0f} s")
+            say(
+                f"FIT {name}: {cfg['rounds']} rounds, {time.monotonic() - t0:.0f} s; held-out "
+                f"log-loss {logloss[name]:.6f} over {len(ph)} rows"
+            )
+    if len(configs) == 1:
+        cname = str(configs[0]["name"])
+        ll = {sd: logloss[f"{cname}_s{sd}"] for sd in SEEDS}
+        ranked = sorted(SEEDS, key=lambda sd: (ll[sd], sd))
+        per_seed = ", ".join(f"s{sd} {ll[sd]:.6f}" for sd in SEEDS)
+        say(f"MEDIAN SEED {ranked[len(ranked) // 2]}; held-out log-loss, {cname}: {per_seed}")
     manifest = {
         "build": build,
         "lightgbm": lgb.__version__,
-        "configs": CONFIGS,
+        "configs": configs,
         "seeds": list(SEEDS),
         "params": BASE_PARAMS,
         "features": [*NUMERIC, f"text_hash % {TEXT_BUCKETS} (text configurations)"],
         "rows_line": rows_line,
         "held_out": sorted(held),
         "sha256": sha,
-        "onpolicy": onpolicy,
+        "onpolicy": infos[0] if len(infos) == 1 else (infos or None),
         "corpora": list(corpora),
         "secondary": bool(args.secondary),
         "seal": seal,

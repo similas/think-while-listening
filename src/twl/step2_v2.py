@@ -64,6 +64,15 @@ def v2_decide(
     return decide
 
 
+def choose_tau(points: Sequence[tuple[float, float, float]], limit: float) -> float | None:
+    """Step 2's rule over (tau, correct-committed fraction, false-commit rate):
+    the largest correct-committed fraction whose false-commit rate is at most
+    the limit, a tie to the higher tau; None if no tau meets the limit (the
+    round stops: Ali's D (a))."""
+    ok = [(c, t) for t, c, r in points if r <= limit]
+    return max(ok)[1] if ok else None
+
+
 def _prefix(p: Sequence[float | None], tau: float) -> tuple[list[int], int]:
     """offer_rows' prefix and stop from the recorded P (all fresh words eligible)."""
     keep: list[int] = []
@@ -127,4 +136,4 @@ def check_turn(
             ce = max(ce, snap_point(fresh, done[-1]))
 
 
-__all__ = ["GUARD_S", "check_turn", "guard_index", "snap_point", "v2_decide"]
+__all__ = ["GUARD_S", "check_turn", "choose_tau", "guard_index", "snap_point", "v2_decide"]

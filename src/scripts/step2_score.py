@@ -413,6 +413,8 @@ def main() -> None:
         # the retrained model's on-policy rows (AMENDMENT 2026-11-24, item 1) share
         # step 1's keys, so a row is (source, key, turn, hyp_index, word_index)
         sources = [("step1", args.labels / f"{c}.parquet", c) for c in corpora]
+        if isinstance(manifest.get("onpolicy"), list):
+            raise SystemExit("a v2 rounds' fit (several on-policy directories): not scored here")
         if manifest.get("onpolicy"):
             od = Path(str(manifest["onpolicy"]["dir"]))
             sources.append(("onpolicy", od / f"{ONPOLICY}.onpolicy.parquet", ONPOLICY))

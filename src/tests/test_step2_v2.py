@@ -12,7 +12,7 @@ from twl.closed_loop import ModelCommitter
 from twl.commit import Word
 from twl.label_replay import ReplaySettings, replay
 from twl.step2_count import count_turn, prefix_decide
-from twl.step2_v2 import check_turn, guard_index, snap_point, v2_decide
+from twl.step2_v2 import check_turn, choose_tau, guard_index, snap_point, v2_decide
 from twl.survival_labels import HypWord
 
 SR = 16000
@@ -153,3 +153,11 @@ def test_check_turn_on_frozen_and_guard_dropped_hypotheses() -> None:
     bad["hyps"][2]["committed_end_s"] = 0.9  # the end, not the snap point
     with pytest.raises(ValueError):
         check_turn(bad, 0.5)
+
+
+def test_choose_tau_takes_the_largest_fraction_within_the_limit() -> None:
+    pts = [(0.5, 0.40, 0.08), (0.6, 0.35, 0.04), (0.7, 0.35, 0.03), (0.8, 0.30, 0.02)]
+    assert choose_tau(pts, 0.0473) == 0.7  # 0.6 and 0.7 tie at 0.35: the higher tau
+    assert choose_tau(pts, 0.01) is None  # none meets it: the round stops
+    # a tau that commits nothing has no rate (NaN) and meets no limit
+    assert choose_tau([(0.9, 0.0, float("nan")), *pts[:1]], 0.0473) is None
