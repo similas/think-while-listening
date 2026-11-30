@@ -13705,3 +13705,66 @@ after HH:MM.
 
 Reviewed before commit (round 89: 4 findings, 4 resolved, with the
 amendment and the code).
+
+## 2026-11-30 — V2 RELABEL 1: the smoke passed; the full run held, because the registered snapping is inert where the decoder's word times abut (612 of the 658 run (2) commits with a next word, read by hand); Ali's decision
+
+THE SMOKE, under the GO entry (d55035c), on the clean build d55035c:
+- THE BOARD. twl-llama stopped 13:48:46 and started again 13:55:52 (the
+  user journal; after the smoke, the full run held; src/scripts/
+  llama_server.sh start). Ali's
+  swapoff -a and swapon -a at 13:53:33 (the system journal), his "swap
+  cleared" after it; swap used 0 MB at 13:54:37 (/proc/swaps, read by hand);
+  zram off; the run lock free; spotifyd up; tj 58.4 C (read by hand); the
+  clocks not pinned.
+- THE RUN: unit twl-v2-relabel1-smoke, launched with systemd-run --wait at
+  13:54:42 (armed 13:54:43), exited 13:55:00 (systemd-run --wait's output:
+  runtime 18.164 s, result success; the user journal: "Consumed 29.039s CPU
+  time"); its BOARD line tj 59.2 C, swap 0 MB; the watchdog's peak tj 60.2 C
+  over 9 samples, not breached. Its driver log, verbatim:
+
+    VALIDITY tau: results/raw/run_logs/20261130_v2_tau1/tau.log chose 0.52 for L15_R600_text_s0 on results/raw/commit_labels/num/librispeech-test-clean, the stream the registration names for results/raw/step2/retrained
+    VALIDITY model choice (v2): L15_R600_text_s0, M(0), the retrained model (4f473db), at tau 0.52 as results/raw/run_logs/20261130_v2_tau1/tau.log chose it
+    VALIDITY replay: step 1's librispeech-test-clean settings and hypothesis model, guard on: {'duty_max': 0.6, 'min_uncommitted_s': 1.0, 'agreement_n': 2, 'tail_guard_s': 0.3, 'use_initial_prompt': True, 'poll_s': 0.05, 'min_decode_s': 0.2, 'stop_secs': 0.8, 'sample_rate': 16000}
+    VALIDITY step 1's label files: the sha256 the training manifest records (results/raw/commit_labels/num/librispeech-test-clean.parquet: 77f33615f0d7..., results/raw/commit_labels/num/librispeech-test-clean.utterances.parquet: ca093d78c9ea...)
+    VALIDITY model: results/raw/step2/retrained/models/L15_R600_text_s0.txt (sha256 2df5b873aa3b8bce5fb713f8db86b08a58ab22515866cb3fc1c4e6702a60a930) reproduces its scored P on 23465 selection-set rows (largest difference 0.0e+00)
+    VALIDITY corpus: the files' sha256 verified
+    SMOKE: the first 3 files only
+    DONE: 3 files, 50 rows in 7 s; tj max 60.2 C; swap traffic since the start pswpin +0, pswpout +0
+
+  No STOP line: check_turn passed on every turn. Its output
+  (results/raw/commit_labels/v2_s1_smoke/) has the header v2 true, tau 0.52,
+  M(0)'s model file, limit 3; its rows written.
+
+WHAT ITS RECORDS SHOW, read by hand after its unit exited (a one-off count,
+not logged): 7 offered hypotheses, the tail guard cutting on all 7, 6
+committing; at each of the 6 commits the hypothesis's next fresh word starts
+exactly where the last committed word ends (gap 0.000 s), so the snap point,
+max(w.end_s, (w.end_s + v.start_s) / 2), is w.end_s: snapping changed no
+buffer's start.
+THE SAME ON RUN (2)'s RECORDS (the plain loop, the same decoder; words and
+committed indices only; read by hand, a one-off count, not logged): of 1232
+commit events, 574 commit their hypothesis's last fresh word (no next word:
+the snap point is the end); of the 658 with a next word, 612 have a gap of
+0, 46 a positive gap and none a negative one (the positive gaps' median
+0.49 s, the largest 0.76 s). So on run
+(2)'s stream (the plain rule's commit positions; a proxy for v2's, not a
+bound) the snap point would differ from w.end_s at 46 of 1232 commits (3.7
+%, ARITHMETIC); in the smoke, at 0 of 6. The decoder's word times abut: a
+word's start is the previous word's end, and a gap appears only at a
+pause. When v2's tail guard cuts, the commit has a next word (the guarded
+one, or one before it); when a hypothesis ends in a pause of 0.3 s or more,
+nothing is cut, and its commit may take its last word (snap point = its
+end). On run (2)'s stream 293 of the 2237 offered hypotheses with a fresh
+word have no word ending past issued_s - 0.3 (read by hand by the
+reviewer, round 90, from words and issue times only; not logged).
+
+WHY THE FULL RUN IS HELD (mine, against the GO's letter): the registration
+names snapping as the change that answers run (2)'s START share after a
+commit (WHAT V2 CHANGES), and Ali's mechanism prediction expects that share
+to fall; as registered, it is inert where words abut, which is almost
+everywhere. Whether to run as registered or amend first is Ali's, before
+the 2 h 13 min run. The freeze lift recorded for relabel 1 stands for its
+full run if he says go; nothing else ran.
+
+Reviewed before commit (round 90: 5 findings, 5 resolved; the reviewer's
+structural count disclosed).
