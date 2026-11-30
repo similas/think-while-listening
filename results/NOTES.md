@@ -12994,3 +12994,55 @@ void, as Ali decides then (for instance on a re-run under a new GO).
 Reviewed before commit (round 75: 5 findings, 5 resolved, and 2 low nits
 of its verification, both taken; the fence's letter, finding 1, goes to
 Ali).
+
+## 2026-11-30 — DECISIONS on run (2)'s report (Ali): run (2) stands, the fence breach waived (a); a standing rule for measured runs. Before the reading is run
+
+Ali (2026-11-30), on the report of e067abf, 4e629bf and 6e556f3, as he
+wrote it:
+
+    Run (2): (a). It stands; the breach recorded as waived, with the
+    word-for-word reproduction as the reason. Run the reading, write the
+    entry, close the step-2 branch as registered, then draft the v2
+    scaffolding.
+
+    Standing rule, effective now: during a measured run you do nothing on
+    the box and nothing in the repository or the scratchpad — no reads, no
+    edits, no drafts. One message "running until HH:MM", then silence until
+    the unit exits. The last three runs each had a disclosed breach; step
+    1's 21 hours had none because that is how it was run.
+
+RECORDED:
+- (a): RUN (2) STANDS. The breach of the fence that e067abf disclosed
+  (seven shell calls under the full run; by the fence's letter, a process
+  under a running arm voids the run) is waived by Ali. The reason, his: the
+  word-for-word reproduction (every turn of the 574 files reproduced the
+  earlier run's record, b94190d, its words, times and commits, checked as
+  it was decoded).
+- THE ORDER, Ali's: the reading (e067abf's step2_stop_reading.py) is run on
+  run (2)'s output, with the segment loop beside, as e067abf's entry sets
+  out; its entry is written; the step-2 branch is closed as registered;
+  then the v2 scaffolding is drafted (Ali writes the predictions; I draft
+  the scaffolding from the logged numbers, as for step 2; e067abf).
+- THE STANDING RULE, effective 2026-11-30, in Ali's words above. Mine, how
+  I read it: from a measured run's launch until its unit exits, I start no
+  process on the box and read, edit or write nothing in the repository or
+  the scratchpad; the one message, "running until HH:MM" with the expected
+  end time, is sent at the launch. Read strictly, it also excludes the one
+  wait on the unit's main pid that the boards since 2026-11-24 kept as a
+  lesser breach (it is a process on the box). So after the launch message I
+  end my turn. If Ali writes before HH:MM, I answer without touching the
+  box. After HH:MM, the first act is to read whether the unit has exited;
+  if it has not, I say so and stop. The after-run checks then run from the
+  journals, the logs and the fence, as before; the launcher's ARMED line is
+  read among them, after the unit has exited (the launcher stops both
+  processes itself if the watchdog is not armed).
+- IN CONFLICT with it, to be put to Ali before the run it would govern:
+  the run skill's "wait for the event, not a clock: for a live run,
+  'pipeline is now ready' in the log is the moment to tell Ali to start"
+  (.claude/skills/run/SKILL.md), which needs a log read during a live-mic
+  run. SUPERSEDED by it: the note of the last runs' entries, "past about N
+  min, I tell Ali and do not stop it"; his "running until HH:MM" gives him
+  the end time. The run skill is updated in its own commit, after Ali
+  confirms.
+
+Reviewed before commit (round 77: 5 findings, 5 resolved).
