@@ -71,6 +71,66 @@ from twl.step2_v2 import GUARD_S, choose_tau, v2_decide
 
 CORPUS = "librispeech-test-clean"
 GRID = [round(0.50 + 0.01 * k, 2) for k in range(50)]
+# 4f473db: M(0), the retrained model, unrefit; S(0), step 1's test-clean stream
+M0 = (Path("results/raw/step2/retrained"), "L15_R600_text", 0)
+S0 = (Path("results/raw/commit_labels/num"), CORPUS)
+ONPOLICY_STEM = f"{CORPUS}.onpolicy"
+
+
+def logged_args(text: str, script: str) -> list[str]:
+    """The argv a script's log records in its first line; stops on a dirty build."""
+    head = text.splitlines()[0] if text else ""
+    prefix = f"# {script} build "
+    if not head.startswith(prefix):
+        raise SystemExit(f"not {script}'s log: {head[:60]!r}")
+    build, rest = head[len(prefix) :].split("; ", 1)
+    if build.endswith("-dirty"):
+        raise SystemExit(f"{script}'s log is of a dirty build {build}")
+    return rest.split("; ")[0].split()
+
+
+def flag(argv: list[str], name: str) -> list[str]:
+    """The values after --name in argv, up to the next flag."""
+    if name not in argv:
+        return []
+    i = argv.index(name) + 1
+    out = []
+    while i < len(argv) and not argv[i].startswith("--"):
+        out.append(argv[i])
+        i += 1
+    return out
+
+
+def stream_of(models: Path) -> tuple[Path, str]:
+    """The stream a model's tau is chosen on (4f473db): S(0) for M(0); for M(r),
+    r >= 1, its latest on-policy directory, S(r)."""
+    if models.resolve() == M0[0].resolve():
+        return S0
+    ops = json.loads((models / "manifest.json").read_text()).get("onpolicy") or []
+    ops = [ops] if isinstance(ops, dict) else ops
+    if not ops:
+        raise SystemExit(f"{models}: no on-policy directory, and not M(0)")
+    return Path(str(ops[-1]["dir"])), ONPOLICY_STEM
+
+
+def chosen_tau(tau_log: Path, models: Path, config: str, seed: int) -> tuple[float, Path, str]:
+    """A clean step2_v2_tau.py log's tau for config_s{seed}, checked: the same
+    --models (resolved), no STOP line, and chosen on the stream the registration
+    names for that model (stream_of). Returns the tau and that stream."""
+    text = tau_log.read_text()
+    argv = logged_args(text, "step2_v2_tau.py")
+    if [Path(x).resolve() for x in flag(argv, "--models")] != [models.resolve()]:
+        raise SystemExit(f"{tau_log}: its --models is not {models}")
+    if re.search(r"^STOP", text, re.M):
+        raise SystemExit(f"{tau_log}: a STOP line; no tau")
+    st = flag(argv, "--stream")
+    want = stream_of(models)
+    if len(st) != 2 or (Path(st[0]).resolve(), st[1]) != (want[0].resolve(), want[1]):
+        raise SystemExit(f"{tau_log}: tau chosen on {st}, not on {want}")
+    m = re.search(rf"^TAU {re.escape(config)}_s{seed}: tau ([0-9.]+);", text, re.M)
+    if m is None:
+        raise SystemExit(f"{tau_log}: no TAU line for {config}_s{seed}")
+    return float(m.group(1)), want[0], want[1]
 
 
 def sha(path: Path) -> str:

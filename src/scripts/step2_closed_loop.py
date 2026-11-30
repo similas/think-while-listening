@@ -57,6 +57,17 @@ stopped and where the cut fell (item 8); the header says segments true. Its
 --score is step2_segment_score.py's log (tau* under the rule), and the
 scoring log must be that script's, and only with --segments.
 
+WITH --v2 (the v2 PRE-REGISTRATION, 4f473db; a verdict loop): the committer
+cuts its prefix at the tail guard and snaps the next buffer's start
+(twl.step2_v2; ModelCommitter's tail_cut and snap); the model choice is
+step2_v2_tau.py's log (--tau-log; its TAU line for this configuration and
+seed at this tau, a clean build, the same --models, no STOP line, chosen
+on S(3), the model's latest on-policy directory), not a
+step-2 scoring log (no --score); the replay's tail guard must be the rule's
+0.3 s; each turn's records are checked against the rule as it is decoded
+(twl.step2_v2.check_turn), and the first departure stops the run (a STOP
+line, exit 1); the header says v2 true. Not with --segments or --reproduce.
+
 Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 
     step2_closed_loop.py --models results/raw/step2/primary --config L63_R200_text --seed 2
@@ -95,6 +106,7 @@ from scripts.commit_labels import (
 )
 from scripts.la_operating_point import provenance
 from scripts.step2_train import NUMERIC, features
+from scripts.step2_v2_tau import chosen_tau
 from twl import clocks
 from twl.closed_loop import ModelCommitter, Row
 from twl.commit import Word
@@ -102,6 +114,7 @@ from twl.config import load_config
 from twl.label_replay import replay
 from twl.provenance import nvpmodel_mode
 from twl.step2_segments import replay_difference
+from twl.step2_v2 import GUARD_S, check_turn
 from twl.stt_engine import load_pinned, transcribe_words_scored, transcribe_words_segmented
 from twl.survival_labels import HypWord
 from twl.telemetry import read_swaps, read_tj_c, read_vmstat
@@ -134,7 +147,7 @@ def main() -> None:
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--tau", type=float, required=True)
     p.add_argument("--anchors", type=Path, required=True)
-    p.add_argument("--score", type=Path, required=True, help="step2_score.py's log")
+    p.add_argument("--score", type=Path, default=None, help="step2_score.py's log (not with --v2)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--corpora", type=Path, default=Path.home() / "corpora")
     p.add_argument("--log", type=Path, default=None)
@@ -144,6 +157,12 @@ def main() -> None:
     p.add_argument(
         "--segments", action="store_true", help="the segment rule (AMENDMENT 2026-11-26, item 2)"
     )
+    p.add_argument(
+        "--v2",
+        action="store_true",
+        help="the v2 rule: the tail guard's cut and snapping (PRE-REGISTRATION 4f473db)",
+    )
+    p.add_argument("--tau-log", type=Path, default=None, help="step2_v2_tau.py's log (with --v2)")
     p.add_argument(
         "--reproduce",
         type=Path,
@@ -207,9 +226,27 @@ def main() -> None:
         if f"# sha256 {sha(f)} {f}" not in anchors:
             stop(f"{f}: sha256 not the anchors log's")
     say("VALIDITY sha256: the selection set's label files equal the anchors log's")
-    score = args.score.read_text()
+    if args.v2:
+        # the verdict loops (4f473db): the model and tau as step2_v2_tau.py chose them on
+        # S(3)'s 271 held-out files, not a step-2 scoring log
+        if args.segments or args.reproduce or args.score or args.tau_log is None:
+            stop("--v2 takes --tau-log, and not --segments, --reproduce or --score")
+        tau_c, st_dir, st_stem = chosen_tau(args.tau_log, args.models, args.config, args.seed)
+        if tau_c != args.tau:
+            stop(f"{args.tau_log} chose tau {tau_c} for {args.config}_s{args.seed}, not {args.tau}")
+        say(
+            f"VALIDITY tau: {args.tau_log} chose {tau_c} for {args.config}_s{args.seed} on "
+            f"{st_dir}/{st_stem}, the stream the registration names for {args.models}"
+        )
+        say(
+            f"VALIDITY model choice: {args.config}_s{args.seed} at tau {args.tau}, as "
+            f"{args.tau_log} chose it (v2)"
+        )
+    if args.score is None and not args.v2:
+        stop("--score is required without --v2")
+    score = "" if args.v2 else args.score.read_text()
     by_segment_scorer = score.startswith("# step2_segment_score.py")
-    if by_segment_scorer != args.segments:
+    if not args.v2 and by_segment_scorer != args.segments:
         stop(f"--segments is {args.segments}, but the scoring log is {score.split(';')[0]!r}")
     chosen = re.search(r"-> (\S+) \(lowest mean held-out log-loss", score)
     mseed = re.search(r"^MEDIAN SEED (\d+);", score, re.M)
@@ -219,10 +256,11 @@ def main() -> None:
         if chosen and mseed and mtau
         else None
     )
-    if scored_as != (args.config, args.seed, args.tau):
+    if not args.v2 and scored_as != (args.config, args.seed, args.tau):
         asked = (args.config, args.seed, args.tau)
         stop(f"the scoring log scored {scored_as}; this run asks for {asked}")
-    say(f"VALIDITY model choice: {scored_as}, as the scoring log scored")
+    if not args.v2:
+        say(f"VALIDITY model choice: {scored_as}, as the scoring log scored")
     cfg = load_config(CONFIG)
     settings = dataclasses.replace(replay_settings(cfg), runaway_guard=True)
     prov = provenance(rows_path)
@@ -235,6 +273,8 @@ def main() -> None:
     if model_identity(tiny_name) != prov["settings"]["models"]["hypothesis"]:  # type: ignore[index]
         stop("tiny is not the model step 1 used")
     say(f"VALIDITY replay: step 1's settings and hypothesis model, with the guard on: {mine}")
+    if args.v2 and settings.tail_guard_s != GUARD_S:
+        stop(f"the replay's tail guard {settings.tail_guard_s} is not the v2 rule's {GUARD_S}")
     manifest = json.loads((args.models / "manifest.json").read_text())
     cfg_of = {c["name"]: c for c in manifest["configs"]}
     if args.config not in cfg_of or args.seed not in manifest["seeds"]:
@@ -330,6 +370,8 @@ def main() -> None:
         "limit": args.limit,
         "segments": args.segments,
         "reproduce": str(args.reproduce) if args.reproduce else None,
+        "v2": args.v2,
+        "tau_log": str(args.tau_log) if args.tau_log else None,
     }
     t_run = time.monotonic()
     try:
@@ -378,6 +420,8 @@ def run_files(  # type: ignore[no-untyped-def]
                     tau=args.tau,
                     tail_guard_s=settings.tail_guard_s,
                     segments=args.segments,
+                    tail_cut=args.v2,
+                    snap=args.v2,
                 )
                 res = replay(
                     audio,
@@ -388,6 +432,21 @@ def run_files(  # type: ignore[no-untyped-def]
                     open_s=float(t["opens_s"]) - float(t["origin_s"]),
                     model=m,
                 )
+                if args.v2:
+                    try:  # the registration's VALIDITY, per turn as it is decoded
+                        check_turn(
+                            {"hyps": res.hyps},
+                            args.tau,
+                            settings.tail_guard_s,
+                            settings.runaway_guard,
+                        )
+                    except ValueError as e:
+                        line = f"STOP: {uid} turn {k}: not the v2 rule's: {e}"
+                        print(line, flush=True)
+                        if args.log:
+                            with args.log.open("a") as fh_log:
+                                fh_log.write(line + "\n")
+                        raise SystemExit(1) from e
                 if earlier is not None:
                     old_turns = earlier[uid]
                     diff = (

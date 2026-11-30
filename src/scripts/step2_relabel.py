@@ -51,6 +51,22 @@ THE CAP (Ali's GO: "≤ 3.5 h"): every progress line states the time against
 --cap-s (12600 s); past it, the run stops with an ABORTED record and no
 parquet, to be reported, not continued without Ali.
 
+WITH --v2 (the v2 PRE-REGISTRATION, 4f473db; a round's relabel, r = 1 .. 4):
+M(r-1) commits under the v2 rule (the tail guard's cut and snapping;
+twl.step2_v2) at tau(r). The model choice is not a step-2 scoring log (no
+--score): tau is step2_v2_tau.py's TAU line for this configuration and seed
+(--tau-log: a clean build, the same --models, no STOP line); the seed is the
+round's model, the MEDIAN SEED line of step2_train.py's log (--train-log,
+the same --out as --models); round 1, without --train-log, runs the
+registered M(0), the retrained model (results/raw/step2/retrained,
+L15_R600_text, seed 0). The replay's tail guard must be the rule's 0.3 s;
+each turn's records are checked against the rule as it is decoded
+(twl.step2_v2.check_turn; the first departure stops the run: a STOP line,
+then the ABORTED record, as for the cap); tau must have been chosen on the
+stream the registration names (S(0) for M(0), else the model's latest
+on-policy directory);
+the header says v2 true. Each round writes to its own --out.
+
 Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 
     step2_relabel.py --models results/raw/step2/primary --config L63_R200_text --seed 2
@@ -92,12 +108,14 @@ from scripts.commit_labels import (
 )
 from scripts.la_operating_point import provenance
 from scripts.step2_closed_loop import predictor, sha
+from scripts.step2_v2_tau import M0, chosen_tau, flag, logged_args
 from twl import clocks
 from twl.closed_loop import ModelCommitter
 from twl.commit import Word
 from twl.config import load_config
 from twl.label_replay import replay
 from twl.provenance import build_run_meta, new_run_id, nvpmodel_mode
+from twl.step2_v2 import GUARD_S, check_turn
 from twl.stt_engine import load_pinned, transcribe_words_scored
 from twl.survival_labels import LABEL_VERSION, HypWord
 from twl.telemetry import read_swaps, read_tj_c, read_vmstat
@@ -154,7 +172,10 @@ def main() -> None:
     p.add_argument("--config", required=True)
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--tau", type=float, required=True)
-    p.add_argument("--score", type=Path, required=True, help="step2_score.py's log")
+    p.add_argument("--score", type=Path, default=None, help="step2_score.py's log (not with --v2)")
+    p.add_argument("--v2", action="store_true", help="a v2 round (PRE-REGISTRATION 4f473db)")
+    p.add_argument("--tau-log", type=Path, default=None, help="step2_v2_tau.py's log (with --v2)")
+    p.add_argument("--train-log", type=Path, default=None, help="step2_train.py's log (--v2)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--corpora", type=Path, default=Path.home() / "corpora")
     p.add_argument("--log", type=Path, default=None)
@@ -209,7 +230,39 @@ def main() -> None:
     lock_fd = hold_run_lock(REPO / RUN_LOCK)  # the fence, both ways
 
     # ---- VALIDITY, before the first decode
-    score = args.score.read_text()
+    if args.v2:
+        if args.score or args.tau_log is None:
+            stop("--v2 takes --tau-log (and --train-log after round 1), not --score")
+        tau_c, st_dir, st_stem = chosen_tau(args.tau_log, args.models, args.config, args.seed)
+        if tau_c != args.tau:
+            stop(f"{args.tau_log} chose tau {tau_c} for {args.config}_s{args.seed}, not {args.tau}")
+        say(
+            f"VALIDITY tau: {args.tau_log} chose {tau_c} for {args.config}_s{args.seed} on "
+            f"{st_dir}/{st_stem}, the stream the registration names for {args.models}"
+        )
+        if args.train_log is not None:
+            trl = args.train_log.read_text()
+            ms = re.search(r"^MEDIAN SEED (\d+);", trl, re.M)
+            targv = logged_args(trl, "step2_train.py")
+            if (
+                [Path(x).resolve() for x in flag(targv, "--out")] != [args.models.resolve()]
+                or flag(targv, "--configs") != [args.config]
+                or ms is None
+                or int(ms.group(1)) != args.seed
+            ):
+                stop(f"{args.train_log}: not the round's fit, median seed {args.seed}")
+            who = f"the round's median seed by held-out log-loss ({args.train_log})"
+        elif (args.models.resolve(), args.config, args.seed) != (M0[0].resolve(), *M0[1:]):
+            stop(f"without --train-log the model is M(0), {M0}; this run asks for {args.models}")
+        else:
+            who = "M(0), the retrained model (4f473db)"
+        say(
+            f"VALIDITY model choice (v2): {args.config}_s{args.seed}, {who}, at tau {args.tau} "
+            f"as {args.tau_log} chose it"
+        )
+    elif args.score is None:
+        stop("--score is required without --v2")
+    score = "" if args.v2 else args.score.read_text()
     chosen = re.search(r"-> (\S+) \(lowest mean held-out log-loss", score)
     mseed = re.search(r"^MEDIAN SEED (\d+);", score, re.M)
     mtau = re.search(r"^PRIMARY guarded \(scored\): tau\* ([0-9.]+);", score, re.M)
@@ -219,9 +272,10 @@ def main() -> None:
         else None
     )
     asked = (args.config, args.seed, args.tau)
-    if scored_as != asked:
+    if not args.v2 and scored_as != asked:
         stop(f"the scoring log scored {scored_as}; this run asks for {asked}")
-    say(f"VALIDITY model choice: {scored_as}, as the scoring log scored")
+    if not args.v2:
+        say(f"VALIDITY model choice: {scored_as}, as the scoring log scored")
     cfg = load_config(CONFIG)
     settings = dataclasses.replace(replay_settings(cfg), runaway_guard=True)
     rows_path, utts_path = LABELS / f"{CORPUS}.parquet", LABELS / f"{CORPUS}.utterances.parquet"
@@ -234,6 +288,8 @@ def main() -> None:
     if model_identity(tiny_name) != prov["settings"]["models"]["hypothesis"]:  # type: ignore[index]
         stop("tiny is not the model step 1 used")
     say(f"VALIDITY replay: step 1's {CORPUS} settings and hypothesis model, guard on: {mine}")
+    if args.v2 and settings.tail_guard_s != GUARD_S:
+        stop(f"the replay's tail guard {settings.tail_guard_s} is not the v2 rule's {GUARD_S}")
     manifest = json.loads((args.models / "manifest.json").read_text())
     source_sha = {str(f): sha(f) for f in (rows_path, utts_path)}
     for f, h in source_sha.items():
@@ -304,6 +360,9 @@ def main() -> None:
         "limit": args.limit,
         "cap_s": args.cap_s,
         "label_files_sha256": source_sha,
+        "v2": args.v2,
+        "tau_log": str(args.tau_log) if args.tau_log else None,
+        "train_log": str(args.train_log) if args.train_log else None,
     }
     meta = build_run_meta(
         run_id=new_run_id("onpolicy"),
@@ -352,7 +411,11 @@ def main() -> None:
                         for w in t["final_words"]
                     ]
                     m = ModelCommitter(
-                        predict=predict, tau=args.tau, tail_guard_s=settings.tail_guard_s
+                        predict=predict,
+                        tau=args.tau,
+                        tail_guard_s=settings.tail_guard_s,
+                        tail_cut=args.v2,
+                        snap=args.v2,
                     )
                     res = replay(
                         turn_audio(pcm, origin, endpoint),
@@ -363,6 +426,16 @@ def main() -> None:
                         open_s=float(t["opens_s"]) - origin,
                         model=m,
                     )
+                    if args.v2:
+                        try:  # the registration's VALIDITY, per turn as it is decoded
+                            check_turn(
+                                {"hyps": res.hyps},
+                                args.tau,
+                                settings.tail_guard_s,
+                                settings.runaway_guard,
+                            )
+                        except ValueError as e:
+                            stop(f"{uid} turn {k}: not the v2 rule's: {e}")
                     rows += [dict(r, utt=uid, turn=k, turn_origin_s=origin) for r in res.rows]
                     turn_recs.append(
                         {
