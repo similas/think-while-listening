@@ -13535,3 +13535,98 @@ checks); the mechanism, convergence and calibration lines.
 Reviewed before commit (round 81: 9 findings, 9 resolved, 1 to 6 by Ali's
 A to F; round 82, on the held-out filter: 4 findings, 4 resolved; round 83:
 3 findings, 3 resolved).
+
+## 2026-11-30 — V2 CODE COMMITTED (aeeecb3, bd999a5, 017dfe7, 23861c6) and tau(1) chosen, 0.52 for M(0) on S(0)'s 271 held-out files; relabel 1 waits on Ali's GO
+
+The code the v2 PRE-REGISTRATION (4f473db) requires before any run ("THE
+CODE, committed and tested before any run"), each commit reviewed and gated:
+- aeeecb3 (round 84: 3 findings, 3 resolved): the v2 rule. twl.step2_v2
+  (the guard index, the snap point, v2_decide off-policy, check_turn for a
+  v2 loop's records); ModelCommitter's tail_cut and snap (off by default;
+  the guard recorded as "guard"); label_replay passes the buffer's end.
+- bd999a5 (round 85: 5 findings, 4 resolved; the fifth to Ali, below): the
+  rounds. step2_train.py (repeatable --onpolicy, --configs, --split-of, the
+  held-out log-loss per fit and the MEDIAN SEED line); step2_v2_tau.py (tau
+  on a stream's 271 held-out files under v2_decide, against THE LIMIT;
+  a tau that commits nothing meets no limit; the model's P on the stream
+  must reproduce its own held-out predictions; the stream must be one it was
+  fit with); choose_tau.
+- 017dfe7 (round 86: 3 findings, 3 resolved): --v2 in step2_relabel.py and
+  step2_closed_loop.py (the model and tau from the train and tau logs, tau
+  chosen on the stream the registration names, the tail guard asserted at
+  0.3 s, check_turn on every turn as it is decoded).
+- 23861c6 (round 87: 5 findings, 4 resolved; the first to Ali, below): the
+  scorers. step2_v2_score.py (the three verdict loops, the median g_cl,
+  the precision bar, the mechanism as C (b) defines it, F (a), lag, ECE)
+  and step2_v2_convergence.py (the gaps by round, the reading); the rounds'
+  lineage checked in both (twl.step2_stops gains guard_first; v2 loops
+  decode through transcribe_words_segmented, the scored decode's words, so
+  the mechanism's contexts can be read). make check green on 23861c6: 521
+  tests passed (its gate's log, read by hand).
+
+SMOKES (scratch outputs only, not registered; no number of them used; one
+real number seen, disclosed below):
+- step2_train.py with the retrained model's inputs and --configs
+  L15_R600_text --split-of retrained/manifest.json reproduced its three
+  model files byte for byte (cmp); its MEDIAN SEED line named seed 0.
+- step2_v2_tau.py with step 2's FIRST model (results/raw/step2/primary),
+  chosen so that tau(1) was not seen before this script was committed and
+  logged; it reproduced that model's 7173 held-out predictions exactly.
+- The scorers on synthetic v2 streams (a stub decoder that hears each
+  turn's final words, a constant P, the v2 rule; no audio): both ran end to
+  end; this found the missing segments (fixed in 23861c6).
+DISCLOSED: the convergence smoke's off-policy side printed one real number,
+M(0)'s correct-committed fraction at tau 0.50 on S(0)'s 271 files (0.5682,
+no false-commit rate), before tau(1) was logged. tau(1)'s rule is
+mechanical (choose_tau over the grid), so it could not steer it; the logged
+point at 0.50 below is the same.
+
+TAU(1), logged: step2_v2_tau.py (23861c6) on the clean build 23861c6, as a
+user unit (twl-v2-tau1-20261130, 13:24:01 to 13:24:52 in its journal), log
+results/raw/run_logs/20261130_v2_tau1/tau.log; its lines, verbatim (the 50
+PARETO lines in the log; those around the choice here):
+
+    VALIDITY L15_R600_text_s0: the stream's files are among those it was fit with (source step1); its P on the stream reproduces its 7173 held-out predictions of that source (largest difference 0.0e+00)
+    PARETO L15_R600_text_s0 tau 0.50: correct-committed 3064/5392 = 0.5682; false-commit rate 155/3219 = 0.0482
+    PARETO L15_R600_text_s0 tau 0.51: correct-committed 3062/5392 = 0.5679; false-commit rate 154/3216 = 0.0479
+    PARETO L15_R600_text_s0 tau 0.52: correct-committed 3037/5392 = 0.5632; false-commit rate 144/3181 = 0.0453
+    PARETO L15_R600_text_s0 tau 0.53: correct-committed 3026/5392 = 0.5612; false-commit rate 141/3167 = 0.0445
+    TAU L15_R600_text_s0: tau 0.52; correct-committed 0.5632 [0.5316, 0.5938]; false-commit rate 0.0453 [0.0364, 0.0544] (3181 commits); THE LIMIT 0.0473; 271 files
+
+PUT TO ALI, before the first relabel:
+- THE CONVERGENCE'S GAP (round 87, finding 1): registered signed (THE
+  GAP(r) = off-policy - closed-loop), so a negative gap (the closed loop
+  above off-policy, as the segment loop landed) reads "at or below 0.05",
+  and a falling run of negative gaps "monotone". Whether "≤ 0.05" and
+  "shrinks monotonically" are on the signed gap or on |gap| is his; until
+  he answers, the scorer prints both, the signed as registered.
+- ROWS REPEATED ACROSS ROUNDS (round 85, finding 5): until a turn's first
+  commit, every round's stream holds the same hypotheses, so their rows
+  recur in every round's on-policy rows and weigh more with each round (as
+  65d5683's did against step 1's, decision 2 (b) (i)); not registered either
+  way. Whether to count them descriptively per round is his.
+
+RELABEL 1, prepared (it needs Ali's GO and the freeze lifted for it): M(0)
+(results/raw/step2/retrained, L15_R600_text, seed 0) commits under the v2
+rule at tau(1) 0.52 on librispeech-test-clean (2620 files): step2_relabel.py
+--v2 --tau-log results/raw/run_logs/20261130_v2_tau1/tau.log, through the
+launch snapshots results/raw/script_snapshots/v2_relabel1_launch.sh and
+v2_relabel1.sh (gitignored; the 2026-11-25 relabel's with the model, tau,
+flags and names changed), as systemd user units in twl.slice
+(twl-v2-relabel1-<smoke|full>); a smoke run of 3 files, then the full run;
+output results/raw/commit_labels/v2_s1/ (S(1)); logs results/raw/run_logs/
+v2_relabel1_{smoke,full}/. The 2026-11-25 relabel took 7948 s, so the full
+run would end about 2 h 13 min after its launch. The driver's cap is its
+default 12600 s (3.5 h, Ali's cap for the 2026-11-25 relabel), past which it
+stops; no cap of his covers v2's relabels yet, so it is put to him with the
+GO.
+THE BOARD: twl-llama stopped; swap cleared by Ali if in use; zram off (Q8
+(a)); Ali's standing rule (3d493e0): after the full run's launch, one
+message "running until HH:MM", then nothing on the box, in the repository or
+the scratchpad until the unit exits; the smoke's output checked before the
+full launch; make check green on the launch build, its commit recorded; the
+run lock free; spotifyd up; the editor's auto-update off; tj below 65 C at
+the start (the driver refuses otherwise) and MAXN_SUPER (logged); the clocks
+not pinned; the swap rule of c0c9c32.
+
+Reviewed before commit (round 88: 4 findings, 4 resolved).
