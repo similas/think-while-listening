@@ -294,7 +294,7 @@ def replay(
             la2_n = 0 if guarded else model.shadow_would_commit(fresh, now)
             ctx = HypContext(k, now, ce, last_commit, remainder, la2_n)
             hyp_rows = rows(hyp, ctx, final)
-            kept = [] if guarded else model.offer_rows(fresh, hyp_rows)
+            kept = [] if guarded else model.offer_rows(fresh, hyp_rows, buffer_end_s=now)
             out.hyps[-1]["committed_idx"] = [] if guarded else list(model.last_idx)
             if not guarded:
                 # the AMENDMENT of 2026-11-26, item 8: each fresh word's P (None:
@@ -302,6 +302,8 @@ def replay(
                 out.hyps[-1]["p"] = [model.last_p.get(i) for i in range(len(fresh))]
                 out.hyps[-1]["stop"] = model.last_stop
                 out.hyps[-1]["cut"] = model.last_cut
+                # the v2 PRE-REGISTRATION (4f473db): where the tail guard cut
+                out.hyps[-1]["guard"] = model.last_guard
             if not guarded:
                 model.note_offered(fresh)
         out.empty_words += sum(1 for h in fresh if not is_scored(h.word))

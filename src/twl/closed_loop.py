@@ -12,9 +12,13 @@ with P(survive) >= tau, passing over an unscored word that has no row (only
 those have none), with no tail guard. With ``segments`` (the AMENDMENT of
 2026-11-26, item 2), that prefix is cut back to its last segment boundary,
 as twl.step2_count.segment_prefix_decide counts it off-policy; the offer
-records where the prefix stopped and where the cut fell (item 8). Its
-commits trim the stream: the next buffer starts at its committed end, and
-the prompt is its committed text.
+records where the prefix stopped and where the cut fell (item 8). With
+``tail_cut`` and ``snap`` (the v2 PRE-REGISTRATION, 4f473db;
+twl.step2_v2), the prefix is cut before the first fresh word ending within
+the tail guard of the buffer's end (recorded as ``last_guard``), and the
+next buffer starts at the snap point after the last committed word. Its
+commits trim the stream: the next buffer starts at its committed end (the
+snap point under ``snap``), and the prompt is its committed text.
 
 THE FEATURES are the label rows' (twl.survival_labels.rows), computed on this
 stream: the buffer, the position from its end, the time since the model's
@@ -32,6 +36,7 @@ from dataclasses import dataclass, field
 
 from twl.commit import Word
 from twl.step2_segments import segment_cut
+from twl.step2_v2 import guard_index, snap_point
 from twl.survival_labels import HypWord, is_scored
 
 Row = dict[str, float | int | str]
@@ -56,6 +61,10 @@ class ModelCommitter:
     segments: bool = False
     last_stop: int = -1  # where the longest-prefix rule stopped, the last offer
     last_cut: int = -1  # the segment cut's index (-1: none, or the rule is off)
+    # the v2 PRE-REGISTRATION (4f473db): the tail guard's cut and snapping
+    tail_cut: bool = False
+    snap: bool = False
+    last_guard: int = -1  # the first fresh index past the tail guard (-1: none, or off)
 
     @property
     def pending_agreement(self) -> int:
@@ -76,8 +85,11 @@ class ModelCommitter:
             n += 1
         return n
 
-    def offer_rows(self, fresh: Sequence[HypWord], rows: Sequence[Row]) -> list[Word]:
-        """Commit the longest prefix with P >= tau; return the words committed."""
+    def offer_rows(
+        self, fresh: Sequence[HypWord], rows: Sequence[Row], buffer_end_s: float | None = None
+    ) -> list[Word]:
+        """Commit the longest prefix with P >= tau; return the words committed.
+        buffer_end_s (the issue time) is required under ``tail_cut``."""
         p = dict(
             zip((int(r["word_index"]) for r in rows), map(float, self.predict(rows)), strict=True)
         )
@@ -97,10 +109,21 @@ class ModelCommitter:
         if self.segments:
             cut_keep, self.last_cut = segment_cut(keep, stop, [h.segment for h in fresh])
             keep = sorted(cut_keep)
+        self.last_guard = -1
+        if self.tail_cut:
+            if buffer_end_s is None:
+                raise ValueError("the tail guard's cut needs the buffer's end")
+            words = [h.word for h in fresh]
+            g = guard_index([w.end_s for w in words], buffer_end_s, self.tail_guard_s)
+            self.last_guard = g
+            keep = [i for i in keep if g < 0 or i < g]
         kept = [fresh[i].word for i in keep]
         if kept:
             self.committed.extend(kept)
-            self.committed_end_s = max(self.committed_end_s, kept[-1].end_s)
+            end = kept[-1].end_s
+            if self.snap:
+                end = snap_point([h.word for h in fresh], keep[-1])
+            self.committed_end_s = max(self.committed_end_s, end)
         self.last_idx, self.last_p = keep, p
         return kept
 
