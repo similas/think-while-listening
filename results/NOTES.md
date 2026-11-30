@@ -13630,3 +13630,37 @@ the start (the driver refuses otherwise) and MAXN_SUPER (logged); the clocks
 not pinned; the swap rule of c0c9c32.
 
 Reviewed before commit (round 88: 4 findings, 4 resolved).
+
+## 2026-11-30 — AMENDMENT to v2 ("2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop"): the convergence read on |gap| (Ali's 2 (a)). Committed before the first relabel
+
+Appended, not edited. Ali (2026-11-30), on the report of 9cbd35a, as he
+wrote it:
+
+    1 (a). GO for relabel 1, 3.5 h cap, freeze lifted for it, recorded first.
+    2 (a). |gap|, as an amendment before the relabel.
+    3 (a). Count them per round in each fit's log.
+
+WHAT CHANGES (his 2 (a); the option as put to him: "Use |gap| for both
+'≤ 0.05' and 'shrinks monotonically'"): THE CONVERGENCE is read on |gap(r)|,
+the absolute difference between round r's off-policy and closed-loop
+correct-committed fractions (the sides, files and rounds as registered):
+- the prediction's value is reached when |gap(3)| <= 0.05;
+- "shrinks monotonically" is |gap(1)| > |gap(2)| > |gap(3)|;
+- FALSIFIED if the CI of |gap(3)| lies entirely above 0.10. Mine, how that
+  CI is computed: |gap| taken in each of the same 2000 resamples (seed 0),
+  and their 2.5 and 97.5 percentiles (taking |gap| per resample biases the
+  CI away from 0 only when the gap straddles 0, far below the 0.10 bound).
+The signed gap (off-policy - closed-loop) is printed beside, descriptive.
+WHY: under the signed gap, a negative gap (the closed loop above its
+off-policy number, as the segment loop landed, a3db152) reads "at or below
+0.05", and a falling run of negative gaps "monotone", while the two sides
+move apart (review round 87, finding 1; put to Ali with 9cbd35a, before any
+v2 relabel).
+WHAT DOES NOT CHANGE: the rest of THE CONVERGENCE (each gap's sides, the
+271 held-out files, the four relabels, the draws, the bound 0.10 and the
+value 0.05), and every other part of the registration.
+Ali approved, 2026-11-30 (his 2 (a)). The scorer's change follows this
+entry's commit, before the first relabel.
+
+Reviewed before commit (round 89: 4 findings, 4 resolved, with the code and
+the GO entry that follow).

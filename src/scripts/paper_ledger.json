@@ -526,12 +526,14 @@
  },
  {
   "id": "v2 convergence",
-  "prediction": "Across rounds, the gap between each round's off-policy correct-committed fraction and its closed-loop fraction on test-clean shrinks monotonically and is <= 0.05 by round 3; FALSIFIED if the round-3 gap's CI lies entirely above 0.10",
-  "registered": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
+  "prediction": "Across rounds, the gap between each round's off-policy correct-committed fraction and its closed-loop fraction on test-clean, read as |gap| (the amendment), shrinks monotonically and is <= 0.05 by round 3; FALSIFIED if the round-3 |gap|'s CI lies entirely above 0.10",
+  "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): the convergence read on |gap| (Ali's 2 (a)). Committed before the first relabel",
   "scored": null,
   "verdict": "PENDING",
   "corrections": [],
-  "notes": ""
+  "notes": "",
+  "registered_original": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
+  "qualifier": "read on |gap| by amendment before the data (Ali's 2 (a)); the signed gap beside, descriptive"
  },
  {
   "id": "v2 (lag, calibration)",
