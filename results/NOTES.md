@@ -13664,3 +13664,44 @@ entry's commit, before the first relabel.
 
 Reviewed before commit (round 89: 4 findings, 4 resolved, with the code and
 the GO entry that follow).
+
+## 2026-11-30 — DECISIONS on 9cbd35a's report (Ali): GO for relabel 1 (the 3.5 h cap), the freeze lifted for it; the convergence on |gap| (the amendment above); repeated rows counted per round. Before the launch
+
+Ali (2026-11-30), as he wrote it, is quoted in the AMENDMENT above (its
+commit, 302a2d0). The decisions as the report put them:
+- 1 (a): "GO, with the driver's 3.5-hour cap, the same as your cap for the
+  2026-11-25 relabel."
+- 2 (a): "Use |gap| for both '≤ 0.05' and 'shrinks monotonically'."
+- 3 (a): "Count them per round, descriptively, in each fit's log."
+
+RECORDED:
+- 1 (a): GO for relabel 1 as 9cbd35a's entry prepares it (M(0) under the v2
+  rule at tau(1) 0.52 on test-clean's 2620 files; the snapshots
+  v2_relabel1_launch.sh and v2_relabel1.sh; a smoke run of 3 files, then
+  the full run), the driver's cap 12600 s (3.5 h). THE FREEZE (since
+  2026-10-13) is lifted for relabel 1 only, its smoke and its full run.
+- 2 (a): the AMENDMENT above (302a2d0); the scorer's change in f73394c.
+- 3 (a): step2_train.py's REPEATED line (f73394c), per on-policy directory,
+  descriptive.
+
+THE BOARD, as 9cbd35a's entry sets it: twl-llama stopped before the smoke;
+swap: 25 MB in use at 13:27:45 (/proc/swaps, read by hand), so Ali is told
+"clear swap now" and the launch follows his "swap cleared"; zram off (Q8
+(a)); make check green on the launch build (this entry's commit or later),
+its commit recorded; the run lock free; spotifyd up; the editor's
+auto-update off; tj below 65 C at the start and MAXN_SUPER (logged); the
+clocks not pinned; the swap rule of c0c9c32. THE SMOKE (3 files, about 20
+s): launched with systemd-run --wait, so the launch command itself returns
+when the smoke's unit exits, and nothing else runs while it does (mine,
+under the standing rule: the smoke is part of the measured run); its output
+is read after it exits: its VALIDITY lines passed, no STOP line, its header
+v2 true with tau 0.52 and M(0)'s model file, the driver's check_turn passed
+on every turn, and its 3 files' rows written. Then the full run's launch,
+and Ali's standing rule (3d493e0): one message,
+"running until HH:MM" (the launch plus about 2 h 13 min, the 2026-11-25
+relabel's 7948 s), and nothing on the box, in the repository or the
+scratchpad until the unit exits; the after-run checks on Ali's next message
+after HH:MM.
+
+Reviewed before commit (round 89: 4 findings, 4 resolved, with the
+amendment and the code).
