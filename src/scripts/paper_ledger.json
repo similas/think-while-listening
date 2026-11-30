@@ -508,40 +508,48 @@
  },
  {
   "id": "v2",
-  "prediction": "The learned committer after three on-policy rounds on test-clean, under the v2 rule (tail guard + word-boundary snapping), on its own stream over the 574 selection files (median of three seeds' loops): g_cl >= 0.5; HOLDS if the CI lies entirely above 0.5; MEETS if the point >= 0.5 and the CI includes it; BELOW PREDICTION, NOT FALSIFIED if the point < 0.5 and the CI reaches above 0.25; FALSIFIED if the CI lies entirely below 0.25; NOT MET ON PRECISION if the loop's false-commit CI lies entirely above LA-2's 0.0458",
-  "registered": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
-  "scored": null,
-  "verdict": "PENDING",
-  "corrections": [],
-  "notes": ""
- },
- {
-  "id": "v2 mechanism",
-  "prediction": "After a commit, the share of offers whose prefix stops at the first word falls from 0.5714 [0.5346, 0.6069] (run (2)) to <= 0.30 on the verdict loops; FALSIFIED if its CI lies entirely above 0.45",
-  "registered": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
-  "scored": null,
-  "verdict": "PENDING",
-  "corrections": [],
-  "notes": ""
- },
- {
-  "id": "v2 convergence",
-  "prediction": "Across rounds, the gap between each round's off-policy correct-committed fraction and its closed-loop fraction on test-clean, read as |gap| (the amendment), shrinks monotonically and is <= 0.05 by round 3; FALSIFIED if the round-3 |gap|'s CI lies entirely above 0.10",
-  "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): the convergence read on |gap| (Ali's 2 (a)). Committed before the first relabel",
+  "prediction": "The learned committer after three on-policy rounds on test-clean, under the v2 rule (the tail guard; snapping dropped by amendment), on its own stream over the 574 selection files (median of three seeds' loops): g_cl >= 0.5; HOLDS if the CI lies entirely above 0.5; MEETS if the point >= 0.5 and the CI includes it; BELOW PREDICTION, NOT FALSIFIED if the point < 0.5 and the CI reaches above 0.25; FALSIFIED if the CI lies entirely below 0.25; NOT MET ON PRECISION if the loop's false-commit CI lies entirely above LA-2's 0.0458",
+  "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): word-boundary snapping dropped (Ali's (c)); relabel 1 to be launched as registered. Committed before relabel 1's full run",
   "scored": null,
   "verdict": "PENDING",
   "corrections": [],
   "notes": "",
   "registered_original": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
-  "qualifier": "read on |gap| by amendment before the data (Ali's 2 (a)); the signed gap beside, descriptive"
+  "qualifier": "word-boundary snapping dropped by amendment before the data (Ali's (c)): the decoder's word times abut, so it moved almost no buffer"
+ },
+ {
+  "id": "v2 mechanism",
+  "prediction": "After a commit, the share of offers whose prefix stops at the first word falls from 0.5714 [0.5346, 0.6069] (run (2)) to <= 0.30 on the verdict loops; FALSIFIED if its CI lies entirely above 0.45",
+  "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): word-boundary snapping dropped (Ali's (c)); relabel 1 to be launched as registered. Committed before relabel 1's full run",
+  "scored": null,
+  "verdict": "PENDING",
+  "corrections": [],
+  "notes": "",
+  "registered_original": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
+  "qualifier": "snapping, which the registration credited with this fall, dropped by amendment before the data (Ali's (c)); the share now tests the tail guard and the rounds"
+ },
+ {
+  "id": "v2 convergence",
+  "prediction": "Across rounds, the gap between each round's off-policy correct-committed fraction and its closed-loop fraction on test-clean, read as |gap| (the amendment), shrinks monotonically and is <= 0.05 by round 3; FALSIFIED if the round-3 |gap|'s CI lies entirely above 0.10",
+  "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): word-boundary snapping dropped (Ali's (c)); relabel 1 to be launched as registered. Committed before relabel 1's full run",
+  "scored": null,
+  "verdict": "PENDING",
+  "corrections": [],
+  "notes": "",
+  "registered_original": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
+  "qualifier": "read on |gap| by amendment before the data (Ali's 2 (a)); the signed gap beside, descriptive",
+  "amendments": [
+   "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): the convergence read on |gap| (Ali's 2 (a)). Committed before the first relabel"
+  ]
  },
  {
   "id": "v2 (lag, calibration)",
   "prediction": "On the verdict loop's own stream: lag, median >= 1.0 s earlier than LA-2 on words both commit, MET if the CI lies entirely above 1.0 s; calibration, ECE <= 0.05 from the loop's recorded P, MET if the CI lies entirely at or below 0.05",
-  "registered": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
+  "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): word-boundary snapping dropped (Ali's (c)); relabel 1 to be launched as registered. Committed before relabel 1's full run",
   "scored": null,
   "verdict": "PENDING",
   "corrections": [],
-  "notes": ""
+  "notes": "",
+  "registered_original": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code"
  }
 ]

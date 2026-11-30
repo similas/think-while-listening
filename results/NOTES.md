@@ -13768,3 +13768,48 @@ full run if he says go; nothing else ran.
 
 Reviewed before commit (round 90: 5 findings, 5 resolved; the reviewer's
 structural count disclosed).
+
+## 2026-11-30 — AMENDMENT to v2 ("2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop"): word-boundary snapping dropped (Ali's (c)); relabel 1 to be launched as registered. Committed before relabel 1's full run
+
+Appended, not edited. Ali (2026-11-30), on the report of b48a896, as he
+wrote it:
+
+    (c): drop snapping by amendment, then launch relabel 1 as registered.
+    Swap routine at launch.
+
+The option as put to him: "(c) Drop snapping by amendment, then run. It
+runs the same as (a), but the record stops claiming a change that does
+nothing."
+
+WHAT CHANGES. THE V2 COMMIT RULE loses WORD-BOUNDARY SNAPPING: after a
+commit, the next buffer starts at the last committed word's end, as in
+step 2's loops (ModelCommitter's snap off). v2 is the P-prefix cut at the
+tail guard, with on-policy training in rounds; "the combined rule" of the
+registration and of Ali's Scope ("tail guard + snapping + on-policy
+rounds") is the tail guard and the rounds. In VALIDITY, "every recorded
+committed end equals the snapping rule's from the record" reads: equals
+the previous committed end or, after a commit, the larger of it and the
+last committed word's end. WHY: the decoder's word times abut, so the
+registered snap point, max(w.end_s, midpoint), is w.end_s almost
+everywhere (b48a896: 0 of the first smoke's 6 commits moved; on run (2)'s
+stream, a proxy, 46 of 1232).
+WHAT DOES NOT CHANGE: the tail guard, the rounds, tau and THE LIMIT, the
+four relabels, the verdict loops, the scorers' estimators, and Ali's
+predictions in his words (the mechanism's START share after a commit, now
+tested on the tail guard and the rounds; WHAT V2 CHANGES credited snapping
+with answering it, and that credit is withdrawn). The first smoke
+(b48a896) ran with snapping on; it moved no buffer, and its output is not
+used.
+RELABEL 1: Ali's GO (d55035c), with its 3.5 h cap and the freeze lifted for
+relabel 1, stands; it is launched on the clean build that carries this
+amendment's code, with a second smoke run first (output
+results/raw/commit_labels/v2_s1_smoke2/; logs
+results/raw/run_logs/v2_relabel1_smoke2/; the launch snapshots changed to
+accept that mode, and the driver's now refuses any mode but smoke, smoke2
+and full, where any mode but smoke used to run the full relabel), then the
+full run, under the swap routine and Ali's standing rule.
+Committed after the first smoke (3 files, run with snapping on; no
+registered quantity) and before any registered v2 data.
+Ali approved, 2026-11-30 (his (c)).
+
+Reviewed before commit (round 91: 5 findings, 5 resolved).
