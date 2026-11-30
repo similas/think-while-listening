@@ -19,11 +19,12 @@ his answers A (a) and B (b), the definitions:
   set of draws for every gap). Beside, descriptive: M(0)'s gap (S(0)
   against S(1)).
 
-THE READING: FALSIFIED if gap(3)'s CI lies entirely above 0.10; otherwise NOT
-FALSIFIED, with gap(3)'s point against 0.05 (at or below: the predicted value
-reached) and whether the three points decrease monotonically (gap(1) >
-gap(2) > gap(3)). gap(3) is M(3)'s log-loss-median seed's (the fourth
-relabel's model).
+THE READING, on |gap| (the AMENDMENT of 2026-11-30, Ali's 2 (a)): FALSIFIED
+if the CI of |gap(3)| (|gap| taken in each resample) lies entirely above
+0.10; otherwise NOT FALSIFIED, with |gap(3)|'s point against 0.05 (at or
+below: the predicted value reached) and whether |gap(1)| > |gap(2)| >
+|gap(3)|. The signed gap's reading is printed beside, descriptive. gap(3)
+is M(3)'s log-loss-median seed's (the fourth relabel's model).
 
 VALIDITY, per gap: the next relabel's header (its jsonl's first line) is a
 clean, full v2 run of this model file (sha256) and seed, and its tau is the
@@ -113,7 +114,7 @@ def main() -> None:
     held = {str(x).split(":", 1)[1] for x in held_all if str(x).startswith(f"{CORPUS}:")}
     rng = random.Random(0)
     draws: list[list[int]] | None = None
-    gaps: dict[str, tuple[float, float, float]] = {}
+    gaps: dict[str, tuple[float, list[float]]] = {}
     words_ref: int | None = None
     for name, models_s, seed_s, sdir, sstem, ndir in args.gap:
         models, seed, d, nd = Path(models_s), int(seed_s), Path(sdir), Path(ndir)
@@ -187,34 +188,38 @@ def main() -> None:
         o_pt, c_pt = frac(off, every), frac(cl, every)
         o_ci = pct([frac(off, dd) for dd in draws])
         c_ci = pct([frac(cl, dd) for dd in draws])
-        g_ci = pct([frac(off, dd) - frac(cl, dd) for dd in draws])
-        gaps[name] = (o_pt - c_pt, *g_ci)
+        g_draws = [frac(off, dd) - frac(cl, dd) for dd in draws]
+        g_ci = pct(g_draws)
+        a_ci = pct([abs(x) for x in g_draws])
+        gaps[name] = (o_pt - c_pt, g_draws)
         say(
             f"GAP {name} ({args.config}_s{seed}, tau {tau:.2f}; off-policy on {d}/{sstem}, "
             f"closed loop {nd}): off-policy {o_pt:.4f} [{o_ci[0]:.4f}, {o_ci[1]:.4f}]; "
             f"closed-loop {c_pt:.4f} [{c_ci[0]:.4f}, {c_ci[1]:.4f}]; gap {o_pt - c_pt:+.4f} "
-            f"[{g_ci[0]:+.4f}, {g_ci[1]:+.4f}] ({len(order)} files, {w_off} words"
+            f"[{g_ci[0]:+.4f}, {g_ci[1]:+.4f}]; |gap| {abs(o_pt - c_pt):.4f} [{a_ci[0]:.4f}, "
+            f"{a_ci[1]:.4f}] ({len(order)} files, {w_off} words"
             + ("; beside, descriptive)" if name not in REGISTERED else ")")
         )
-    g3, lo3, _hi3 = gaps["M(3)"]
-    pts = [gaps[n][0] for n in REGISTERED]
-    mono = pts[0] > pts[1] > pts[2]
-    falsified = lo3 > BOUND
+    g3, d3 = gaps["M(3)"]
+    a3_lo, _a3_hi = pct([abs(x) for x in d3])
+    apts = [abs(gaps[n][0]) for n in REGISTERED]
+    amono = apts[0] > apts[1] > apts[2]
+    falsified = a3_lo > BOUND
     say(
-        f"READING (convergence; the signed gap, as registered): gap(3) {g3:+.4f}, CI lower end "
-        f"{lo3:+.4f} -> "
+        f"READING (convergence, on |gap|: the AMENDMENT of 2026-11-30): |gap(3)| {abs(g3):.4f}, "
+        f"CI lower end {a3_lo:.4f} -> "
         + ("FALSIFIED (the CI lies entirely above 0.10)" if falsified else "NOT FALSIFIED")
-        + f"; the point {'at or below' if g3 <= VALUE else 'above'} 0.05 (the predicted value "
-        + ("reached" if g3 <= VALUE else "not reached")
-        + f"); monotone decrease gap(1) > gap(2) > gap(3): {'yes' if mono else 'no'} "
-        f"({', '.join(f'{x:+.4f}' for x in pts)})"
+        + f"; the point {'at or below' if abs(g3) <= VALUE else 'above'} 0.05 (the predicted "
+        + ("value reached" if abs(g3) <= VALUE else "value not reached")
+        + f"); |gap(1)| > |gap(2)| > |gap(3)|: {'yes' if amono else 'no'} "
+        f"({', '.join(f'{x:.4f}' for x in apts)})"
     )
-    # beside, until Ali says which (review round 87): the same reading on |gap|
-    apts = [abs(x) for x in pts]
+    pts = [gaps[n][0] for n in REGISTERED]
+    s_lo, _s_hi = pct(d3)
     say(
-        f"BESIDE (|gap|, put to Ali): |gap(3)| {abs(g3):.4f}; "
-        f"{'at or below' if abs(g3) <= VALUE else 'above'} 0.05; monotone decrease of |gap|: "
-        f"{'yes' if apts[0] > apts[1] > apts[2] else 'no'} ({', '.join(f'{x:.4f}' for x in apts)})"
+        f"BESIDE (the signed gap, descriptive): gap(3) {g3:+.4f}, CI lower end {s_lo:+.4f}; "
+        f"gap(1) > gap(2) > gap(3): {'yes' if pts[0] > pts[1] > pts[2] else 'no'} "
+        f"({', '.join(f'{x:+.4f}' for x in pts)})"
     )
     if args.log:
         args.log.parent.mkdir(parents=True, exist_ok=True)

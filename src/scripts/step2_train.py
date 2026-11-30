@@ -54,7 +54,13 @@ declared there, before any fit.
   the 271 held-out test-clean files stay held out). With one configuration,
   each seed's held-out log-loss over every held-out row is printed, and the
   MEDIAN SEED line names the seed whose log-loss is the median of the three
-  (M(r), the round's model).
+  (M(r), the round's model). REPEATED (Ali's 3 (a), 2026-11-30;
+  descriptive): per on-policy DIR, how many of its kept rows equal, at the
+  same position (utt, turn, hyp_index, word_index), a kept row of an EARLIER
+  source of test-clean (step 1's rows, or an earlier DIR), with the same
+  label, text_hash and every feature bit for bit (twl.step2_rows.duplicates
+  against each earlier source in turn), all and held out: the rows that
+  recur round after round before a turn's first commit, and so weigh more.
 
 Writes, under --out: manifest.json; models/<config>_s<seed>.txt;
 heldout/<config>_s<seed>.parquet (source, key, turn, hyp_index, word_index,
@@ -304,9 +310,16 @@ def main() -> None:
     infos: list[dict[str, object]] = []
     dup_masks: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
     step1_clean = parts[TRAIN.index(ONPOLICY)]
+    earlier: list[dict[str, np.ndarray]] = [step1_clean]
+    repeated: list[np.ndarray] = []
     for j, d in enumerate(args.onpolicy):
         op, info = read_onpolicy(d, ids, "onpolicy" if j == 0 else f"onpolicy{j}")
         dup_masks.append((*duplicates(step1_clean, op, LABEL, NUMERIC), op["key"]))
+        rep = np.zeros(len(op[LABEL]), dtype=bool)
+        for src in earlier:  # Ali's 3 (a): equal to a row of any earlier source
+            rep |= duplicates(src, op, LABEL, NUMERIC)[1]
+        repeated.append(rep)
+        earlier.append(op)
         parts.append(op)
         infos.append(info)
         say(
@@ -331,6 +344,16 @@ def main() -> None:
         say(
             f"VALIDITY split: the held-out files equal {args.split_of}'s ({len(held)}; "
             f"{n_clean} of {ONPOLICY})"
+        )
+    for info, rep, (_sp, _sa, _co, op_keys) in zip(infos, repeated, dup_masks, strict=True):
+        rep_held = np.array([k in held for k in op_keys], dtype=bool)
+        info["repeated"] = {"kept": len(rep), "repeated": int(rep.sum()),
+                            "held_out": int((rep & rep_held).sum())}  # fmt: skip
+        say(
+            f"REPEATED {ONPOLICY_STEM} ({info['dir']}; descriptive, Ali's 3 (a)): of {len(rep)} "
+            f"kept rows, {int(rep.sum())} equal a kept row of an earlier test-clean source at "
+            f"the same position (label, text_hash, every feature bit for bit); held out "
+            f"{int((rep & rep_held).sum())}"
         )
     for info, (same_pos, same, conflict, op_keys) in zip(infos, dup_masks, strict=True):
         op_held = np.array([k in held for k in op_keys], dtype=bool)
