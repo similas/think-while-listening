@@ -14148,3 +14148,53 @@ the run lock free, spotifyd up, tj below 65 C, the smoke's output read
 after its unit exits, then Ali's standing rule.
 
 Reviewed before commit (round 96: 4 findings, 4 resolved).
+
+## 2026-12-01 — DECISIONS on 2967600's report (Ali): GO for v2 relabel 3 (the 3.5 h cap), the freeze lifted for it; a message asking for the result is his word that HH:MM has passed. Before the launch
+
+Ali (2026-12-01), as he wrote it:
+
+    1 (a). GO for relabel 3, 3.5 h cap, freeze lifted, recorded first.
+    2 (b). A message from me asking for the result is my word that HH:MM has passed.
+
+The decisions as the report put them: 1 (a) "GO" for "Relabel 3 (M(2) at
+τ 0.53 on test-clean, the 3.5 h cap, the freeze lifted for it, recorded
+first)"; 2 (b) "A message from you asking for the result counts as your
+word that it's past HH:MM."
+
+RECORDED:
+- 1 (a): GO for relabel 3 as 2967600's entry prepares it (M(2),
+  results/raw/step2/v2_m2, seed 0, under the v2 rule at tau(3) 0.53 on
+  test-clean's 2620 files; the snapshots v2_relabel3_launch.sh and
+  v2_relabel3.sh, with the twl-llama start after the full run; a smoke run
+  of 3 files, then the full run), the driver's cap 12600 s (3.5 h). THE
+  FREEZE (since 2026-10-13) is lifted for relabel 3 only, its smoke and its
+  full run.
+- 2 (b): an addition to the standing rule's reading (3d493e0), from this run
+  on. The time cannot be read without touching the box, so a message from
+  Ali asking for the result is his word that HH:MM has passed, and the
+  after-run checks begin on it, the first act being to read whether the
+  unit has exited (if it has not, say so and stop); any other message is
+  answered without touching the box, as before (its time cannot be read).
+  The run skill (.claude/skills/run/SKILL.md) carries the line, in this
+  entry's commit. The occasion: after relabel 2, Ali's message, as he wrote
+  it, "ok ok. how was it ?", was answered without a tool call (710ee02), and
+  the checks began on his next message, about nine hours after the run
+  ended; under 2 (b), a message like it, asking for the result, now starts
+  the checks.
+
+THE BOARD, as for relabel 2 (f6f2ac8, 710ee02): twl-llama stopped before the
+smoke (it is serving now, since the launcher's start at 00:39:29); swap:
+8448 kB in use at 09:35:36 (/proc/swaps, read by hand), so Ali is told
+"clear swap now" and the launch follows his "swap cleared"; zram off; make
+check green on the launch build (this entry's commit or later), its commit
+recorded; the run lock free; spotifyd up; tj below 65 C at the start and
+MAXN_SUPER (logged); the clocks not pinned; the swap rule of c0c9c32. THE
+SMOKE with systemd-run --wait, read after its unit exits (its VALIDITY
+lines, no STOP line, its header v2 true, snap false, tau 0.53, M(2)'s model
+file, its rows written). Then the full run and Ali's standing rule
+(3d493e0) with 2 (b): one message, "running until HH:MM" (the launch plus
+about 2 h 11 min: relabel 2's 7716 s and up to 2 minutes of the twl-llama
+start), then nothing on the box, in the repository or the scratchpad until
+the unit exits. The fence's window ends at the watchdog's exit (f6f2ac8).
+
+Reviewed before commit (round 97: 3 findings, 3 resolved).

@@ -90,6 +90,11 @@ HH:MM", then silence until the unit exits." As recorded there:
 - If Ali writes before HH:MM, answer without touching the box. After HH:MM,
   the first act is to read whether the unit has exited; if it has not, say
   so and stop.
+- The time cannot be read without touching the box. A message from Ali
+  asking for the result is his word that HH:MM has passed (his 2 (b),
+  2026-12-01): the after-run checks begin on it, the first act as above. Any
+  other message is answered without touching the box, as before (its time
+  cannot be read).
 - The launcher's ARMED line is read with the after-run checks, once the
   unit has exited (the launcher stops both processes itself if the watchdog
   is not armed).
