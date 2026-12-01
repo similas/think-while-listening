@@ -13943,3 +13943,54 @@ after its unit exits, then Ali's standing rule.
 Reviewed before commit (round 93: 2 findings, 2 resolved; one hand-typed
 number in a quoted line, "held out 2254" for the log's 2121, corrected
 before commit, and every quoted line then replaced from the logs).
+
+## 2026-11-30 — DECISIONS on 02ef79a's report (Ali): GO for v2 relabel 2 (the 3.5 h cap), the freeze lifted for it; twl-llama started again by the launcher after each full run. Before the launch
+
+Ali (2026-11-30), as he wrote it:
+
+    1 (a). GO for relabel 2, 3.5 h cap, freeze lifted for it, recorded first.
+    2 (a). The launch script restarts twl-llama as its last act.
+
+The decisions as the report put them: 1 (a) "GO with the 3.5 h cap, as for
+relabel 1"; 2 (a) "The launch script starts twl-llama itself as its last
+act, after the watchdog exits and before the unit ends."
+
+RECORDED:
+- 1 (a): GO for relabel 2 as 02ef79a's entry prepares it (M(1),
+  results/raw/step2/v2_m1, seed 0, under the v2 rule at tau(2) 0.54 on
+  test-clean's 2620 files; the snapshots v2_relabel2_launch.sh and
+  v2_relabel2.sh; a smoke run of 3 files, then the full run), the driver's
+  cap 12600 s (3.5 h). THE FREEZE (since 2026-10-13) is lifted for relabel 2
+  only, its smoke and its full run.
+- 2 (a): the launch snapshot v2_relabel2_launch.sh (gitignored) gains, after
+  the watchdog has exited, for the full run only: bash src/scripts/
+  llama_server.sh start, and a line with its exit status in launch.log.
+  Tested before this entry, with no run active: twl-llama stopped, then
+  started by llama_server.sh start from inside a systemd user unit
+  (twl-llama-restart-test, 20:54:03 to 20:54:10, "rc=0"), and it served
+  again. The smoke does not restart it (mine: the full run follows the
+  smoke at once). It starts twl-llama however the run ended, including a
+  watchdog stop; an exception for a thermal stop would be Ali's. The
+  after-run checks still begin on Ali's next message after HH:MM.
+- THE FENCE'S WINDOW, from this run on, ends at the watchdog's exit (the
+  run's end), not the unit's: after it, the unit starts twl-llama (its own
+  transient unit, outside the run's cgroup), which appends to
+  results/raw/llama-server.log, a file under the repository, for up to about
+  2 minutes (the start waits up to 120 s for health); that file and the
+  twl-llama unit are expected to change after the window.
+
+THE BOARD, as for relabel 1 (37865fd): twl-llama stopped before the smoke;
+swap: 8.5 MB in use (/proc/swaps, read by hand, before this entry), so Ali
+is told "clear swap now" and the launch follows his "swap cleared"; zram
+off; make check green on the launch build (this entry's commit or later),
+its commit recorded; the run lock free; spotifyd up; tj below 65 C at the
+start and MAXN_SUPER (logged); the clocks not pinned; the swap rule of
+c0c9c32. THE SMOKE with systemd-run --wait, read after its unit exits (its
+VALIDITY lines, no STOP line, its header v2 true, snap false, tau 0.54,
+M(1)'s model file, its rows written). Then the full run and Ali's standing
+rule (3d493e0): one message, "running until HH:MM" (the launch plus about
+2 h 12 min: relabel 1's 7793 s and up to 2 minutes of the restart), then
+nothing on the box, in the repository or the scratchpad until the unit
+exits.
+
+Reviewed before commit (round 94: 4 findings, 4 resolved).
