@@ -13994,3 +13994,78 @@ nothing on the box, in the repository or the scratchpad until the unit
 exits.
 
 Reviewed before commit (round 94: 4 findings, 4 resolved).
+
+## 2026-12-01 — V2 RELABEL 2 DONE: M(1) under the v2 rule at tau(2) 0.54 on test-clean, 2620 files, 62092 rows in 7716 s; S(2); every turn passed the rule's check; the run clean; twl-llama restarted by the launcher
+
+Under Ali's GO (f6f2ac8), on the clean build f6f2ac8 (make check green at
+its commit: "522 passed").
+- THE BOARD. twl-llama stopped 20:56:22 (the user journal). Ali's swapoff -a
+  and swapon -a at 22:29:26 (the system journal), his "swap cleared" after
+  it; swap used 0 kB at 22:29:40 (/proc/swaps, read by hand); zram off
+  (swapon --show lists only /swapfile, read by hand); the run lock free
+  (flock -n); spotifyd up; tj 58.1 C (read by hand); the clocks not pinned.
+- THE SMOKE (unit twl-v2-relabel2-smoke, systemd-run --wait, 22:29:57 to
+  22:30:15; armed 22:29:58; output results/raw/commit_labels/v2_s2_smoke/):
+  every VALIDITY line passed; no STOP line, so check_turn passed on every
+  turn; "DONE: 3 files, 50 rows in 8 s; tj max 59.3 C; swap traffic since
+  the start pswpin +0, pswpout +0"; its header v2 true, snap false, tau
+  0.54, seed 0, M(1)'s model file (its sha256 matching the file), limit 3
+  (read after its unit exited).
+- THE FULL RUN (unit twl-v2-relabel2-full). Launched 22:30:36, armed
+  22:30:37, the driver on f6f2ac8 at 22:30:38. "BOARD start: tj 58.8 C;
+  swap used 0 MB; NV Power Mode: MAXN_SUPER / 2; clocks not pinned".
+  VALIDITY, all passed before the first decode: tau 0.54 as the tau log
+  chose it on S(1), the stream the registration names for M(1); the model
+  choice, seed 0, the round's median seed by held-out log-loss; step 1's
+  settings and hypothesis model with the guard on; step 1's label files,
+  the sha256 the training manifest records; the model file (sha256
+  47466a7b...) reproducing its scored P on 23465 selection-set rows; the
+  corpus files. No STOP line: every turn's records passed
+  twl.step2_v2.check_turn as it was decoded. "DONE: 2620 files, 62092 rows
+  in 7716 s; tj max 65.7 C; swap traffic since the start pswpin +0, pswpout
+  +0". The watchdog: peak tj 66.31 C over 3858 samples, not breached;
+  exited 0 at 00:39:21. The unit's journal: started 22:30:36, "Consumed 5h
+  40min 13.392s CPU time" at 00:39:29; no failure line. 7716 s is within
+  the 3.5 h cap (12600 s).
+- TWL-LLAMA (Ali's 2 (a), f6f2ac8): after the watchdog's exit the launcher
+  started it, "twl-llama: serving on :8093", "twl-llama start: exit 0
+  2026-12-01T00:39:29-05:00" (launch.log); serving since, its unit active
+  at 09:35.
+- OUTPUT, S(2): results/raw/commit_labels/v2_s2/ (librispeech-test-clean.
+  onpolicy.jsonl, .parquet sha256 8426b2f2..., .utterances.parquet sha256
+  2b0228b0...); its header v2 true, snap false, tau 0.54, seed 0, limit 0,
+  2620 files, M(1)'s model file (its sha256 matching the file).
+- AFTER-RUN CHECKS (begun 09:35:36, 2026-12-01, on Ali's message): the unit
+  had exited; no swap activity in the run (the driver's progress lines, +0
+  at every mark); swap used 8448 kB at 09:35:36 (/proc/swaps, read by
+  hand), after the run, with twl-llama serving since 00:39; the kernel
+  journal holds no line between 22:30:36 and 00:39:21 (no OOM, no
+  throttle). THE FENCE, its window ending at the watchdog's exit (f6f2ac8):
+  no file under the repository changed between 22:30:36 and 00:39:21 except
+  the run's own (its logs, its output) and the run lock; inside .git,
+  find -newermt over the window lists no file; .git/index (20:56:19) and
+  HEAD predate the launch; only the directory's own time moved into the
+  window, as in relabel 1 (37865fd), consistent with the driver's git
+  status at its start (22:30:38); my after-run git status at 09:35:47 has
+  since moved it again. No file in the scratchpad changed in the window.
+  The user journal in the window holds only the unit's start, its sudo
+  lines (nvpmodel -q, jetson_clocks --show, 22:30:39 to 22:30:44) and, at
+  00:39:21, the launcher's twl-llama start.
+- The standing rule held: the one message, "Running until 00:42.", was sent
+  at the launch (the run ended at 00:39:21). Ali's next message came after
+  midnight at a time I could not read without touching the box, so I
+  answered it without a tool call; the after-run checks began on his
+  following message. From the launch until the unit exited (00:39:29)
+  nothing ran on the box, in the repository or the scratchpad but the run
+  and, after the watchdog's exit, the launcher's twl-llama start; nothing
+  of mine ran until 09:35:36. At 09:34, after the run, the editor installed
+  an extension package (an extension-signing check in the user journal,
+  09:34:37 to 09:34:38; its auto-update setting reads "off", read by hand).
+
+NEXT, by the registration: the M(2) fit (step2_train.py with 65d5683's,
+S(1)'s and S(2)'s on-policy rows, L15_R600_text, seeds 0, 1, 2, the split
+of the retrained manifest), then tau(3) for M(2)'s log-loss-median seed on
+S(2)'s 271 held-out files; neither is a measured run. Relabel 3 waits on
+Ali's GO.
+
+Reviewed before commit (round 95: 4 findings, 4 resolved).
