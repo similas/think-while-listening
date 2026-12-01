@@ -13813,3 +13813,66 @@ registered quantity) and before any registered v2 data.
 Ali approved, 2026-11-30 (his (c)).
 
 Reviewed before commit (round 91: 5 findings, 5 resolved).
+
+## 2026-11-30 — V2 RELABEL 1 DONE: M(0) under the v2 rule at tau(1) 0.52 on test-clean, 2620 files, 60627 rows in 7793 s; S(1); every turn passed the rule's check; the run clean
+
+Under Ali's GO (d55035c), the snapping amendment (4a41b3c) and its code
+(bda738a), on the clean build bda738a.
+- THE BOARD. twl-llama stopped 14:24:23 and started again 20:43:15 (the
+  user journal; src/scripts/llama_server.sh start, at Ali's first message
+  after the run, under his standing rule). Ali's swapoff -a and swapon -a at
+  14:49:39 (the system journal), his "swap cleared" after it; swap used 0 MB
+  at 14:49:45 (/proc/swaps, read by hand); zram off; the run lock free;
+  spotifyd up; the clocks not pinned.
+- THE SECOND SMOKE (unit twl-v2-relabel1-smoke2, systemd-run --wait,
+  14:49:50 to 14:50:08; armed 14:49:51; output results/raw/commit_labels/
+  v2_s1_smoke2/): every VALIDITY line passed, as in the first smoke's
+  (b48a896); no STOP line, so check_turn passed on every turn with snapping
+  off; "DONE: 3 files, 50 rows in 7 s; tj max 59.8 C; swap traffic since
+  the start pswpin +0, pswpout +0"; its header v2 true, snap false, tau
+  0.52, M(0)'s model file, limit 3 (read after its unit exited).
+- THE FULL RUN (unit twl-v2-relabel1-full). Launched 14:50:20, armed
+  14:50:21, the driver on bda738a at 14:50:22. BOARD start: tj 58.9 C; swap
+  used 0 MB; MAXN_SUPER; clocks not pinned. VALIDITY, all passed before the
+  first decode: tau 0.52 as the tau log chose it on S(0), the stream the
+  registration names for M(0); the model choice, M(0); step 1's settings
+  and hypothesis model with the guard on; step 1's label files, the sha256
+  the training manifest records; the model file (sha256 2df5b873...)
+  reproducing its scored P on 23465 selection-set rows; the corpus files.
+  No STOP line: every turn's records passed twl.step2_v2.check_turn as it
+  was decoded. "DONE: 2620 files, 60627 rows in 7793 s; tj max 65.4 C; swap
+  traffic since the start pswpin +0, pswpout +0". The watchdog: peak tj
+  66.12 C over 3897 samples, not breached; exited 0 at 17:00:24. The unit's
+  journal: started 14:50:20, "Consumed 5h 42min 52.929s CPU time" at
+  17:00:24; no failure line. 7793 s is within the 3.5 h cap (12600 s).
+- OUTPUT, S(1): results/raw/commit_labels/v2_s1/ (librispeech-test-clean.
+  onpolicy.jsonl, .parquet sha256 6a13b276..., .utterances.parquet sha256
+  4f010bc5...); its header v2 true, snap false, tau 0.52, seed 0, limit 0,
+  2620 files.
+- AFTER-RUN CHECKS (on Ali's message at 20:43): the unit had exited; no swap
+  activity (the driver's progress lines, +0 at every mark); the kernel
+  journal holds no line between 14:50:20 and 17:00:25 (no OOM, no
+  throttle). THE FENCE: no file under the repository changed between
+  14:50:20 and 17:00:25 except the run's own (its logs, its output) and the
+  run lock. Inside .git, find -newermt over the window lists no file;
+  .git/index (14:24:14) and HEAD predate the launch; only the directory's
+  own time moved into the window, consistent with the driver's git status
+  creating and removing .git/index.lock at its start (14:50:22); nothing
+  was written into .git (the directory's time has since been moved again by
+  my after-run git status at 20:43, so its in-window value is not known).
+- The standing rule held: the one message, "running until about 17:02",
+  was sent at the launch (the run ended at 17:00:24); from then until Ali's
+  next message at 20:43, nothing ran on the box, in the repository or the
+  scratchpad: the user journal holds no entry in the window but the unit's
+  start, and no file under the repository changed but the run's own. A
+  consequence, recorded: twl-llama stayed down until 20:43, 3 h 43 min
+  after the run ended.
+
+NEXT, by the registration: M(1) fit (step2_train.py with 65d5683's and
+S(1)'s on-policy rows, L15_R600_text, seeds 0, 1, 2, the split of the
+retrained manifest), then tau(2) for M(1)'s log-loss-median seed on S(1)'s
+271 held-out files; neither is a measured run. The fit's log carries the
+REPEATED count per on-policy directory (Ali's 3 (a)). Relabel 2 waits on
+Ali's GO.
+
+Reviewed before commit (round 92: 3 findings, 3 resolved).
