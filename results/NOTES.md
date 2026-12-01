@@ -14298,3 +14298,105 @@ relabel's driver snapshot stays as relabels 1 to 3's (mine): the STOP line
 above may appear after "=== done" again, and is expected.
 
 Reviewed before commit (round 98: 4 findings, 4 resolved).
+
+## 2026-12-01 — V2 ROUND 3 FIT: M(3), the log-loss-median seed 2; the verdict's tau per seed on S(3)'s 271 held-out files, 0.56, 0.54, 0.54, so tau(4) = 0.54; relabel 4 waits on Ali's GO
+
+By the registration (4f473db, as amended by 302a2d0 and 4a41b3c), on the
+clean build a666867, each as a user unit; neither is a measured run (the
+fit is deterministic and reads recorded rows; the tau choice reads files).
+
+THE FIT: step2_train.py --out results/raw/step2/v2_m3 --onpolicy
+results/raw/commit_labels/onpolicy --onpolicy results/raw/commit_labels/v2_s1
+--onpolicy results/raw/commit_labels/v2_s2 --onpolicy
+results/raw/commit_labels/v2_s3 --configs L15_R600_text --split-of
+results/raw/step2/retrained/manifest.json (unit twl-v2-fit3-20261201,
+13:58:31 to 13:59:43 in its journal), log
+results/raw/run_logs/20261201_v2_fit3/train.log; its lines, verbatim (the
+sha256 header lines, the earlier sources' ROWS, REPEATED and DUPLICATES
+lines, and the PREDICT lines in the log):
+
+    ROWS librispeech-test-clean.onpolicy (results/raw/commit_labels/v2_s3): 62232 label rows of 2503 files; kept 59815 (label 0/1, guard's dropped); no file added to the split
+    SPLIT: files 11012, held out 1101; training rows 464912, held-out rows 49001
+    VALIDITY split: the held-out files equal results/raw/step2/retrained/manifest.json's (1101; 271 of librispeech-test-clean)
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/v2_s3; descriptive, Ali's 3 (a)): of 59815 kept rows, 56649 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 5473
+    DUPLICATES librispeech-test-clean.onpolicy (results/raw/commit_labels/v2_s3): of 59815 kept rows, 54695 share a kept step-1 row's position (file, turn, hypothesis, word) and 13612 equal it (label, text_hash, every feature bit for bit), 0 with the same inputs but another label; held out: 1407 identical of 5861 kept. All stay, so the identical rows weigh twice (decision 2 (b) (i))
+    FIT L15_R600_text_s0: 600 rounds, 13 s; held-out log-loss 0.241793 over 49001 rows
+    FIT L15_R600_text_s1: 600 rounds, 13 s; held-out log-loss 0.241297 over 49001 rows
+    FIT L15_R600_text_s2: 600 rounds, 13 s; held-out log-loss 0.241552 over 49001 rows
+    MEDIAN SEED 2; held-out log-loss, L15_R600_text: s0 0.241793, s1 0.241297, s2 0.241552
+
+M(3) is seed 2 (the median log-loss of the three). S(3)'s ROWS line counts
+2503 files of the 2620 relabelled, as S(2)'s did (2967600).
+Descriptive (Ali's 3 (a)): of S(3)'s 59815 kept rows, 56649 repeat an
+earlier test-clean source's row bit for bit at the same position, a share of
+0.9471 (ARITHMETIC; S(2)'s was 0.9120, 2967600). Step 1's rows alone account
+for 13612 of S(3)'s (its DUPLICATES line); 56649 - 13612 = 43037
+(ARITHMETIC), 0.76 of the repeats (ARITHMETIC), equal an earlier on-policy
+row and no step-1 row (65d5683's, S(1)'s or S(2)'s; the log does not split
+them). No reading is attached to this; the convergence's gaps are read
+after the fourth relabel.
+
+THE VERDICT'S TAU (the registration, 4f473db: "for each of M(3)'s three
+seeds, its tau chosen the same way, off-policy on S(3)'s 271 held-out
+files; the median seed's is tau(4)"): step2_v2_tau.py --models
+results/raw/step2/v2_m3 --config L15_R600_text --seeds 0 1 2 --stream
+results/raw/commit_labels/v2_s3 librispeech-test-clean.onpolicy (the stream
+the registration names for M(3)) over the 271 held-out files (unit
+twl-v2-tau4-20261201, 13:59:48 to 14:00:46), log
+results/raw/run_logs/20261201_v2_tau4/tau.log; its lines, verbatim (the
+PARETO lines beside each choice; all 150 in the log):
+
+    VALIDITY: results/raw/step2/v2_m3's held-out files are results/raw/step2/retrained/manifest.json's; 271 held-out librispeech-test-clean files in the stream results/raw/commit_labels/v2_s3/librispeech-test-clean.onpolicy; THE LIMIT, LA-2 on them (step 1's stream, results/raw/run_logs/20261130_step2_anchors_test_clean_heldout/anchors.log): 90/1901 = 0.0473; tail guard 0.3 s
+    VALIDITY L15_R600_text_s0: the stream's files are among those it was fit with (source onpolicy3); its P on the stream reproduces its 5861 held-out predictions of that source (largest difference 0.0e+00)
+    PARETO L15_R600_text_s0 tau 0.55: correct-committed 2373/5392 = 0.4401; false-commit rate 119/2492 = 0.0478
+    PARETO L15_R600_text_s0 tau 0.56: correct-committed 2339/5392 = 0.4338; false-commit rate 113/2452 = 0.0461
+    PARETO L15_R600_text_s0 tau 0.57: correct-committed 2321/5392 = 0.4305; false-commit rate 107/2428 = 0.0441
+    TAU L15_R600_text_s0: tau 0.56; correct-committed 0.4338 [0.3978, 0.4694]; false-commit rate 0.0461 [0.0364, 0.0562] (2452 commits); THE LIMIT 0.0473; 271 files
+    VALIDITY L15_R600_text_s1: the stream's files are among those it was fit with (source onpolicy3); its P on the stream reproduces its 5861 held-out predictions of that source (largest difference 0.0e+00)
+    PARETO L15_R600_text_s1 tau 0.53: correct-committed 2454/5392 = 0.4551; false-commit rate 122/2576 = 0.0474
+    PARETO L15_R600_text_s1 tau 0.54: correct-committed 2421/5392 = 0.4490; false-commit rate 116/2537 = 0.0457
+    PARETO L15_R600_text_s1 tau 0.55: correct-committed 2368/5392 = 0.4392; false-commit rate 107/2475 = 0.0432
+    TAU L15_R600_text_s1: tau 0.54; correct-committed 0.4490 [0.4096, 0.4864]; false-commit rate 0.0457 [0.0361, 0.0555] (2537 commits); THE LIMIT 0.0473; 271 files
+    VALIDITY L15_R600_text_s2: the stream's files are among those it was fit with (source onpolicy3); its P on the stream reproduces its 5861 held-out predictions of that source (largest difference 0.0e+00)
+    PARETO L15_R600_text_s2 tau 0.53: correct-committed 2486/5392 = 0.4611; false-commit rate 126/2612 = 0.0482
+    PARETO L15_R600_text_s2 tau 0.54: correct-committed 2470/5392 = 0.4581; false-commit rate 117/2587 = 0.0452
+    PARETO L15_R600_text_s2 tau 0.55: correct-committed 2427/5392 = 0.4501; false-commit rate 111/2538 = 0.0437
+    TAU L15_R600_text_s2: tau 0.54; correct-committed 0.4581 [0.4184, 0.4954]; false-commit rate 0.0452 [0.0353, 0.0553] (2587 commits); THE LIMIT 0.0473; 271 files
+
+So the verdict loops would run M(3)'s seed 0 at 0.56, seed 1 at 0.54 and
+seed 2 at 0.54; tau(4), the log-loss-median seed's (seed 2), is 0.54, and
+the fourth relabel runs that seed, 2, at it (the registration: "M(3), the
+log-loss-median seed, commits under the v2 rule at tau(4) on test-clean").
+
+RELABEL 4, prepared (it needs Ali's GO and the freeze lifted for it): M(3)
+(results/raw/step2/v2_m3, seed 2) under the v2 rule at tau(4) 0.54 on
+test-clean, step2_relabel.py --v2 --tau-log
+results/raw/run_logs/20261201_v2_tau4/tau.log --train-log
+results/raw/run_logs/20261201_v2_fit3/train.log, through
+results/raw/script_snapshots/v2_relabel4_launch.sh and v2_relabel4.sh
+(gitignored; relabel 3's with the model, seed, tau, logs and names changed,
+the twl-llama start after the full run kept, the driver's watchdog monitor
+unchanged, a666867), units twl-v2-relabel4-<smoke|full>; a smoke run of 3
+files, then the full run; output results/raw/commit_labels/v2_s4/ (S(4));
+logs results/raw/run_logs/v2_relabel4_{smoke,full}/. The cap: the driver's
+12600 s (3.5 h), to be confirmed with Ali's GO; the full run would end about
+2 h 9 min after its launch (relabel 3's 7729 s), plus up to 2 min for the
+launcher's twl-llama start. THE BOARD as for relabel 3 (9531993, a666867),
+with Ali's 2 (b) (9531993).
+
+THE VERDICT LOOPS (three closed loops over the 574 selection files, one per
+seed of M(3) at its tau above) follow. Their taus are fixed here, before the
+loops run, and are never re-chosen on their output (the registration). The
+scored loop is the one whose g_cl point is the median of the three (E (a)),
+which may be a seed other than 2; the other two are printed beside. Each
+loop has a smoke run and runs under its own GO with the freeze lifted for
+it; their snapshots are not yet written. The scorer (step2_v2_score.py,
+committed before the first loop as the registration asks: 23861c6, with
+bda738a's refusal of a snapped header) is in place. Two texts still describe
+snapping, the --v2 help in step2_closed_loop.py and check_turn's docstring
+in twl/step2_v2.py (the behaviour is snap off, and every header records it);
+both are amended in the commit that adds the loops' snapshots. The
+convergence (step2_v2_convergence.py, the gaps of M(0) to M(3)) is scored
+after S(4).
+
+Reviewed before commit (round 99: 6 findings, 6 resolved).
