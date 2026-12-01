@@ -99,9 +99,11 @@ def check_turn(
 ) -> None:
     """Raise unless the turn's records follow the v2 rule at tau.
 
-    For a v2 loop's records: the tail guard's cut and snapping both on, the
-    runaway guard as ``guarded`` says (on in every v2 run); its caller checks
-    the run's header for these, and that the run's tail_guard_s is guard_s.
+    For a v2 loop's records: the tail guard's cut on and snapping off
+    (dropped by the AMENDMENT of 2026-11-30; the ``snap`` parameter stays,
+    default False), the runaway guard as ``guarded`` says (on in every v2
+    run); its caller checks the run's header for these, and that the run's
+    tail_guard_s is guard_s.
 
     Per hypothesis, in order: its recorded committed end is the stream's as
     the rule leaves it (0.0 at the turn's start; after a commit, the larger

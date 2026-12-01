@@ -163,7 +163,7 @@ def main() -> None:
     p.add_argument(
         "--v2",
         action="store_true",
-        help="the v2 rule: the tail guard's cut and snapping (PRE-REGISTRATION 4f473db)",
+        help="the v2 rule: the tail guard's cut (PRE-REGISTRATION 4f473db; snapping dropped)",
     )
     p.add_argument("--tau-log", type=Path, default=None, help="step2_v2_tau.py's log (with --v2)")
     p.add_argument(

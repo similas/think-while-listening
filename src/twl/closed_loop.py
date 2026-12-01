@@ -61,7 +61,8 @@ class ModelCommitter:
     segments: bool = False
     last_stop: int = -1  # where the longest-prefix rule stopped, the last offer
     last_cut: int = -1  # the segment cut's index (-1: none, or the rule is off)
-    # the v2 PRE-REGISTRATION (4f473db): the tail guard's cut and snapping
+    # the v2 PRE-REGISTRATION (4f473db): the tail guard's cut; snapping, dropped
+    # by the AMENDMENT of 2026-11-30 (every v2 run passes snap=False)
     tail_cut: bool = False
     snap: bool = False
     last_guard: int = -1  # the first fresh index past the tail guard (-1: none, or off)

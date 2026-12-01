@@ -14400,3 +14400,81 @@ convergence (step2_v2_convergence.py, the gaps of M(0) to M(3)) is scored
 after S(4).
 
 Reviewed before commit (round 99: 6 findings, 6 resolved).
+
+## 2026-12-01 — DECISIONS on 33f0019's report (Ali): GO for v2 relabel 4 (the 3.5 h cap), the freeze lifted for it; GO for the three verdict loops in sequence after it, the freeze lifted for each by an entry before its launch. Before relabel 4's launch
+
+Ali (2026-12-01), as he wrote it:
+
+    1 (a). GO for relabel 4, 3.5 h cap, freeze lifted, recorded first.
+    Also GO for the three verdict loops in sequence after it, each ~44 min, the freeze lifted for each, recorded before each launch; swap routine before each.
+
+The decision as the report put it: 1 (a) "GO" for "Relabel 4 (M(3) seed 2
+at τ(4) 0.54 on test-clean, the 3.5 h cap, the freeze lifted for it,
+recorded first)". The verdict loops were not offered as a decision; the
+report named them as next, "about 44 min each, each with its own GO".
+
+RECORDED:
+- 1 (a): GO for relabel 4 as 33f0019's entry prepares it (M(3),
+  results/raw/step2/v2_m3, seed 2, under the v2 rule at tau(4) 0.54 on
+  test-clean's 2620 files; the snapshots v2_relabel4_launch.sh and
+  v2_relabel4.sh, with the twl-llama start after the full run; a smoke run
+  of 3 files, then the full run), the driver's cap 12600 s (3.5 h). THE
+  FREEZE (since 2026-10-13) is lifted for relabel 4 only, its smoke and its
+  full run.
+- THE VERDICT LOOPS: GO for the three, in sequence after relabel 4: M(3)'s
+  seed 0 at 0.56, seed 1 at 0.54 and seed 2 at 0.54 (33f0019), each a
+  guarded closed loop over the 574 selection files under the v2 rule
+  (step2_closed_loop.py --v2), each with a smoke run (the registration's
+  RUNS AND DURATIONS). His one message gives each loop its GO: the
+  registration's "each under its own GO", given at once. The order, seed 0,
+  then 1, then 2, is mine; nothing depends on it (the taus are fixed, and E
+  (a) picks the scored loop after all three). Each loop runs under Ali's
+  standing rule (3d493e0) with his 2 (b) (9531993).
+- THE FREEZE: Ali lifts it for each loop, for that loop only (its smoke and
+  its run). His "recorded before each launch" is read narrowly (mine): one
+  entry per loop, recorded before that loop's launch and carrying its
+  snapshots and board. This entry is that record for no loop.
+- IN SEQUENCE, narrower than the GO (mine): each next launch follows the
+  previous run's result entry, and any of these goes to Ali before the next
+  launch: a STOP (check_turn's, or a VALIDITY refusal), a void, a swap, OOM
+  or throttle flag (CLAUDE.md §6, c0c9c32), a failed smoke, or an overrun.
+  Relabel 4 and the loops share the rule's code (twl.step2_v2.check_turn),
+  and a voided loop changes what the verdict can be (E (a)'s three loops;
+  the VOID RULE).
+- NO CAP for the loops: the closed-loop driver has none, as for step 2's
+  loops (recorded "NO TIME CAP" on 2026-11-25, 2026-11-26 and 2026-11-27);
+  each is about 44 min (step 2's loops: 2505, 2564 and 2616 s). Under the
+  standing rule nothing is read until Ali asks for the result (2 (b)); if
+  the unit has not exited then, I say so and stop; no one stops a loop.
+- TWL-LLAMA: stopped before each loop's smoke (the registration's board for
+  every v2 run); started again by each loop's launcher after the loop, as
+  f6f2ac8 recorded Ali's 2 (a) ("twl-llama started again by the launcher
+  after each full run"), carried over to the loops' launchers (mine). The
+  swap routine before each loop, as before each relabel: Ali told "clear
+  swap now", the smoke and then the loop launched after his "swap cleared".
+  If the loops' drivers carry the relabels' watchdog monitor, its STOP line
+  after "=== done" may appear there too; each loop's entry says so.
+- THE BUILD: the two snapping texts named in 33f0019 (the --v2 help in
+  step2_closed_loop.py and check_turn's docstring in twl/step2_v2.py), and
+  the matching comment in twl/closed_loop.py, are amended in this entry's
+  commit (text only; snap stays off in every run), so relabel 4 and the
+  three loops can run on one build.
+
+THE BOARD for relabel 4, as for relabel 3 (9531993, a666867): twl-llama
+stopped before the smoke (it is serving now, since the launcher's start at
+13:32:12); swap: 3584 kB in use at 13:51 (/proc/swaps, read by hand), so Ali
+is told "clear swap now" and the launch follows his "swap cleared"; zram
+off; make check green on the launch build (this entry's commit or later),
+its commit recorded; the run lock free; spotifyd up; tj below 65 C at the
+start and MAXN_SUPER (logged); the clocks not pinned; the swap rule of
+c0c9c32. THE SMOKE with systemd-run --wait, read after its unit exits (its
+VALIDITY lines, no STOP line from the relabel, its header v2 true, snap
+false, tau 0.54, seed 2, M(3)'s model file, its rows written). Then the full
+run and Ali's standing rule with his 2 (b): one message, "running until
+HH:MM" (the launch plus 7849 s, relabel 3's 7729 s and up to 2 minutes of
+the twl-llama start, rounded up to the minute), then nothing on the box, in
+the repository or the scratchpad until Ali asks for the result. The fence's
+window ends at the watchdog's exit (f6f2ac8); the driver monitor's STOP line
+after "=== done" may appear, and is expected (a666867).
+
+Reviewed before commit (round 100: 10 findings, 10 resolved).
