@@ -14069,3 +14069,82 @@ S(2)'s 271 held-out files; neither is a measured run. Relabel 3 waits on
 Ali's GO.
 
 Reviewed before commit (round 95: 4 findings, 4 resolved).
+
+## 2026-12-01 — V2 ROUND 2 FIT: M(2), the log-loss-median seed 0; tau(3) = 0.53 on S(2)'s 271 held-out files; S(2) repeats earlier rows for 91 % of its kept rows; relabel 3 waits on Ali's GO
+
+By the registration (4f473db, as amended by 302a2d0 and 4a41b3c), on the
+clean build 710ee02, each as a user unit; neither is a measured run (the
+fit is deterministic and reads recorded rows; the tau choice reads files).
+
+THE FIT: step2_train.py --out results/raw/step2/v2_m2 --onpolicy
+results/raw/commit_labels/onpolicy --onpolicy results/raw/commit_labels/v2_s1
+--onpolicy results/raw/commit_labels/v2_s2 --configs L15_R600_text
+--split-of results/raw/step2/retrained/manifest.json (unit
+twl-v2-fit2-20261201, 09:40:31 to 09:41:27 in its journal), log
+results/raw/run_logs/20261201_v2_fit2/train.log; its lines, verbatim (the
+sha256 header lines, the other sources' ROWS lines, the DUPLICATES lines
+against step 1 and the PREDICT lines in the log):
+
+    ROWS librispeech-test-clean.onpolicy (results/raw/commit_labels/v2_s2): 62092 label rows of 2503 files; kept 59525 (label 0/1, guard's dropped); no file added to the split
+    SPLIT: files 11012, held out 1101; training rows 410958, held-out rows 43140
+    VALIDITY split: the held-out files equal results/raw/step2/retrained/manifest.json's (1101; 271 of librispeech-test-clean)
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/onpolicy; descriptive, Ali's 3 (a)): of 64045 kept rows, 14709 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 1449
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/v2_s1; descriptive, Ali's 3 (a)): of 58219 kept rows, 22507 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 2121
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/v2_s2; descriptive, Ali's 3 (a)): of 59525 kept rows, 54289 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 5453
+    FIT L15_R600_text_s0: 600 rounds, 12 s; held-out log-loss 0.245649 over 43140 rows
+    FIT L15_R600_text_s1: 600 rounds, 12 s; held-out log-loss 0.245385 over 43140 rows
+    FIT L15_R600_text_s2: 600 rounds, 12 s; held-out log-loss 0.245712 over 43140 rows
+    MEDIAN SEED 0; held-out log-loss, L15_R600_text: s0 0.245649, s1 0.245385, s2 0.245712
+
+M(2) is seed 0 (the median log-loss of the three). S(2)'s ROWS line counts
+2503 files of the 2620 relabelled: the files with rows are the same 2503 as
+in step 1's stream, and each of the other 117 decoded one or two hypotheses
+(107 and 10; read by hand, an uncommitted check). Descriptive (Ali's 3 (a)):
+of S(2)'s 59525 kept rows, 54289 repeat an earlier test-clean source's row
+bit for bit at the same position, a share of 0.9120 (ARITHMETIC); S(1)'s was
+22507 of 58219, 0.3866 (ARITHMETIC). Step 1's rows alone account for 13553
+of S(2)'s (its DUPLICATES line), so most of S(2)'s repeats are of the
+on-policy rows before it: 54289 - 13553 = 40736 (ARITHMETIC), 0.75 of the
+repeats (ARITHMETIC), equal an earlier on-policy row and no step-1 row
+(65d5683's or S(1)'s; the log does not split the two). No reading is
+attached to this; the convergence's gaps (its registered comparison) are
+read after the fourth relabel.
+
+TAU(3): step2_v2_tau.py --models results/raw/step2/v2_m2 --config
+L15_R600_text --seeds 0 --stream results/raw/commit_labels/v2_s2
+librispeech-test-clean.onpolicy (the stream the registration names for
+M(2)) over the 271 held-out files (unit twl-v2-tau3-20261201, 09:41:36 to
+09:42:28), log results/raw/run_logs/20261201_v2_tau3/tau.log; its lines,
+verbatim (the PARETO lines around the choice; all 50 in the log):
+
+    VALIDITY: results/raw/step2/v2_m2's held-out files are results/raw/step2/retrained/manifest.json's; 271 held-out librispeech-test-clean files in the stream results/raw/commit_labels/v2_s2/librispeech-test-clean.onpolicy; THE LIMIT, LA-2 on them (step 1's stream, results/raw/run_logs/20261130_step2_anchors_test_clean_heldout/anchors.log): 90/1901 = 0.0473; tail guard 0.3 s
+    VALIDITY L15_R600_text_s0: the stream's files are among those it was fit with (source onpolicy2); its P on the stream reproduces its 5863 held-out predictions of that source (largest difference 0.0e+00)
+    PARETO L15_R600_text_s0 tau 0.52: correct-committed 2554/5392 = 0.4737; false-commit rate 128/2682 = 0.0477
+    PARETO L15_R600_text_s0 tau 0.53: correct-committed 2496/5392 = 0.4629; false-commit rate 122/2618 = 0.0466
+    PARETO L15_R600_text_s0 tau 0.54: correct-committed 2481/5392 = 0.4601; false-commit rate 120/2601 = 0.0461
+    PARETO L15_R600_text_s0 tau 0.55: correct-committed 2412/5392 = 0.4473; false-commit rate 112/2524 = 0.0444
+    TAU L15_R600_text_s0: tau 0.53; correct-committed 0.4629 [0.4228, 0.5015]; false-commit rate 0.0466 [0.0376, 0.0559] (2618 commits); THE LIMIT 0.0473; 271 files
+
+Descriptive, no verdict: off-policy on S(2)'s 271 files, M(2) at tau(3)
+credits 0.4629 of the words; M(1) at tau(2) on S(1)'s, 0.4444 (02ef79a).
+The two are on different streams, of different models.
+
+RELABEL 3, prepared (it needs Ali's GO and the freeze lifted for it): M(2)
+(results/raw/step2/v2_m2, seed 0) under the v2 rule at tau(3) 0.53 on
+test-clean, step2_relabel.py --v2 --tau-log results/raw/run_logs/
+20261201_v2_tau3/tau.log --train-log results/raw/run_logs/20261201_v2_fit2/
+train.log, through results/raw/script_snapshots/v2_relabel3_launch.sh and
+v2_relabel3.sh (gitignored; relabel 2's with the model, tau, logs and names
+changed, the twl-llama start after the full run kept), units
+twl-v2-relabel3-<smoke|full>; a smoke run of 3 files, then the full run;
+output results/raw/commit_labels/v2_s3/ (S(3)); logs
+results/raw/run_logs/v2_relabel3_{smoke,full}/. The cap: the driver's
+12600 s (3.5 h), to be confirmed with Ali's GO; the full run would end
+about 2 h 9 min after its launch (relabel 2's 7716 s), plus up to 2 min for
+the launcher's twl-llama start.
+THE BOARD as for relabel 2 (f6f2ac8, 710ee02): twl-llama stopped, swap
+cleared by Ali if in use, zram off, make check green on the launch build,
+the run lock free, spotifyd up, tj below 65 C, the smoke's output read
+after its unit exits, then Ali's standing rule.
+
+Reviewed before commit (round 96: 4 findings, 4 resolved).
