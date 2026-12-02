@@ -14478,3 +14478,129 @@ window ends at the watchdog's exit (f6f2ac8); the driver monitor's STOP line
 after "=== done" may appear, and is expected (a666867).
 
 Reviewed before commit (round 100: 10 findings, 10 resolved).
+
+## 2026-12-02 — V2 RELABEL 4 DONE: M(3) under the v2 rule at tau(4) 0.54 on test-clean, 2620 files, 62629 rows in 7607 s; S(4); every turn passed the rule's check; the run clean; the driver monitor's STOP line after its end, as expected
+
+Under Ali's GO (97628c5), on the clean build 97628c5 (make check green at
+its commit: "522 passed").
+- THE BOARD. twl-llama stopped 14:19:24 (the user journal). Ali's swapoff -a
+  and swapon -a at 14:29:03 (the system journal), his "swap cleared" after
+  it; swap used 0 kB at 14:29:10 (/proc/swaps, read by hand); zram off
+  (swapon --show lists only /swapfile, read by hand after the run; the
+  kernel journal's "Adding 8388604k swap on /swapfile" at 14:29:03, after
+  Ali's swapon -a, is its only swap line from then until the checks); the
+  run lock free (flock -n) and spotifyd up (both read by hand); tj 57.8 C
+  (read by hand); the clocks not pinned.
+- THE SMOKE (unit twl-v2-relabel4-smoke, systemd-run --wait, 14:29:14 to
+  14:29:32; armed 14:29:15; output results/raw/commit_labels/v2_s4_smoke/):
+  its six VALIDITY lines passed; no STOP line, so check_turn passed on every
+  turn; "DONE: 3 files, 50 rows in 8 s; tj max 59.6 C; swap traffic since
+  the start pswpin +0, pswpout +0"; its header v2 true, snap false, tau
+  0.54, seed 2, M(3)'s model file (its sha256 matching the file), limit 3
+  (read after its unit exited).
+- THE FULL RUN (unit twl-v2-relabel4-full). Launched 14:29:42, armed
+  14:29:43, the driver on 97628c5 at 14:29:44. "BOARD start: tj 58.6 C;
+  swap used 0 MB; NV Power Mode: MAXN_SUPER / 2; clocks not pinned".
+  VALIDITY, all passed before the first decode: tau 0.54 as the tau log
+  chose it on S(3), the stream the registration names for M(3); the model
+  choice, seed 2, the round's median seed by held-out log-loss; step 1's
+  settings and hypothesis model with the guard on; step 1's label files,
+  the sha256 the training manifest records; the model file (sha256
+  731e79b6...) reproducing its scored P on 23465 selection-set rows; the
+  corpus files. No STOP line from the relabel: every turn's records passed
+  twl.step2_v2.check_turn as it was decoded. "DONE: 2620 files, 62629 rows
+  in 7607 s; tj max 65.1 C; swap traffic since the start pswpin +0, pswpout
+  +0". The watchdog: peak tj 65.75 C over 3804 samples, not breached;
+  exited 0 at 16:36:39. The unit's journal: started 14:29:42, "Consumed 5h
+  35min 35.256s CPU time" at 16:36:46; no failure line. 7607 s is within
+  the 3.5 h cap (12600 s).
+- THE STOP LINE AFTER THE RUN, as relabel 3's (a666867), and expected by
+  97628c5's entry. driver.log ends, after "=== done
+  2026-12-01T16:36:38-05:00 ===", with "STOP: the watchdog (pid 1079912) is
+  gone (2026-12-01T16:36:46-05:00)", written by the driver snapshot's
+  watchdog monitor (v2_relabel4.sh, lines 19 and 20, the same as relabel
+  3's). The sequence, by the logs and file times: the relabel wrote its
+  outputs (16:36:37), its DONE line and both output sha256 lines, and
+  exited 0 (no "STOP: the driver exited" line in any of the run's logs);
+  the driver wrote "=== done" at 16:36:38 and exited; the watchdog saw the
+  guarded pid exit and exited 0 at 16:36:39 (the run's end, the fence's
+  window end, f6f2ac8); the unit lived on for the launcher's twl-llama
+  start until 16:36:46, and the monitor's poll at 16:36:46 found the
+  watchdog gone. The launcher starts the driver with setsid (launch.log:
+  "pgid 1079911"); no process of that group remained at 09:37 on 2026-12-02
+  (read by hand with ps). The line stops nothing of the run and changes
+  none of its outputs; the outputs' sha256, recomputed, equal relabel.log's.
+- TWL-LLAMA (Ali's 2 (a), f6f2ac8): after the watchdog's exit the launcher
+  started it, "twl-llama: serving on :8093", "twl-llama start: exit 0
+  2026-12-01T16:36:46-05:00" (launch.log); its unit active at 09:37 on
+  2026-12-02 (read by hand). In the user journal at 16:36:39, its "Started"
+  line follows two lines "twl-llama.service: Failed to open
+  /run/user/1000/systemd/transient/twl-llama.service: No such file or
+  directory". systemd writes that line whenever the unit is looked up while
+  its transient file is gone: two before each start (13 starts since
+  2026-11-24, relabel 3's at 13:32:03 among them), three at each stop, one
+  at other lookups; 73 such lines since 2026-11-24 (counted by hand).
+  twl-llama is the thesis's own llama-server (src/scripts/llama_server.sh,
+  :8093, separate from the voice companion's :8081); the relabel does not
+  use it.
+- OUTPUT, S(4): results/raw/commit_labels/v2_s4/ (librispeech-test-clean.
+  onpolicy.jsonl, .parquet sha256 6ee4b4c9..., .utterances.parquet sha256
+  05cb01d8...); its header v2 true, snap false, tau 0.54, seed 2, limit 0,
+  2620 files, build 97628c5, M(3)'s model file (its sha256 matching the
+  file).
+- AN SSH SESSION OF USER ali ENDED DURING THE RUN. At 16:31:44 the system
+  journal holds sshd's "pam_unix(sshd:session): session closed for user
+  ali" and logind's "Session 3431 logged out. Waiting for processes to
+  exit." (session 3431: "New session 3431 of user ali." at 09:34:24 on
+  2026-12-01, "Removed session 3431." at 19:36:53, after the run); the
+  journal does not show what ended it. The run went on: its progress line
+  "2600/2620 files in 7543 s" (14:29:44 plus 7543 s is 16:35:27,
+  ARITHMETIC) and its DONE line come after 16:31:44. Its unit runs under
+  the user manager, outside any login session, and the user lingers
+  ("Linger=yes", loginctl show-user, read by hand after the run), as 3b05cd8
+  recorded ("A session ending cannot kill the unit (lingering is on)"); this
+  is the first time a session ended during a run. Ali had asked during the
+  run what closing his laptop would do; that was answered without touching
+  the box, its one open point (lingering) read only after the run.
+- AFTER-RUN CHECKS (begun 09:37:23 on 2026-12-02 on Ali's "ok. what
+  happened ?", his word that HH:MM had passed, 2 (b) of 9531993): the unit
+  had exited; no swap activity in the run (the driver's progress lines, +0
+  at every mark); swap used 10752 kB at 09:37:50 on 2026-12-02 (/proc/swaps,
+  read by hand), after the run, with twl-llama serving since 16:36. The
+  journals and the fence below are journalctl's and find's, read by hand:
+  the kernel journal holds no line between 14:29:42 and 16:36:39 (no OOM,
+  no throttle). THE FENCE, its window ending at the watchdog's exit: no file
+  under the repository changed between 14:29:42 and 16:36:39 except the
+  run's own (its logs, its output) and the run lock; the watchdog's own
+  files at its exit (16:36:39), driver.log's last write (16:36:46, the STOP
+  line above), launch.log's and results/raw/llama-server.log's (16:36:46,
+  the twl-llama start) fall after the window, and no file changed after
+  them until the checks; inside .git, find -newermt over the window lists
+  only the directory itself, its time 14:29:50 (read at the checks, before
+  09:41:44, when a git command of the checks moved the directory's time),
+  during the driver's start, consistent with the relabel's git describe
+  --dirty beside its BOARD lines' sudo calls (14:29:45 to 14:29:50), as for
+  relabel 3; nothing inside .git changed in the window; .git/index
+  (14:19:16, 97628c5's commit) and HEAD predate the launch. No file in the
+  scratchpad changed between the launch and the checks. The user journal
+  in the window holds only the unit's start and its sudo lines. The system
+  journal in the window holds no extension line; besides the run's sudo
+  lines: cron's and anacron's hourly runs, wpa_supplicant's group rekeying,
+  one DHCP lease (15:54:37), the session's end above, and 464 tailscaled
+  lines (29 in relabel 3's window), its relay connections opening, idling
+  and closing throughout (counted by hand); none of them is the run's.
+- The standing rule held: the one message, "Running until 16:41.", was sent
+  at the launch (the run ended at 16:36:39); Ali's question during the run
+  was answered without a tool call, as 2 (b) allows; nothing of mine ran on
+  the box, in the repository or the scratchpad until 09:37:23 on
+  2026-12-02.
+
+NEXT, by Ali's GO (97628c5): the first verdict loop, M(3)'s seed 0 at 0.56
+over the 574 selection files under the v2 rule, with its own entry before
+its launch (the freeze lifted for it, its snapshots, its board), then seed
+1 and seed 2 at 0.54, each after the previous loop's result entry. After
+the three: the verdict (step2_v2_score.py; E (a)'s scored loop) and the
+convergence (step2_v2_convergence.py, M(0) to M(3), S(4) now written);
+neither is a measured run.
+
+Reviewed before commit (round 101: 8 findings, 8 resolved).
