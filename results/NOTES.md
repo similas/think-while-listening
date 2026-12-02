@@ -14785,3 +14785,69 @@ step2_v2_score.py takes the three loops' closed_loop.jsonl files at once
 (E (a): the scored loop is the one whose g_cl is the median of the three).
 
 Reviewed before commit (round 104: 5 findings, 5 resolved).
+
+## 2026-12-02 — THE FREEZE LIFTED FOR THE SECOND V2 VERDICT LOOP (M(3) seed 1 at 0.54, the 574 selection files), by Ali's GO of 97628c5; its snapshots and its board. Before its launch
+
+Ali's GO (97628c5) for the three verdict loops lifts the freeze for each,
+"recorded before each launch". This entry is the record for the second
+loop, seed 1, its smoke and its run only, as aefa0b5 was for the first.
+- IN SEQUENCE (97628c5's reading): the first loop's result entry (above)
+  precedes this one; none of IN SEQUENCE's conditions arose in it (no
+  STOP, no void, no swap, OOM or throttle flag, the smoke passed, no
+  overrun: the run ended at 11:14:42, before the message's 11:18).
+- THE LOOP: step2_closed_loop.py --v2 with --models results/raw/step2/v2_m3
+  --config L15_R600_text --seed 1 --tau 0.54 --anchors
+  results/raw/run_logs/20261124_step2_anchors/anchors.log --tau-log
+  results/raw/run_logs/20261201_v2_tau4/tau.log, on the 574 selection
+  files (the anchors log's), the model file
+  results/raw/step2/v2_m3/models/L15_R600_text_s1.txt (sha256
+  3c0a706a..., sha256sum's, read by hand). Its tau, the tau log's line:
+  "TAU L15_R600_text_s1: tau 0.54; correct-committed 0.4490 [0.4096,
+  0.4864]; false-commit rate 0.0457 [0.0361, 0.0555] (2537 commits); THE
+  LIMIT 0.0473; 271 files", chosen on S(3)
+  (results/raw/commit_labels/v2_s3). The full run writes
+  results/raw/step2/v2_loop_s1/ (its log
+  results/raw/run_logs/v2_loop_s1_full/closed_loop.log); the smoke,
+  --limit 3, writes results/raw/step2/v2_loop_s1_smoke/, never scored.
+  Neither directory exists now, nor either log directory (read by hand;
+  the loop refuses an existing closed_loop.jsonl).
+- THE SNAPSHOTS (results/raw/script_snapshots/, gitignored):
+  v2_loop_s1_launch.sh (sha256 33b6822b...) and v2_loop_s1.sh (sha256
+  106476cc...; sha256sum's, read by hand), made from the first loop's
+  pair (v2_loop_s0_launch.sh, v2_loop_s0.sh, aefa0b5) by changing only
+  the seed (0 to 1), the tau (0.56 to 0.54) and the names (s0 to s1:
+  the comments, the log and output directories, the echo lines, the
+  unit names and the launcher's driver check); diff, read by hand. The
+  units: twl-v2-loop-s1-smoke and twl-v2-loop-s1-full, systemd-run --user
+  in twl.slice; the twl-llama start after the full run; the driver
+  monitor's STOP line after "=== done" may appear, and is expected
+  (97628c5).
+- NO CAP, as 97628c5 recorded. If the unit has not exited when Ali asks
+  for the result, I say so and stop; no one stops the loop.
+- THE BUILD: src/ is unchanged since 97628c5, relabel 4's build (the
+  first loop ran on aefa0b5, which changed only results/NOTES.md); since
+  97628c5 only results/NOTES.md has changed (git diff 97628c5..HEAD, read
+  by hand). The result entry repeats the check against the launch build.
+
+THE BOARD, as for the first loop: twl-llama stopped before the smoke
+(started 11:14:42, the user journal; "twl-llama start: exit 0" at
+11:14:50 in the first loop's launch.log); the swap routine before the
+smoke, as Ali's GO asks for each loop: Ali is told "clear swap now", and
+the smoke and the loop follow his "swap cleared", the swap in use read by
+hand at the board; zram off; make check green on the launch build (this
+entry's commit or later), its commit recorded; the run lock free;
+spotifyd up; tj below 65 C at the start (the loop's own BOARD line stops
+at 65 C) and MAXN_SUPER (logged); the clocks not pinned; the swap rule of
+c0c9c32. THE SMOKE with systemd-run --wait, read after its unit exits:
+its VALIDITY lines, no STOP line from the loop (so check_turn passed on
+every turn), its header v2 true, snap false, tau 0.54, limit 3, M(3)'s
+seed 1 model file, seed 1 in its recorded arguments (the loop's header
+has no seed field). Then the full loop and Ali's standing rule with his
+2 (b): one message, "running until HH:MM" (the launch plus 2736 s, as for
+the first loop: run (2)'s 2616 s and up to 2 minutes of the twl-llama
+start, rounded up to the minute; the first loop's own 2566 s is within
+it), then nothing on the box, in the repository or the scratchpad until
+Ali asks for the result. The fence's window ends at the watchdog's exit
+(f6f2ac8).
+
+Reviewed before commit (round 104: 5 findings, 5 resolved).
