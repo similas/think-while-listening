@@ -14604,3 +14604,76 @@ convergence (step2_v2_convergence.py, M(0) to M(3), S(4) now written);
 neither is a measured run.
 
 Reviewed before commit (round 101: 8 findings, 8 resolved).
+
+## 2026-12-02 — THE FREEZE LIFTED FOR THE FIRST V2 VERDICT LOOP (M(3) seed 0 at 0.56, the 574 selection files), by Ali's GO of 97628c5; its snapshots and its board. Before its launch
+
+Ali's GO (97628c5) for the three verdict loops lifts the freeze for each,
+"recorded before each launch". This entry is the record for the first
+loop, seed 0, its smoke and its run only; seeds 1 and 2 each get their own
+entry after the previous loop's result entry.
+- IN SEQUENCE (97628c5's reading): relabel 4's result entry (above, 11e9b2b)
+  precedes this one. Relabel 4 had no STOP from the relabel, no void, no
+  swap, OOM or throttle flag, a passed smoke and no overrun (7607 s within
+  the 3.5 h cap); its STOP line after "=== done" is the driver monitor's,
+  expected (a666867, 97628c5). None of IN SEQUENCE's conditions arose.
+- THE LOOP: step2_closed_loop.py --v2 with --models results/raw/step2/v2_m3
+  --config L15_R600_text --seed 0 --tau 0.56 --anchors
+  results/raw/run_logs/20261124_step2_anchors/anchors.log --tau-log
+  results/raw/run_logs/20261201_v2_tau4/tau.log, on the 574 selection files
+  (the anchors log's), the model file
+  results/raw/step2/v2_m3/models/L15_R600_text_s0.txt (sha256 abfb5833...,
+  sha256sum's, read by hand). Its tau, the tau log's line: "TAU
+  L15_R600_text_s0: tau 0.56; correct-committed 0.4338 [0.3978, 0.4694];
+  false-commit rate 0.0461 [0.0364, 0.0562] (2452 commits); THE LIMIT
+  0.0473; 271 files", chosen on S(3) (results/raw/commit_labels/v2_s3). The
+  full run writes results/raw/step2/v2_loop_s0/ (its log
+  results/raw/run_logs/v2_loop_s0_full/closed_loop.log); the smoke, --limit
+  3, writes results/raw/step2/v2_loop_s0_smoke/, never scored. Neither
+  directory exists now, nor either log directory (read by hand; the loop
+  refuses an existing closed_loop.jsonl).
+- THE SNAPSHOTS (results/raw/script_snapshots/, gitignored):
+  v2_loop_s0_launch.sh (sha256 7ed5200e...) and v2_loop_s0.sh (sha256
+  12c493d3...; sha256sum's, read by hand). The driver is the segment loop's
+  (closed_loop_segments_20261127.sh): the same arming wait, dirty-tree
+  refusal, watchdog monitor and process-group check, with the arguments
+  above in place of the segment loop's (--v2 and --tau-log for --segments
+  and --score) and a mode check (a case with a refusing branch, in place of
+  the if/else); the rest, its "STOP: the driver exited" and "=== done"
+  lines included, is the segment driver's, unchanged. The launcher is
+  relabel 4's (v2_relabel4_launch.sh),
+  its names changed, with the twl-llama start after the full run (Ali's
+  2 (a), carried to the loops by 97628c5). The units: twl-v2-loop-s0-smoke
+  and twl-v2-loop-s0-full, systemd-run --user in twl.slice. The driver
+  carries the relabels' watchdog monitor, so its STOP line after
+  "=== done" may appear here too, and is expected (97628c5).
+- NO CAP, as 97628c5 recorded: step2_closed_loop.py has none. If the unit
+  has not exited when Ali asks for the result, I say so and stop; no one
+  stops the loop.
+- THE BUILD (97628c5's "so relabel 4 and the three loops can run on one
+  build"): src/ is unchanged since 97628c5, relabel 4's build; since it
+  only results/NOTES.md has changed (git diff 97628c5..HEAD, read by hand).
+  The result entry repeats the check against the launch build.
+
+THE BOARD, as for relabel 4: twl-llama stopped before the smoke (started
+16:36:39 on 2026-12-01, the user journal; "twl-llama start: exit 0" at
+16:36:46 in launch.log); the swap routine before the smoke, as Ali's GO
+asks for each loop: Ali is told "clear swap now", and the smoke and the
+loop follow his "swap cleared", the swap in use read by hand at the board;
+zram off; make
+check green on the launch build (this entry's commit or later), its commit
+recorded; the run lock free; spotifyd up; tj below 65 C at the start (the
+loop's own BOARD line stops at 65 C) and MAXN_SUPER (logged); the clocks
+not pinned; the swap rule of c0c9c32. THE SMOKE with systemd-run --wait,
+read after its unit exits: its VALIDITY lines, no STOP line from the loop
+(so check_turn passed on every turn), its header v2 true, snap false, tau
+0.56, seed 0, M(3)'s seed 0 model file, limit 3. Then the full loop and
+Ali's standing rule with his 2 (b): one message, "running until HH:MM" (the
+launch plus 2736 s: run (2)'s 2616 s of 2026-11-27, the longest of step
+2's loops and decoded through the same segmented path as a --v2 loop
+(step2_closed_loop.py's decode_hyp), and up to 2 minutes of the twl-llama
+start, rounded up to the minute; the v2 rule's commits change the buffers,
+so the loop's own time is untested), then
+nothing on the box, in the repository or the scratchpad until Ali asks for
+the result. The fence's window ends at the watchdog's exit (f6f2ac8).
+
+Reviewed before commit (round 102: 7 findings, 7 resolved).
