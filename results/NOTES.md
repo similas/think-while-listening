@@ -14951,3 +14951,105 @@ third loop, M(3)'s seed 2 at 0.54, with its own entry before its launch;
 then the three loops scored at once (step2_v2_score.py).
 
 Reviewed before commit (round 105: 4 findings, 4 resolved).
+
+## 2026-12-02 — THE FREEZE LIFTED FOR THE THIRD V2 VERDICT LOOP (M(3) seed 2 at 0.54, the 574 selection files), by Ali's GO of 97628c5; its snapshots and its board. Before its launch
+
+Ali's GO (97628c5) for the three verdict loops lifts the freeze for each,
+"recorded before each launch". This entry is the record for the third
+loop, seed 2, its smoke and its run only, as aefa0b5 and 14b4c05 were for
+the first two.
+- IN SEQUENCE (97628c5's reading): the second loop's result entry (above)
+  precedes this one; none of IN SEQUENCE's conditions arose in it (no
+  STOP from the loop, no void, no swap, OOM or throttle flag, the smoke
+  passed, no overrun: the run ended at 12:59:57, before the message's
+  13:03; its STOP line after "=== done" is the driver monitor's,
+  expected).
+- THE LOOP: step2_closed_loop.py --v2 with --models results/raw/step2/v2_m3
+  --config L15_R600_text --seed 2 --tau 0.54 --anchors
+  results/raw/run_logs/20261124_step2_anchors/anchors.log --tau-log
+  results/raw/run_logs/20261201_v2_tau4/tau.log, on the 574 selection
+  files (the anchors log's), the model file
+  results/raw/step2/v2_m3/models/L15_R600_text_s2.txt (sha256
+  731e79b6..., as relabel 4's VALIDITY model line logged it, 11e9b2b;
+  sha256sum agrees, read by hand). Its tau, the tau log's
+  line: "TAU L15_R600_text_s2: tau 0.54; correct-committed 0.4581 [0.4184,
+  0.4954]; false-commit rate 0.0452 [0.0353, 0.0553] (2587 commits); THE
+  LIMIT 0.0473; 271 files", chosen on S(3)
+  (results/raw/commit_labels/v2_s3). The full run writes
+  results/raw/step2/v2_loop_s2/ (its log
+  results/raw/run_logs/v2_loop_s2_full/closed_loop.log); the smoke,
+  --limit 3, writes results/raw/step2/v2_loop_s2_smoke/, never scored.
+  Neither directory exists now, nor either log directory (read by hand;
+  the loop refuses an existing closed_loop.jsonl).
+- THE SNAPSHOTS (results/raw/script_snapshots/, gitignored):
+  v2_loop_s2_launch.sh (sha256 6baa1ddb...) and v2_loop_s2.sh (sha256
+  58ff0a65...; sha256sum's, read by hand), made from the second loop's
+  pair (14b4c05) by changing only the seed (1 to 2) and the names (s1 to
+  s2: the comments, the log and output directories, the echo lines, the
+  unit names and the launcher's driver check); the tau stays 0.54 (diff
+  with the seed and the names masked: none, read by hand). The units:
+  twl-v2-loop-s2-smoke and twl-v2-loop-s2-full, systemd-run --user in
+  twl.slice; the twl-llama start after the full run; the driver monitor's
+  STOP line after "=== done" may appear, and is expected (97628c5).
+- NO CAP, as 97628c5 recorded. If the unit has not exited when Ali asks
+  for the result, I say so and stop; no one stops the loop.
+- THE BUILD: src/ is unchanged since 97628c5, relabel 4's build (the
+  first two loops ran on aefa0b5 and 14b4c05, which changed only
+  results/NOTES.md); since 97628c5 only results/NOTES.md has changed (git
+  diff 97628c5..HEAD, read by hand). The result entry repeats the check
+  against the launch build.
+- THE SCORING THAT FOLLOWS, fixed here, before the third loop's output
+  exists. Neither step is a measured run; each runs on a clean build as a
+  user unit after the third loop's result entry, never during a measured
+  run, in ~/.venvs/twl-learn with PYTHONPATH=src; the log paths are fixed
+  as written, whatever day they run (as 2026-11-25's "The run names keep
+  the date 20261125 even if the launch falls after midnight.").
+  - THE VERDICT: step2_v2_score.py, the scorer committed before the first
+    loop (23861c6, bda738a), with --runs
+    results/raw/step2/v2_loop_s0/closed_loop.jsonl
+    results/raw/step2/v2_loop_s1/closed_loop.jsonl
+    results/raw/step2/v2_loop_s2/closed_loop.jsonl --tau-log
+    results/raw/run_logs/20261201_v2_tau4/tau.log --anchors
+    results/raw/run_logs/20261124_step2_anchors/anchors.log --log
+    results/raw/run_logs/20261202_v2_score/score.log. The scored loop is E
+    (a)'s, the one whose g_cl is the median of the three.
+  - THE CONVERGENCE: step2_v2_convergence.py (23861c6, f73394c) with
+    --config L15_R600_text --held-out
+    results/raw/step2/retrained/manifest.json, --gap "M(0)"
+    results/raw/step2/retrained 0 results/raw/commit_labels/num
+    librispeech-test-clean results/raw/commit_labels/v2_s1, --gap "M(1)"
+    results/raw/step2/v2_m1 0 results/raw/commit_labels/v2_s1
+    librispeech-test-clean.onpolicy results/raw/commit_labels/v2_s2, --gap
+    "M(2)" results/raw/step2/v2_m2 0 results/raw/commit_labels/v2_s2
+    librispeech-test-clean.onpolicy results/raw/commit_labels/v2_s3, --gap
+    "M(3)" results/raw/step2/v2_m3 2 results/raw/commit_labels/v2_s3
+    librispeech-test-clean.onpolicy results/raw/commit_labels/v2_s4,
+    --log results/raw/run_logs/20261202_v2_convergence/convergence.log.
+    The seeds are each round's log-loss-median seed, the model each next
+    relabel ran (M(0) the retrained seed 0; M(1), M(2) seed 0; M(3) seed
+    2); the streams are step2_v2_tau.stream_of's for each model (read by
+    hand).
+  - NOTHING OF THE LOOPS READ: of each loop's output, only its header (the
+    first line), its line count and its sha256 have been read; no file
+    record. Their logs, read in full, hold no commit or outcome count.
+
+THE BOARD, as for the first two loops: twl-llama stopped before the smoke
+(started 12:59:57, the user journal; "twl-llama start: exit 0" at
+13:00:06 in the second loop's launch.log); the swap routine before the
+smoke, as Ali's GO asks for each loop: Ali is told "clear swap now", and
+the smoke and the loop follow his "swap cleared", the swap in use read by
+hand at the board; zram off; make check green on the launch build (this
+entry's commit or later), its commit recorded; the run lock free;
+spotifyd up; tj below 65 C at the start (the loop's own BOARD line stops
+at 65 C) and MAXN_SUPER (logged); the clocks not pinned; the swap rule of
+c0c9c32. THE SMOKE with systemd-run --wait, read after its unit exits:
+its VALIDITY lines, no STOP line from the loop (so check_turn passed on
+every turn), its header v2 true, snap false, tau 0.54, limit 3, M(3)'s
+seed 2 model file, seed 2 in its recorded arguments. Then the full loop
+and Ali's standing rule with his 2 (b): one message, "running until
+HH:MM" (the launch plus 2736 s, as for the first two loops; their own
+2566 s and 2598 s are within it), then nothing on the box, in the
+repository or the scratchpad until Ali asks for the result. The fence's
+window ends at the watchdog's exit (f6f2ac8).
+
+Reviewed before commit (rounds 105 and 106: 6 findings, 6 resolved).
