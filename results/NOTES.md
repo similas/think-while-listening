@@ -15176,3 +15176,101 @@ a user unit on a clean build, neither a measured run; their entries; then
 the report to Ali.
 
 Reviewed before commit (round 107: 5 findings, 5 resolved).
+
+## 2026-12-02 — V2 SCORED: FALSIFIED (the median loop's g_cl 0.1083 [0.0263, 0.1881], entirely below 0.25), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 not reached; the convergence NOT FALSIFIED, at or below 0.05, not monotone; lag and calibration MET
+
+The two scoring steps 3e24303 fixed, run after the third loop's result
+entry (247e022), each a user unit in twl.slice (systemd-run --user --wait)
+on the clean build 247e022 (make check green at its commit: "522 passed";
+git status empty before the first, read by hand), in ~/.venvs/twl-learn
+with PYTHONPATH=src, with the arguments exactly as 3e24303 wrote them
+(each log's first line records them and its build, 247e022). Neither is a
+measured run. The three loops' outputs as their result entries recorded
+them, fa391d08... (18ef273), 6e58e673... (333c06f) and 43cb2f37...
+(247e022); sha256sum agrees for each after the scoring (read by hand). n =
+574 selection files (each loop's header, read by hand in its result entry)
+and 15220 scored final words (the LOOP lines), for every loop.
+- THE VERDICT (unit twl-v2-score-20261202, 16:09:55 to 16:10:22, exit 0 by
+  systemd-run --wait's report, read by hand; log
+  results/raw/run_logs/20261202_v2_score/score.log; stdout.log holds the
+  same lines without the log's first line, diff, read by hand). VALIDITY,
+  all passed: M(3)'s lineage; each loop clean, v2, guarded (tail guard 0.3
+  s), its tau as the tau log chose it on S(3), every turn following the v2
+  rule (check_turn); the anchors log's totals, LA-2's false-commit rate
+  0.0458. THE THREE LOOPS: seed 0 at 0.56, g_cl 0.0710 [-0.0138, 0.1535],
+  false-commit rate 0.0462 [0.0401, 0.0528] (7424 commits); seed 1 at
+  0.54, g_cl 0.1083 [0.0263, 0.1881], 0.0458 [0.0399, 0.0520] (7621
+  commits); seed 2 at 0.54, g_cl 0.1406 [0.0582, 0.2182], 0.0463 [0.0403,
+  0.0527] (7800 commits). The scored loop is seed 1's, its g_cl the median
+  (E (a)): "VERDICT (v2, 4f473db; the median of three seeds' g_cl, E (a):
+  L15_R600_text_s1): g_cl = 0.1083 [0.0263, 0.1881] -> FALSIFIED", its CI
+  entirely below 0.25. "PRECISION BAR (carried from d8797b2): the scored
+  loop's false-commit rate 0.0458 [0.0399, 0.0520] does not lie entirely
+  above LA-2's 0.0458 (step 1's stream); the bar is met".
+- BESIDE THE VERDICT, no verdict of their own (read by hand from the LOOP
+  lines): the other two seeds' CIs also lie entirely below 0.25, and seed
+  0's includes 0; the scored loop's lies entirely above 0, where step 2's
+  three loops lay entirely below it (across runs, not paired) (-0.1266
+  [-0.2174, -0.0414], dd91f67, post hoc; -0.1539 [-0.2437, -0.0689],
+  a6ac6d5; -0.2229 [-0.2889, -0.1595], a3db152). Each seed's off-policy
+  numbers on S(3)'s 271 held-out files at its tau, from the tau choice
+  (20261201_v2_tau4/tau.log): seed 0 at 0.56, correct-committed 0.4338
+  [0.3978, 0.4694], false-commit rate 0.0461 [0.0364, 0.0562]; seed 1 at
+  0.54, 0.4490 [0.4096, 0.4864], 0.0457 [0.0361, 0.0555]; seed 2 at 0.54,
+  0.4581 [0.4184, 0.4954], 0.0452 [0.0353, 0.0553]. One verdict on the
+  combined rule (Q5 (a)): which of the tail guard and the on-policy rounds
+  did what is not shown.
+- THE MECHANISM, on the scored loop: "MECHANISM (Ali's; C (b)): after a
+  commit, 560 of 1558 offers stop at the first word (P-stop or guard
+  first): 0.3594 [0.3225, 0.3963] -> NOT FALSIFIED; the point above 0.30
+  (the predicted fall not reached)". Beside: the P-stop-only share, the
+  one comparable with run (2)'s 0.5714, is the same 560, 0.3594 [0.3225,
+  0.3963]; no offer was emptied by the guard alone (guard first without a
+  P-stop at the first word: 0); offers where both held count as P-stops,
+  and the log does not count them apart. Ali's F (a) does not apply: the
+  primary neither holds nor meets.
+- THE SECONDARIES, on the scored loop: "SECONDARY LAG: 4916 words both
+  credit; median +2.451 s [+2.434, +2.454] earlier than LA-2 -> MET (MET
+  if the CI lies entirely above 1.0 s)"; "SECONDARY CALIBRATION: ECE
+  0.0242 [0.0203, 0.0297] over 19532 words -> MET (MET if the CI lies
+  entirely at or below 0.05); base rate 0.8834; Brier model 0.0695,
+  constant predictor 0.1030".
+- THE CONVERGENCE (unit twl-v2-convergence-20261202, 16:10:34 to 16:11:03,
+  exit 0 by systemd-run --wait's report, read by hand; log
+  results/raw/run_logs/20261202_v2_convergence/convergence.log). Each
+  round's off-policy and closed-loop correct-committed fractions over the
+  271 held-out test-clean files (5392 words), its |gap| with its CI: M(1)
+  (seed 0, tau 0.54) 0.4444 against 0.4481, |gap| 0.0037 [0.0002, 0.0142];
+  M(2) (seed 0, tau 0.53) 0.4629 against 0.4512, |gap| 0.0117 [0.0013,
+  0.0252]; M(3) (seed 2, tau 0.54) 0.4581 against 0.4403, |gap| 0.0178
+  [0.0037, 0.0338]. Beside, descriptive: M(0) (seed 0, tau 0.52) 0.5632
+  against 0.4522, |gap| 0.1111 [0.0733, 0.1497]. "READING (convergence, on
+  |gap|: the AMENDMENT of 2026-11-30): |gap(3)| 0.0178, CI lower end
+  0.0037 -> NOT FALSIFIED; the point at or below 0.05 (the predicted value
+  reached); |gap(1)| > |gap(2)| > |gap(3)|: no (0.0037, 0.0117, 0.0178)".
+  So the round-3 gap is within the predicted 0.05, and the gaps did not
+  shrink round on round: the points rise, with the three CIs overlapping
+  (read by hand). Near 0, |gap| is biased away from 0: M(1)'s |gap| CI
+  excludes 0 while its signed gap's, [-0.0141, +0.0083], includes it, so
+  the |gap| CIs' lower ends are no evidence of a gap; the signed gaps rise
+  too. The signed gap, beside and descriptive: -0.0037, +0.0117, +0.0178,
+  gap(3)'s CI lower end +0.0036. M(3)'s gap is seed 2's, the
+  log-loss-median seed the fourth relabel ran; the verdict's scored loop
+  is seed 1's, as the registration allowed ("the verdict's scored loop may
+  be another seed").
+- THE LEDGER, filled in this commit (src/scripts/paper_ledger.json): v2
+  FALSIFIED, the precision bar met; v2 mechanism NOT FALSIFIED, the fall
+  not reached; v2 convergence NOT FALSIFIED, at or below 0.05, not
+  monotone; v2 (lag, calibration) both MET. Each row's scored field is
+  this heading.
+- SCOPE, the registration's: in-sample and informed on the 574 (its WHAT
+  V2 CAN AND CANNOT SHOW; Q7); the out-of-sample test remains the sealed
+  80 after the live step; "The branch ends with the verdict loops: no
+  further candidate under this registration."
+
+NEXT: the report to Ali; the paper tables regenerated with these rows
+(paper_results.py, a user unit, never during a measured run) on his word,
+after paper_results.py escapes "|" in the TeX and Markdown ledger tables
+(the convergence row's |gap| would otherwise misrender).
+
+Reviewed before commit (round 108: 10 findings, 10 resolved).

@@ -510,21 +510,21 @@
   "id": "v2",
   "prediction": "The learned committer after three on-policy rounds on test-clean, under the v2 rule (the tail guard; snapping dropped by amendment), on its own stream over the 574 selection files (median of three seeds' loops): g_cl >= 0.5; HOLDS if the CI lies entirely above 0.5; MEETS if the point >= 0.5 and the CI includes it; BELOW PREDICTION, NOT FALSIFIED if the point < 0.5 and the CI reaches above 0.25; FALSIFIED if the CI lies entirely below 0.25; NOT MET ON PRECISION if the loop's false-commit CI lies entirely above LA-2's 0.0458",
   "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): word-boundary snapping dropped (Ali's (c)); relabel 1 to be launched as registered. Committed before relabel 1's full run",
-  "scored": null,
-  "verdict": "PENDING",
+  "scored": "2026-12-02 — V2 SCORED: FALSIFIED (the median loop's g_cl 0.1083 [0.0263, 0.1881], entirely below 0.25), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 not reached; the convergence NOT FALSIFIED, at or below 0.05, not monotone; lag and calibration MET",
+  "verdict": "FALSIFIED: the median of three seeds' closed loops (L15_R600_text_s1, tau 0.54), g_cl = 0.1083 [0.0263, 0.1881], entirely below 0.25, n=574 files; the precision bar met (false-commit rate 0.0458 [0.0399, 0.0520], not entirely above LA-2's 0.0458)",
   "corrections": [],
-  "notes": "",
+  "notes": "The loops: 18ef273 (s0), 333c06f (s1), 247e022 (s2); scored by step2_v2_score.py, results/raw/run_logs/20261202_v2_score/score.log",
   "registered_original": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
-  "qualifier": "word-boundary snapping dropped by amendment before the data (Ali's (c)): the decoder's word times abut, so it moved almost no buffer"
+  "qualifier": "word-boundary snapping dropped by amendment before the data (Ali's (c)): the decoder's word times abut, so it moved almost no buffer; the scored s1: g_cl 0.1083 [0.0263, 0.1881]; beside, the other seeds: s0 0.0710 [-0.0138, 0.1535], s2 0.1406 [0.0582, 0.2182]; one verdict on the combined rule, attribution not shown"
  },
  {
   "id": "v2 mechanism",
   "prediction": "After a commit, the share of offers whose prefix stops at the first word falls from 0.5714 [0.5346, 0.6069] (run (2)) to <= 0.30 on the verdict loops; FALSIFIED if its CI lies entirely above 0.45",
   "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): word-boundary snapping dropped (Ali's (c)); relabel 1 to be launched as registered. Committed before relabel 1's full run",
-  "scored": null,
-  "verdict": "PENDING",
+  "scored": "2026-12-02 — V2 SCORED: FALSIFIED (the median loop's g_cl 0.1083 [0.0263, 0.1881], entirely below 0.25), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 not reached; the convergence NOT FALSIFIED, at or below 0.05, not monotone; lag and calibration MET",
+  "verdict": "NOT FALSIFIED, the predicted fall not reached: on the scored loop, 560 of 1558 offers after a commit stop at the first word, 0.3594 [0.3225, 0.3963], above 0.30, not entirely above 0.45; the P-stop-only share the same (run (2): 0.5714), none emptied by the guard alone",
   "corrections": [],
-  "notes": "",
+  "notes": "results/raw/run_logs/20261202_v2_score/score.log",
   "registered_original": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
   "qualifier": "snapping, which the registration credited with this fall, dropped by amendment before the data (Ali's (c)); the share now tests the tail guard and the rounds"
  },
@@ -532,10 +532,10 @@
   "id": "v2 convergence",
   "prediction": "Across rounds, the gap between each round's off-policy correct-committed fraction and its closed-loop fraction on test-clean, read as |gap| (the amendment), shrinks monotonically and is <= 0.05 by round 3; FALSIFIED if the round-3 |gap|'s CI lies entirely above 0.10",
   "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): word-boundary snapping dropped (Ali's (c)); relabel 1 to be launched as registered. Committed before relabel 1's full run",
-  "scored": null,
-  "verdict": "PENDING",
+  "scored": "2026-12-02 — V2 SCORED: FALSIFIED (the median loop's g_cl 0.1083 [0.0263, 0.1881], entirely below 0.25), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 not reached; the convergence NOT FALSIFIED, at or below 0.05, not monotone; lag and calibration MET",
+  "verdict": "NOT FALSIFIED, at or below 0.05, not monotone: |gap(3)| 0.0178 [0.0037, 0.0338] (M(3) seed 2, 271 files); |gap(1)|, |gap(2)|, |gap(3)| 0.0037, 0.0117, 0.0178, their CIs overlapping",
   "corrections": [],
-  "notes": "",
+  "notes": "Beside, descriptive: M(0)'s |gap| 0.1111 [0.0733, 0.1497]; step2_v2_convergence.py, results/raw/run_logs/20261202_v2_convergence/convergence.log",
   "registered_original": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code",
   "qualifier": "read on |gap| by amendment before the data (Ali's 2 (a)); the signed gap beside, descriptive",
   "amendments": [
@@ -546,10 +546,10 @@
   "id": "v2 (lag, calibration)",
   "prediction": "On the verdict loop's own stream: lag, median >= 1.0 s earlier than LA-2 on words both commit, MET if the CI lies entirely above 1.0 s; calibration, ECE <= 0.05 from the loop's recorded P, MET if the CI lies entirely at or below 0.05",
   "registered": "2026-11-30 — AMENDMENT to v2 (\"2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop\"): word-boundary snapping dropped (Ali's (c)); relabel 1 to be launched as registered. Committed before relabel 1's full run",
-  "scored": null,
-  "verdict": "PENDING",
+  "scored": "2026-12-02 — V2 SCORED: FALSIFIED (the median loop's g_cl 0.1083 [0.0263, 0.1881], entirely below 0.25), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 not reached; the convergence NOT FALSIFIED, at or below 0.05, not monotone; lag and calibration MET",
+  "verdict": "lag MET, calibration MET: on the scored loop, lag median +2.451 s [+2.434, +2.454] earlier than LA-2 (4916 words); ECE 0.0242 [0.0203, 0.0297] (19532 words)",
   "corrections": [],
-  "notes": "",
+  "notes": "results/raw/run_logs/20261202_v2_score/score.log",
   "registered_original": "2026-11-30 — PRE-REGISTRATION: v2, the learned committer judged in closed loop (on-policy rounds, a tail guard, word-boundary snapping; Ali's predictions, in his words; scaffolding approved by Ali). Committed before any of its code"
  }
 ]
