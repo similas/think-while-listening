@@ -14677,3 +14677,111 @@ nothing on the box, in the repository or the scratchpad until Ali asks for
 the result. The fence's window ends at the watchdog's exit (f6f2ac8).
 
 Reviewed before commit (round 102: 7 findings, 7 resolved).
+
+## 2026-12-02 — V2 VERDICT LOOP 1 DONE: M(3) seed 0 at 0.56 under the v2 rule, the 574 selection files in 2566 s; every turn passed the rule's check; the run clean. Scored with the other two loops; a correction to 11e9b2b
+
+Under Ali's GO (97628c5), the freeze lifted for it (aefa0b5), on the clean
+build aefa0b5 (make check green at its commit: "522 passed"); src/
+unchanged since 97628c5, relabel 4's build (git diff 97628c5..aefa0b5
+touches only results/NOTES.md, read by hand).
+- THE BOARD. twl-llama stopped 09:53:40 (the user journal). Ali's swapoff
+  -a and swapon -a at 10:30:50 (the system journal), his "swap cleared"
+  after it; swap used 0 kB at 10:31:08 (/proc/swaps, read by hand); zram
+  off (swapon --show lists only /swapfile, read by hand; the kernel
+  journal's "Adding 8388604k swap on /swapfile" at 10:30:50 is its only
+  swap line from then until the checks); the run lock free (flock -n) and
+  spotifyd up (both read by hand); tj 57.2 C (read by hand); the clocks
+  not pinned.
+- THE SMOKE (unit twl-v2-loop-s0-smoke, systemd-run --wait, 10:31:13 to
+  10:31:31; armed 10:31:14; output results/raw/step2/v2_loop_s0_smoke/):
+  its six VALIDITY lines passed; "SMOKE: the first 3 files only; the
+  scorer refuses this run"; no STOP line, so check_turn passed on every
+  turn; "DONE: 3 files in 11 s; tj max 58.4 C, now 57.8 C; swap used 0 MB;
+  swap traffic since the start pswpin +0, pswpout +0"; its header v2 true,
+  snap false, tau 0.56, limit 3, the tail guard 0.3 s and the runaway
+  guard on, M(3)'s seed 0 model file (its sha256 matching the file), and
+  seed 0 in its recorded arguments (the loop's header has no seed field)
+  (read after its unit exited).
+- THE FULL RUN (unit twl-v2-loop-s0-full). Launched 10:31:49, armed
+  10:31:50, the driver on aefa0b5 at 10:31:51. "BOARD start: tj 58.1 C;
+  swap used 0 MB; NV Power Mode: MAXN_SUPER / 2; clocks not pinned".
+  VALIDITY, all passed before the first decode: the selection set's label
+  files, the anchors log's sha256; tau 0.56 as the tau log chose it on
+  S(3), the stream the registration names for M(3); the model choice;
+  step 1's settings and hypothesis model with the guard on; the model file
+  (sha256 abfb5833...) reproducing its scored P on 23465 rows; the corpus
+  files. No STOP line from the loop: every turn's records passed
+  twl.step2_v2.check_turn as it was decoded. "DONE: 574 files in 2566 s;
+  tj max 65.2 C, now 64.8 C; swap used 0 MB; swap traffic since the start
+  pswpin +0, pswpout +0". The watchdog: peak tj 65.62 C over 1285 samples,
+  not breached; exited 0 at 11:14:42. The unit's journal: started
+  10:31:49, "Consumed 1h 55min 32.685s CPU time" at 11:14:50; no failure
+  line. No cap (97628c5); the run ended before the 11:18 of the message.
+- NO STOP LINE AFTER THE RUN this time: driver.log ends with "=== done
+  2026-12-02T11:14:41-05:00 ===". The monitor writes its line at its first
+  poll after the watchdog's exit; the unit ended at 11:14:50, 8 s after
+  that exit, before such a poll fell (inferred, as for relabel 2 in
+  a666867).
+- TWL-LLAMA (Ali's 2 (a), carried to the loops by 97628c5): after the
+  watchdog's exit the launcher started it, "twl-llama: serving on :8093",
+  "twl-llama start: exit 0 2026-12-02T11:14:50-05:00" (launch.log); the
+  user journal's start at 11:14:42; its unit active at 11:53 (read by
+  hand).
+- OUTPUT: results/raw/step2/v2_loop_s0/closed_loop.jsonl (sha256
+  fa391d08..., sha256sum's, read by hand; the loop's log prints none), 575
+  lines, its header and 574 file records (wc -l, read by hand); its header
+  v2 true, snap false, tau 0.56, limit 0, 574 files, build aefa0b5, the
+  tail guard 0.3 s and the runaway guard on, no segment rule, no
+  reproduction, the tau log 20261201_v2_tau4, M(3)'s seed 0 model file
+  (its sha256 matching the file), seed 0 in its recorded arguments.
+  driver_py.log holds one onnxruntime warning at 10:31:55 (GPU device
+  discovery failed), as every driver_py.log under results/raw/run_logs
+  since 2026-11-24 does (25 files, the smokes and the 2026-11-26 segment
+  replay included, one line each; grep -c, read by hand); closed_loop.log,
+  the --log copy, holds the same lines without it.
+- AFTER-RUN CHECKS (begun 11:52:46 on Ali's "how did it go?", his word
+  that HH:MM had passed, 2 (b) of 9531993): the unit had exited; no
+  process of the driver's group remained (ps, read by hand); no swap
+  activity in the run (the driver's progress lines, +0 at every mark);
+  swap used 3840 kB at 11:53:11 (/proc/swaps, read by hand), after the
+  run, with twl-llama serving since 11:14. The journals and the fence
+  below are journalctl's and find's, read by hand: the kernel journal
+  holds no line between 10:31:49 and 11:14:42 (no OOM, no throttle). THE
+  FENCE, its window ending at the watchdog's exit: no file under the
+  repository changed between 10:31:49 and 11:14:42 except the run's own
+  (its logs, its output) and the run lock; the watchdog's own files at its
+  exit (11:14:42), launch.log's and results/raw/llama-server.log's last
+  writes (the twl-llama start, to 11:14:50) fall after the window, and no
+  other file changed after them until the checks; inside .git, find
+  -newermt over the window lists only the directory itself, its time
+  10:31:52 (read at the checks, before any git command of mine), during
+  the driver's start, beside its BOARD line's sudo call (10:31:52), as for
+  the relabels; nothing inside .git changed in the window; .git/index
+  (09:53:31, aefa0b5's commit) and HEAD predate the launch. No file in the
+  scratchpad changed between the launch and the checks. The user journal
+  in the window holds only the unit's start and its sudo lines. The system
+  journal in the window holds no extension line and no session line;
+  besides the unit's start and its sudo lines: anacron's hourly run,
+  wpa_supplicant's group rekeying, and 20 tailscaled lines (counted by
+  hand).
+- The standing rule held: the one message, "Running until 11:18.", was
+  sent at the launch (the run ended at 11:14:42); nothing of mine ran on
+  the box, in the repository or the scratchpad until 11:52:46.
+- CORRECTION to 11e9b2b (relabel 4's entry, NOTES being append-only): its
+  "this is the first time a session ended during a run" does not hold. The
+  step-2 relabel of 2026-11-24 was aborted by a SIGTERM, most likely from
+  the teardown of the session task it was launched from (NOTES, "2026-11-24
+  — STEP 2 RELABEL ABORTED"), which is why measured runs became user units
+  (3b05cd8). Read instead: the first time a session ended during a run
+  since runs became user units; 3b05cd8 expected the run to survive that,
+  and it did.
+
+IN SEQUENCE (97628c5): none of its conditions arose (no STOP, no void, no
+swap, OOM or throttle flag; the smoke passed; no overrun, the run ended at
+11:14:42, before the message's 11:18). NEXT: the
+second loop, M(3)'s seed 1 at 0.54, with its own entry before its launch;
+then the third, seed 2 at 0.54. The loop is not scored alone:
+step2_v2_score.py takes the three loops' closed_loop.jsonl files at once
+(E (a): the scored loop is the one whose g_cl is the median of the three).
+
+Reviewed before commit (round 104: 5 findings, 5 resolved).
