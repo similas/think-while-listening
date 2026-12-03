@@ -9,17 +9,23 @@ latexmk.out (latexmk's own output, which the workflow captures). The summary
 goes to the compile-reports branch with those logs, so every number in it can
 be checked against the log it came from.
 
-    python3 src/scripts/compile_summary.py --doc paper --exit 0 --max-print-line 1000000
+    python3 src/scripts/compile_summary.py --doc paper --exit 0 --max-print-line 4000
 
 TeX wraps its log at max_print_line characters, and a message that follows a
 line wrapped at exactly that width starts with no break of its own, so no
-parser can find it reliably. The workflow sets max_print_line far above any
-line's length (kpathsea reads it from the environment), and the BUILD line
-counts the lines that reach it: 0 means none was wrapped.
+parser can find it reliably. The workflow sets max_print_line above any
+line's length and below bibtex's buffer (kpathsea reads it from the
+environment), and the BUILD line counts the lines that reach it: 0 means
+none was wrapped.
 
 The first output line is "BUILD <doc>: ..." with every count; the lines under
-it list the errors, missing files, overfull and underfull boxes and the
-warnings, then latexmk's last lines. Standard library only: the runner has
+it list latexmk's error lines, the errors, missing files, overfull and
+underfull boxes and the warnings, then latexmk's last lines. latexmk's error
+lines are its own ("Latexmk: Errors, so I did not complete making targets",
+"Latexmk: Did not finish processing ...") and the failed rules under its
+"Collected error summary": a failure outside pdflatex, such as bibtex's,
+leaves no "! " line in main.log, so without them the BUILD line read
+"errors 0" beside a failed exit (run 47163926070). Standard library only: the runner has
 python3 but not the project's environment. A log that is absent is reported,
 never treated as clean.
 """
@@ -43,6 +49,13 @@ _CONTINUED = re.compile(r"^\([^)\s]*\)\s+(\S.*)$")
 _LINE_NO = re.compile(r" on input line \d+\.?$")
 # A build switch set at the top level of main.tex, e.g. "\extendedfalse".
 _SWITCH = re.compile(r"^(\\[A-Za-z]+(?:true|false))\s*(?:%.*)?$")
+# latexmk's own failure lines, and a failed rule under its error summary,
+# e.g. "  bibtex main: Could not open bibtex log file for 'main'".
+_LATEXMK_FAILED = ("Latexmk: Errors", "Latexmk: Did not finish processing")
+_LATEXMK_SUMMARY = "Collected error summary"
+_RULE_FAILED = re.compile(
+    r"^  (?:(?:pdf|lua|xe)?latex|bibtex|biber|makeindex|makeglossaries)\b[^:]*: \S"
+)
 
 
 @dataclass
@@ -62,6 +75,7 @@ class Build:
     warnings: Counter[str] = field(default_factory=Counter)
     bibtex_warnings: list[str] = field(default_factory=list)
     absent: list[str] = field(default_factory=list)
+    latexmk_errors: list[str] = field(default_factory=list)
     at_width: int = 0  # main.log lines as long as max_print_line: possibly wrapped
 
 
@@ -95,6 +109,16 @@ def read_log(build: Build, lines: list[str]) -> None:
 def read_blg(build: Build, lines: list[str]) -> None:
     """Fill `build` from bibtex's main.blg."""
     build.bibtex_warnings = [s for s in lines if s.startswith("Warning--")]
+
+
+def read_latexmk(build: Build, lines: list[str]) -> None:
+    """Fill `build` from latexmk.out: latexmk's own error lines."""
+    in_summary = False
+    for line in lines:
+        if line.startswith(_LATEXMK_SUMMARY):
+            in_summary = True
+        elif line.startswith(_LATEXMK_FAILED) or (in_summary and _RULE_FAILED.match(line)):
+            build.latexmk_errors.append(line)
 
 
 def summarize(
@@ -133,10 +157,12 @@ def summarize(
         build.at_width = sum(1 for s in text["main.log"] if len(s) >= max_print_line)
     if "main.blg" in text:
         read_blg(build, text["main.blg"])
+    if "latexmk.out" in text:
+        read_latexmk(build, text["latexmk.out"])
 
     pages = "no PDF" if build.pages is None else f"{build.pages} pages ({build.pdf})"
     out = [
-        f"BUILD {doc}: latexmk exit {exit_code}; "
+        f"BUILD {doc}: latexmk exit {exit_code}, its error lines {len(build.latexmk_errors)}; "
         f"TeX Live {build.tex_live or 'unknown'}; {pages}; "
         f"errors {len(build.errors)}; missing files {len(build.missing)}; "
         f"overfull {len(build.overfull)}; underfull {len(build.underfull)}; "
@@ -147,6 +173,7 @@ def summarize(
         f"  engine: {build.engine or 'not found in main.log'}; "
         f"switches in main.tex: {' '.join(switches) or 'none'}",
     ]
+    out += _listing("latexmk error lines", build.latexmk_errors)
     out += _listing("errors", build.errors)
     out += _listing("missing files", build.missing)
     out += _listing("overfull boxes", build.overfull)

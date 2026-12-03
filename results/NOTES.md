@@ -15723,3 +15723,67 @@ Recorded as given, on the report after HARDEN 5 (its decisions 1 and 2):
    fwupd mask.
 
 Reviewed before commit (round 116: 9 findings, 9 resolved).
+
+## 2026-12-03 — THE FIRST CI COMPILE (6171d18): both builds stopped in bibtex, "3 is a bad bad", because max_print_line 1000000 is not below bibtex's buf_size; no valid page count; the workflow now sets 4000
+
+Actions was already on: the push of 6171d18 ran the workflow, and its
+report is on the branch compile-reports (3f38cf9,
+compile/6171d188e5e59fab56b62dc290e07618f3fdcb7f/).
+Its first line (the run's URL cut to its id) and BUILD lines, copied by
+script:
+
+    COMPILE 6171d188e5e59fab56b62dc290e07618f3fdcb7f; image texlive/texlive:latest@sha256:ce355cafd3d8680c7534aee5a55c7218de64570b03dba5ae80f63183cf041999; run 47163926070, attempt 1
+    BUILD paper: latexmk exit 12; TeX Live 2026; 9 pages (main.pdf); errors 0; missing files 0; overfull 3; underfull 12; warnings 70 (67 distinct); bibtex warnings 0; absent logs main.blg; max_print_line 1000000, lines at that width 0
+    BUILD thesis: latexmk exit 12; TeX Live 2026; 56 pages (main.pdf); errors 0; missing files 0; overfull 15; underfull 289; warnings 106 (102 distinct); bibtex warnings 0; absent logs main.blg; max_print_line 1000000, lines at that width 0
+
+- THE CAUSE: in both latexmk.out logs, after "Running 'bibtex  "main.aux"'",
+  bibtex printed "3 is a bad bad" and wrote no main.blg (both BUILD lines:
+  "absent logs main.blg"). bibtex's initialize sets its bad code to
+  10 * bad + 3 when max_print_line >= buf_size (bibtex.web:458), from 0,
+  so "3" alone means this was the only check that failed. It runs
+  (bibtex.ch:158) after buf_size := BUF_SIZE, 20000 (bibtex.ch:109, :202),
+  and after setup_params (bibtex.ch:118), which reads only ent_str_size,
+  glob_str_size, max_strings and max_print_line from texmf.cnf
+  (bibtex.ch:1758-1761), so texmf.cnf cannot change buf_size. Read in
+  texlive-source's trunk on 2026-12-03, not in the image's binary. Round
+  116's fix set max_print_line=1000000 for every program in the
+  container, bibtex included.
+- WHAT IT MEANS: latexmk ran one pdflatex pass, then bibtex, and stopped
+  at bibtex's failure ("Latexmk: Errors, so I did not complete making
+  targets"; exit 12). With no main.bbl the citations stayed unresolved,
+  and with no second pass the cross-references did too (paper: "Latex
+  failed to resolve 19 reference(s)", "Latex failed to resolve 48
+  citation(s)"; thesis: "Latex failed to resolve 45 reference(s)", "Latex
+  failed to resolve 52 citation(s)"); the thesis also had no main.toc,
+  main.lof or main.lot ("Latexmk: Missing input file 'main.toc' message
+  in .log file:", and the same for main.lof and main.lot). Every count on
+  the BUILD lines, pages, warnings and boxes included, is the first
+  pass's, not the document's, and none is reported as the document's.
+- WHAT WORKED: the run, the pinned image, the report branch and its
+  author (the compiled commit's), and the switches line. The image's year,
+  inferred in "2026-12-03 — DECISIONS on 71f5031 (Ali)", is now read from
+  main.log's banner: "engine: pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX
+  Live 2026)". "lines at that width 0" showed nothing here: at 1000000 it
+  was 0 by construction. It is a check from 4000 on.
+- THE BUILD LINE NOW SHOWS A FAILURE OUTSIDE PDFLATEX: it read "errors 0"
+  beside "latexmk exit 12", since bibtex's failure leaves no "! " line in
+  main.log. compile_summary.py now reads latexmk's own error lines from
+  latexmk.out (lines starting "Latexmk: Errors" or "Latexmk: Did not
+  finish processing", and the failed rules under "Collected error
+  summary"),
+  counts them after the exit ("latexmk exit 12, its error lines 2") and
+  lists them under the line. src/tests/test_compile_summary.py pins this
+  on lines 322-345 of this run's paper latexmk.out, copied by script, and
+  on a pdflatex failure's line. The overleaf skill's "Compiling" says how
+  to read it.
+- THE FIX: max_print_line 4000, below 20000 and above every main.log line
+  of this run (the longest: the paper's, 1236 characters; the thesis's,
+  573; read by hand, awk over the gzipped logs on the branch). Those logs
+  are the first pass's only; the final pass adds the bibliography and the
+  contents, so the BUILD line's count of lines at that width stays the
+  check. The workflow's comment, the summary script's docstring and its
+  tests say 4000.
+- OWED: the compile of the paper and the thesis, from the run this
+  commit's push starts.
+
+Reviewed before commit (round 118: 11 findings, 11 resolved).

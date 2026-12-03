@@ -123,7 +123,8 @@ with (a) now; NOTES "2026-12-03 — DECISIONS on 71f5031 (Ali)"):
   the commit it covers. The paper's page count is "under `\extendedfalse`"
   only when its switches line shows `\extendedfalse`: CI compiles whatever
   main.tex sets. A BUILD line with "lines at that width" above 0 means the
-  log was wrapped and the counts may miss a message. A commit with no
+  log was wrapped and the counts may miss a message; "its error lines"
+  above 0 means latexmk itself failed (they are listed under the line). A commit with no
   covering report is reported as owed. The image's TeX Live year must match
   the Overleaf projects' "TeX Live version" setting; a change of either is
   recorded in NOTES.

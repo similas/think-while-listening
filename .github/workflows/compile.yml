@@ -27,15 +27,21 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # TeX Live 2026: the image tagged "latest" on 2026-11-29, pinned by digest so
-  # every run compiles with the same packages. Its year must match the Overleaf
-  # projects' "TeX Live version" setting, or the page counts may differ.
+  # TeX Live 2026 (main.log's banner in run 47163926070): the image tagged
+  # "latest" on 2026-11-29, pinned by digest so every run compiles with the
+  # same packages. Its year must match the Overleaf projects' "TeX Live
+  # version" setting, or the page counts may differ.
   TEXLIVE_IMAGE: texlive/texlive:latest@sha256:ce355cafd3d8680c7534aee5a55c7218de64570b03dba5ae80f63183cf041999
   # TeX wraps its log at max_print_line, and a message right after a line
   # wrapped at exactly that width cannot be told apart from its continuation:
-  # set far above any line, so nothing is wrapped (kpathsea reads it from the
-  # environment). The summary counts any line that reaches it.
-  MAX_PRINT_LINE: "1000000"
+  # set above any line, so nothing is wrapped (kpathsea reads it from the
+  # environment). The summary counts any line that reaches it. It must stay
+  # below bibtex's buf_size, 20000 when bibtex checks it at its start, which
+  # texmf.cnf cannot change (texlive-source trunk, read 2026-12-03:
+  # bibtex.web:458; bibtex.ch:109, :118, :158, :202, :1758-1761). 1000000
+  # stopped run 47163926070 in bibtex with "3 is a bad bad"; that run's
+  # longest main.log line, from the first pass only, was 1236 characters.
+  MAX_PRINT_LINE: "4000"
 
 jobs:
   compile:
