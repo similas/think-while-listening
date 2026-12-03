@@ -39,6 +39,20 @@ the listener, and a simple rule is enough to give it.
 \item \textbf{Live speakers.} The measurements use speech played in at real
   time. More speakers and spontaneous speech would test how far the
   endpointing and the gate carry.
+\item \textbf{A lookback for the learned committer (v3).} After a commit,
+  the next hypothesis decodes from the committed end, with no audio before
+  it. On run~(2) its first word survived in \RunTwoSurvive{} of offers
+  after a commit, and on v2's scored loop the prefix still stopped at its
+  first word in \VtwoMech{} of them (Section~\ref{sec:committer}). The
+  hypothesis is that this cold start is the cause, and that giving the
+  decoder left context removes it. The rule: each hypothesis decodes from
+  $\max(0, e - L)$, with $e$ the committed end and $L = 1.0$\,s; words whose
+  centre lies before $e$ are discarded; the tail guard stays; everything
+  else is as in v2. A descriptive pilot comes first: v2's scored model at
+  $\tau = 0.54$ under the v2 and the v3 rule, on the same 20 held-out
+  test-clean files. If first-word survival and the stops do not move, v3
+  stops there; if they move, v3 is pre-registered and judged in closed loop
+  as v2 was. It has no result yet.
 \end{itemize}
 
 \section{Generative-AI use}

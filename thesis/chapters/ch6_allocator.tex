@@ -8,7 +8,8 @@ without paying, and that the listener's own speculation has a penalty that can
 be stopped at its source. This chapter builds the rule that follows. The
 listening window is allocated per turn, to whichever consumer can finish
 before the endpoint and whose output survives it. The chapter then measures
-what that rule achieves, and asks whether a planner could do better.
+what that rule achieves. It asks whether a planner could do better, and
+whether a learned committer could replace the agreement rule.
 
 \section{Design}
 \label{sec:design}
@@ -207,6 +208,210 @@ noise floor, turns and splits per run, stage shares, TTFA and the committed
 fraction per arm, masked turns by the registered overlap rule, and whether
 the stage shares of Chapter~\ref{ch:cost} hold on a person. No claim.}
 
+\section{Is agreement enough? A learned committer}
+\label{sec:committer}
+
+LocalAgreement-2 (LA-2 below) commits a word only once a second hypothesis
+repeats it, and never inside the last 0.3\,s of the buffer. A learned
+committer could commit sooner. For each new word of a hypothesis it predicts
+$P$, the probability that the word survives unchanged into the final
+transcript, and it commits the longest prefix of those words with
+$P \ge \tau$. It can commit a word in the first hypothesis that holds it.
+This section reports how such a committer was built and judged. Every result
+in it comes from a replay of audio files on a simulated clock, not from a
+live pass, so none is a TTFA. Each registration and verdict is in the ledger
+(Appendix~\ref{app:prereg}).
+
+\textbf{Labels.} Step 1 replayed the recognizer's hypotheses as the
+listener issues them: the \texttt{tiny} engine, self-paced at duty 0.6, LA-2
+trimming the buffer, and turns cut where the live endpoint rule cuts them.
+Audio arrives at real time, and each decode advances the clock by the
+listener's measured decode-time model. Unlike the deployed listener, the
+replay decodes with word timestamps, which per-word labels need. A word is
+labelled as surviving if it appears in its turn's final under the
+number-normalized scorer; a number counts only whole. The features describe
+the word (its text, hashed; its duration and log-probability), its place in
+the buffer, and the stream's state: hypotheses seen, agreement with the
+previous one, LA-2's own decision, and the time since the last commit.
+
+\textbf{Data and model.} The model is gradient-boosted trees, trained out of
+domain on LibriSpeech test-clean and test-other and on People's Speech. It is
+selected on Spoken-MQA's single-step split \cite{wei2025towards}, without
+the 20 items used earlier in this thesis: $n=\SelFiles$ files and
+\SelWords{} scored final words. Its configuration was chosen out of sample,
+by held-out log-loss. Before any code of this phase, 80 further multi-step
+items were drawn and sealed as the out-of-sample test, to be read only after
+the live step. They have not been read.
+
+\textbf{The measure.} One counting function serves every committer. A
+committer's correct-committed fraction is the share of the finals' scored
+words it commits, whole and correct, before the endpoint. Its false-commit
+rate is the share of its commits that are not correct. A word's lag runs
+from the end of the word, or of the whole number it is part of, to the issue
+of the hypothesis that completes its commit, on the simulated clock. On
+step 1's stream, LA-2, simulated per word (the deployed listener commits per
+segment), makes \LaTwoCommits{} commits at a false-commit rate of
+\LaTwoFcr{} and credits \LaTwoCc{} words. An oracle that
+commits every surviving word at its first appearance, and nothing else,
+credits \OracleCc. The registered number is the share of LA-2's gap to the
+oracle that a committer closes,
+\[
+  g = \frac{\mathrm{model} - \mathrm{LA\mbox{-}2}}
+           {\mathrm{oracle} - \mathrm{LA\mbox{-}2}},
+\]
+in correct-committed words, with a percentile bootstrap interval over files.
+The threshold $\tau$ is the one with the largest correct-committed fraction
+whose false-commit rate is at most LA-2's, chosen on the selection set
+itself: an in-sample choice. The prediction, registered before any model was
+fit, is $g \ge 0.5$, falsified if the interval lies entirely below 0.25.
+
+\textbf{Offline, the prediction held.} Step 2 first scored the model on
+LA-2's stream, where the first model's interval for $g$ lay entirely above
+0.5. Its secondary predictions were met: on the words both credit it
+commits more than 1.0\,s earlier than LA-2 at the median, and its expected
+calibration error is at most 0.05. An in-domain variant, trained also on
+the unsealed multi-step files, gained at most 0.05 over it, as predicted.
+The result held only with the runaway
+guard, which discards runaway hypotheses for every committer. This
+evaluation is off-policy: the buffer moves as LA-2 commits. A committer that
+commits differently moves the buffer differently, and its later hypotheses
+are not LA-2's.
+
+\textbf{On its own stream, it failed.} The registered check was one closed
+loop: the model committing at its $\tau$, on its own stream, over the same
+files. The first model's correct-committed fraction and its precision both
+fell below their off-policy intervals, and it credited fewer words than LA-2
+does on step 1's stream (counted post hoc, by a scorer written after that
+loop's data). That loop stands despite two flags under this project's run
+rules, as Section~\ref{sec:limitations} records. As registered, the model was retrained once with
+on-policy rows, from the first model committing on LibriSpeech test-clean,
+and one closed loop of the retrained model at $\tau = 0.66$ decided its
+verdict. Offline, its $g$ is \StepTwoOfflineG, again entirely above 0.5. In
+its loop its correct-committed fraction is \StepTwoLoopCc{}, a point below
+the off-policy interval at the same $\tau$, \StepTwoOffCc; that interval is
+in-sample, since $\tau$ was chosen on the same files, and the comparison is
+a point against an interval, not an interval of a difference. Counted on its
+own stream against LA-2 and the oracle on step 1's, paired by file,
+its $g_{\mathrm{cl}}$ is \StepTwoGcl{}, and its false-commit rate,
+\StepTwoFcr, lies entirely above LA-2's. The registered verdict is
+\emph{not met on precision}, and the interval of $g_{\mathrm{cl}}$ also lies
+entirely below 0.25. Offline evaluation did not predict the closed loop.
+
+\textbf{Diagnostics.} Each look below was registered before it was run, and
+each is descriptive; the segment-rule loop the first one led to was judged
+by a registered verdict of its own.
+\begin{itemize}
+\item \textbf{The buffer's edge.} The model's commits were split by whether
+  the committed unit ends within 0.3\,s of the buffer's end. On both loops
+  those edge commits carried the excess false-commit rate. The hypotheses
+  after them did not go wrong: their first word survived more often than
+  after other commits. By the rule fixed beforehand, the next candidate was
+  therefore not a tail guard but committing only at segment boundaries. Its
+  loop met the precision bar and was falsified: on its own stream it
+  credited fewer words than LA-2. That ended step 2's candidates, as
+  registered.
+\item \textbf{Where the prefix stops.} The retrained model's loop was run
+  again, reproduced word for word, with each word's $P$ and the point where
+  the prefix stopped recorded (run~(2)). After a commit, the prefix stopped
+  at its first word, so nothing was committed, in \RunTwoStart{} of offers
+  ($n=\RunTwoOffers$), against \RunTwoOpenStart{} of offers from the turn's
+  open ($n=\RunTwoOpenOffers$), a difference of \RunTwoStartDiff. The first
+  word survived in \RunTwoSurvive{} of offers after a commit and in
+  \RunTwoOpenSurvive{} from the open. The reading is descriptive: the
+  association is not shown to be the cause. The
+  cause registered for this reading, commits that end mid-phrase, could not
+  be tested: almost no commit ended at a segment end.
+\end{itemize}
+
+\textbf{v2: on-policy rounds and a tail guard.} A second design, v2, was
+registered from these records and judged in closed loop only. It makes two
+changes.
+\begin{itemize}
+\item \textbf{On-policy rounds.} Starting from the retrained model, $M(0)$,
+  each of three rounds lets the current model commit on LibriSpeech
+  test-clean under the v2 rule, labels the stream it makes, adds those rows
+  to all earlier ones and refits. $M(r)$ is the seed with the median
+  held-out log-loss after round $r$.
+\item \textbf{A tail guard.} The model commits no word that ends in the last
+  0.3\,s of the buffer, as LA-2 does not.
+\end{itemize}
+A third change, moving the next buffer's start into the gap between words,
+was dropped by amendment before any of its data: the decoder's word times
+abut, so it would have moved almost no buffer. Every $\tau$ was chosen on test-clean's
+held-out files, never on the selection set and never on a file the model was
+fit on. Three closed loops on the selection set, one per training seed of
+the round-3 fit, decide the verdict; the scored loop is the one with the
+median $g_{\mathrm{cl}}$. The prediction was $g_{\mathrm{cl}} \ge 0.5$, with
+step 2's verdict rules and precision bar. A mechanism, a convergence and two
+secondaries were registered beside it, each with its own bar.
+
+\textbf{v2 is falsified.} The scored loop (seed 1, $\tau = 0.54$) gives
+$g_{\mathrm{cl}} = \VtwoGcl$ ($n=\SelFiles$ files), entirely below 0.25. The
+other two seeds give \VtwoGclSzero{} and \VtwoGclStwo{}, also entirely below
+0.25. The precision bar is met: the interval of the scored loop's
+false-commit rate, \VtwoFcr, does not lie entirely above LA-2's \LaTwoFcr{}
+(the other seeds:
+\VtwoFcrSzero{} and \VtwoFcrStwo). Beside the verdict:
+\begin{itemize}
+\item \textbf{Mechanism.} After a commit, the prefix stops at its first word
+  in \VtwoMech{} of offers (\VtwoMechStops{} of \VtwoMechOffers), and the
+  tail guard alone emptied \VtwoGuardOnly{} of them. The prediction was a
+  fall to 0.30 or less, falsified if the interval lay entirely above 0.45:
+  not falsified, and the fall was not reached. The share is lower than
+  run~(2)'s \RunTwoStart, across runs and not paired.
+\item \textbf{Convergence.} On test-clean's $n=\HeldFiles$ held-out files
+  (\HeldWords{} words), each round's off-policy correct-committed fraction
+  was compared with its own closed loop's, paired by file, as
+  $|\mathrm{gap}|$. The prediction was that $|\mathrm{gap}|$ shrinks
+  monotonically and is at most 0.05 by round 3, falsified if its interval
+  lay entirely above 0.10. Before any round, $M(0)$ under the v2 rule, with
+  its tail guard, at $\tau = 0.52$, was scored off-policy on step 1's stream
+  at \StepTwoGapOff{} and in its own closed loop, v2's first relabel, at
+  \StepTwoGapCl: a paired gap of \StepTwoGap. This is not step 2's rule or
+  its $\tau$. After rounds 1 to 3, $|\mathrm{gap}|$ was \VtwoGapOne,
+  \VtwoGapTwo{} and \VtwoGapThree: not falsified and within 0.05, but not
+  monotone. The gap closed in the first round as the off-policy number came
+  down: $M(1)$'s off-policy fraction was \VtwoOffOne{} against its closed
+  loop's \VtwoClOne, a signed gap of \VtwoSignedGapOne, where $M(0)$'s were
+  \StepTwoGapOff{} and \StepTwoGapCl. The closed-loop fraction did not rise
+  over the rounds: \StepTwoGapCl{} for $M(0)$, \VtwoClThree{} for $M(3)$. These are different models on
+  different streams, not paired, and the closed-loop intervals overlap. Near 0,
+  $|\mathrm{gap}|$ is biased away from 0, so the lower ends of these
+  intervals are no evidence of a gap.
+\item \textbf{Secondaries.} Both are met. On the words both credit, the
+  model commits a median \VtwoLag{} earlier than LA-2 ($n=\VtwoLagN$
+  words). The expected calibration error of the loop's recorded $P$ is
+  \VtwoEce{} ($n=\VtwoEceN$ words), with a Brier score of \VtwoBrier{}
+  against \VtwoBrierConst{} for a constant predictor at the base rate.
+\end{itemize}
+
+\textbf{What v2 does show.} The verdict is falsified. Beside it, as a
+reading that was never registered as a test, the interval of the scored
+loop's $g_{\mathrm{cl}}$ lies entirely above 0. On its own stream the loop
+credits \VtwoModelCc{} correct-committed words from \VtwoCommits{} commits,
+against LA-2's \LaTwoCc{} from \LaTwoCommits{} on step 1's stream: more
+correct words, though only a small part of the gap to the oracle. The same
+holds for seed 2, but not for seed 0, whose interval includes 0. The
+precision bar shows only that the loop's false-commit interval does not lie
+entirely above LA-2's rate, not that the two rates are equal. The loop
+commits the words both credit a median \VtwoLag{} earlier, and its
+probabilities are calibrated by the registered bar, an expected calibration
+error of at most 0.05 on its own stream. Within this thesis it is the first learned
+committer whose closed loop credits more than LA-2: the intervals of step
+2's three loops, one of them computed post hoc, lay entirely below 0. Four
+qualifications hold every time this is cited:
+\begin{itemize}
+\item the comparison is across streams: the model on its own, LA-2 and the
+  oracle on step 1's;
+\item it is in-sample and informed: four earlier closed loops and two
+  diagnostics had looked at the selection files, and each v2 change was
+  chosen from those looks;
+\item there is one verdict on the combined rule, the tail guard with the
+  on-policy rounds; which change did what is not shown;
+\item it is a replay on a simulated clock, and the out-of-sample test, on
+  the sealed 80 after the live step, has not been run.
+\end{itemize}
+
 \section{Summary}
 
 The listening window goes to the listener: the allocator never spends it on
@@ -216,4 +421,10 @@ long utterances by \PthreeRed{} (the interval's lower end lies below the registe
 \EnergyListenerr{} per turn. On this task the allocator never spends the
 window on the thinker, and its log shows why. In simulation, a planner that
 reasons about the endpoint's hazard beats the gate by a median of
-\PlannerDP{}.
+\PlannerDP{}. A learned committer, judged on its own stream, falsified its
+registered prediction. Beside that verdict, unregistered: the scored loop
+of its last version, v2, credits more correct words than LocalAgreement-2,
+with a false-commit interval not entirely above LocalAgreement-2's rate,
+and commits the words both credit a median \VtwoLag{} earlier. That reading
+is across streams, in-sample and informed, and one of the three seeds does
+not show it.

@@ -15435,3 +15435,68 @@ results/raw/run_logs/20261202_v2_convergence/convergence.log:
     GAP M(3) (L15_R600_text_s2, tau 0.54; off-policy on results/raw/commit_labels/v2_s3/librispeech-test-clean.onpolicy, closed loop results/raw/commit_labels/v2_s4): off-policy 0.4581 [0.4184, 0.4954]; closed-loop 0.4403 [0.4014, 0.4795]; gap +0.0178 [+0.0036, +0.0338]; |gap| 0.0178 [0.0037, 0.0338] (271 files, 5392 words)
 
 Reviewed before commit (rounds 110 and 111: 30 findings, 30 resolved).
+
+## 2026-12-03 — THE COMMITTER'S CLAIMS REGENERATED: 25 of 25 lines reproduce their recorded logs; RESULTS.md, numbers.tex, Table 3 and the ledger appendix carry v2; the thesis's committer section, its limitation and v3; the paper's one Limitations sentence
+
+HARDEN 1's regeneration and HARDEN 2 and 3 of Ali's message (DECISIONS on
+02cc328, above), on the registry of b605899.
+
+- THE REGENERATION: paper_results.py as a user unit
+  (twl-paper-results-20261203, 10:17:27 to 10:30:19, the user journal;
+  exit 0 by systemd-run --wait's report, read by hand), in ~/.venvs/twl,
+  the committer's four scorers in ~/.venvs/twl-learn as their sources
+  name, on the clean build b605899 (the thesis and paper drafts stashed,
+  the tree clean, read by hand). Its log's last line: "paper abstract: 956
+  characters as rendered (limit 1000)".
+- THE REPRODUCTION CHECK (b605899's entry), by
+  src/scripts/claim_repro_check.py, committed here (round 112's finding
+  12: the first check, at the regeneration, ran inline): for each claim of
+  the four committer sources, the line RESULTS.md quotes against the one
+  line of its recorded log the claim's pattern matches. Its log,
+  results/raw/run_logs/20261203_claim_repro/repro.log, records its
+  arguments, the build (b605899, the tree dirty with this commit's files
+  and the next's) and RESULTS.md's sha256; its last line: "REPRODUCTION:
+  25 of 25 claim lines identical to their recorded log lines; 0 differ".
+  The inline check had found the same 25 of 25. The script, RESULTS.md and
+  this entry go in one commit, so the log's build is dirty; the clean
+  re-run follows the commit (the next entry). step2_closed_loop_score.py's
+  change after the retrained loop's scoring (21f34e6) leaves its lines as
+  recorded.
+- THE GENERATED FILES: numbers.tex gains the 49 macros in paper/generated
+  and thesis/generated alike (49 lines added, none removed; the two files
+  identical, diff, read by hand); Table 3 and the ledger appendix carry
+  v2's four scored rows, their "registered" column now resolving to the
+  amendment 4a41b3c (the last regeneration, 2026-11-30, predated it),
+  |gap| printed as \textbar{}; RESULTS.md gains the committer's section;
+  paper_table3_ledger.md escapes "|". Then, for round 112 (findings 13 and
+  9), two qualifiers in src/scripts/paper_ledger.json: the v2 convergence
+  row names its amendment, 302a2d0 (the ledger's amendments field is not
+  rendered), and the v2 row's snapping "would have moved" almost no buffer
+  (it never ran in a full run). The ledger tables alone were rewritten for
+  them, by paper_results.py's table functions with no source re-run, as
+  a825c0f did: Table 3 and the ledger appendix in both trees; the Markdown
+  table renders no qualifier and did not change, nor did RESULTS.md or
+  numbers.tex. No other generated file changed (git status, read by hand).
+- HARDEN 2, THE THESIS: chapter 6 gains "Is agreement enough? A learned
+  committer" (sec:committer), before its Summary: step 1's labels, step
+  2's offline result and its closed-loop failure, the diagnostics, v2's
+  design and its FALSIFIED verdict, then, as a reading beside the verdict
+  and not registered, what the scored loop shows, with the qualifications
+  of the DECISIONS entry's reading 4. Chapter 7's Limitations gain "The
+  learned committer", which also names the committer runs that stand
+  despite flags (the first loop's swap and log reads, 54fce21's DECISIONS;
+  run (2)'s waived breach, 2026-11-30's DECISIONS) and step 2's lesser
+  breaches; chapter 8's Future work names v3, the lookback, as a
+  hypothesis with no result. Every measured number is a macro; where a
+  result has no registered line (the first model's offline g and loop, the
+  segment loop, the edge diagnostic, the secondary, the snapping count),
+  the text states its verdict or its finding without a number.
+- HARDEN 3, THE PAPER: one sentence in Limitations, "A learned committer,
+  evaluated on-policy, is reported" separately in the anonymous build and
+  in the author's thesis otherwise (\ifanonymous, as the file switches its
+  builds). Its prose is otherwise untouched; its generated files follow
+  the ledger (reading 7).
+- THE COMPILE of the paper and the thesis is owed: LaTeX is never compiled
+  on the box (reading 5).
+
+Reviewed before commit (rounds 112 and 113: 23 findings, 23 resolved).

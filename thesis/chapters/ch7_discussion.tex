@@ -96,6 +96,37 @@ contrast the validation predicts, and the fill rate for unobserved commit
 boundaries was chosen to match the measured committed fractions. Richer fills
 raise the planner's median gain.
 
+\textbf{The learned committer.} Every committer result is a replay of audio
+files on a simulated clock, not a live pass, so no TTFA is measured for it.
+v2 is falsified as registered. What its scored loop shows beside the
+verdict, that it credits more correct words than LocalAgreement-2, was
+never registered as a test, does not hold for one of its three seeds, and
+rests on a comparison across streams: the model on its own stream,
+LocalAgreement-2 and the oracle on the
+stream that LocalAgreement-2's replay made, with LocalAgreement-2 simulated
+per word where the deployed listener commits per segment. It is in-sample
+and informed. Four closed loops and two diagnostics had looked at the
+\SelFiles{} selection files before v2, and each v2 change was chosen from
+those looks. There is one verdict on the combined rule, the tail guard with
+the on-policy rounds; which change did what is not shown. The rounds ran
+once, on LibriSpeech test-clean, which is read speech, and every $\tau$ was
+chosen there; the verdict is on Spoken-MQA's single-step split, so the gap
+between the two domains is part of what it tests. The three verdict loops
+are three seeds of one round-3 fit, not three independent sequences of
+rounds. The convergence is read on $|\mathrm{gap}|$, which is biased away
+from 0 near 0, so the lower ends of its intervals are no evidence of a gap.
+The registered out-of-sample test, on the 80 sealed multi-step items after
+the live step, has not been run. Two of the committer's runs stand by our
+decision despite flags under this project's run rules: the first model's
+closed loop, which swapped pages in and whose logs a process of ours read
+while it ran, and run~(2), under which we ran processes while it decoded,
+which by the rule's letter voids a run; we waived that because every turn
+of run~(2) reproduced the earlier run's record word for word. Step~2's
+other runs each recorded a lesser breach of the same rule, our editor
+session left open or a process that waited on the run without reading its
+files. All are replays on a simulated clock, so no number depends on
+wall time.
+
 \textbf{Drift across dates.} Part of a cross-date difference in baseline TTFA
 remains unattributed. Residency of the second recognizer was tested as a
 cause and no cost was detected (\ResidencyTTFA). Every claim-bearing
