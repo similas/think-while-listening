@@ -430,15 +430,31 @@ class HypContext:
 
     hyp_index: int  # 1-based, within the turn: the "partials seen" count
     issued_s: float  # the simulated clock at issue; also the buffer's end
-    committed_end_s: float  # where the decoded buffer started
+    committed_end_s: float  # the stream's committed end (v2: where the decoded buffer started)
     last_commit_s: float  # the clock when LA-2 last committed (0.0 if never)
     previous_remainder: tuple[Word, ...]  # what LA-2 holds from the last hypothesis
     la2_committed: int  # how many of this hypothesis's fresh words LA-2 committed
+    fresh_by_centre: bool = False  # the v3 lookback's fresh test (is_fresh)
 
 
-def fresh_words(hyp: Sequence[HypWord], committed_end_s: float) -> list[HypWord]:
-    """The words LA-2 itself considers: starting at or after the committed end."""
-    return [h for h in hyp if h.word.start_s >= committed_end_s - 1e-9]
+def is_fresh(w: Word, committed_end_s: float, by_centre: bool = False) -> bool:
+    """Whether a decoded word lies past the committed end.
+
+    LA-2's test, and v2's: the word starts at or after the committed end. The
+    v3 lookback's (Ali, 2026-12-03): its centre lies at or after it. There the
+    decode starts up to the lookback before the committed end, so a word may
+    straddle it, and "words whose centre lies before committed_end are
+    discarded".
+    """
+    t = (w.start_s + w.end_s) / 2 if by_centre else w.start_s
+    return t >= committed_end_s - 1e-9
+
+
+def fresh_words(
+    hyp: Sequence[HypWord], committed_end_s: float, by_centre: bool = False
+) -> list[HypWord]:
+    """The words the committer considers: those past the committed end (is_fresh)."""
+    return [h for h in hyp if is_fresh(h.word, committed_end_s, by_centre)]
 
 
 def rows(
@@ -457,7 +473,7 @@ def rows(
     Returns:
         A list of rows; a row's keys are the parquet columns.
     """
-    fresh = fresh_words(hyp, ctx.committed_end_s)
+    fresh = fresh_words(hyp, ctx.committed_end_s, ctx.fresh_by_centre)
     words = [h.word for h in fresh]
     run = longest_run([h.word for h in hyp])  # the whole hypothesis, as the guard sees it
     agreed = align_words(words, ctx.previous_remainder, exact_tokens)

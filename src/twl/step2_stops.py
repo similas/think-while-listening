@@ -26,6 +26,12 @@ the model committed ("committed_idx") and each word's segment:
   diagnostic computed survival). A unit with no token aligns to none, so its
   word does not survive here; the edge diagnostic instead took the first
   fresh word whose unit has a token. The reading counts such first words.
+- TAKEN FIRST (the v3 pilot's, round 117 of its review): that final unit is
+  one a unit holding a word the model committed earlier in the turn also
+  aligned to. Under the v3 lookback, the typical case is the last committed
+  word decoded again with its centre past the committed end: it "survives"
+  by aligning to a final unit already committed. The registered readings
+  do not use it.
 
 Checks on every offer (a record that fails one raises; nothing is skipped):
 the record carries P, stop and each fresh word's segment; its fresh words
@@ -48,8 +54,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from twl.step2_count import FRESH_EPS, prepare_turn
-from twl.survival_labels import is_scored
+from twl.step2_count import prepare_turn, words_of
+from twl.survival_labels import is_fresh, is_scored
 
 STOPS = ("START", "INSIDE", "END")
 CONTEXTS = ("OPEN", "MID-PHRASE", "BUFFER'S END", "SEGMENT END")
@@ -68,6 +74,8 @@ class Offer:
     # the v2 rule (4f473db, Ali's C (b)): the tail guard cut the prefix at or
     # before the first scored fresh word (a record without a guard: False)
     guard_first: bool = False
+    # its final unit was already reached by an earlier commit in the turn
+    taken_first: bool = False
 
 
 def _prefix_stop(p: list[float | None], tau: float) -> int:
@@ -75,12 +83,15 @@ def _prefix_stop(p: list[float | None], tau: float) -> int:
     return next((i for i, q in enumerate(p) if q is not None and q < tau), len(p))
 
 
-def offers_of_turn(turn: dict[str, Any], tau: float) -> list[Offer]:
-    """The turn's offers, in order (see the module docstring)."""
-    prep = prepare_turn(turn, guarded=True)
+def offers_of_turn(turn: dict[str, Any], tau: float, by_centre: bool = False) -> list[Offer]:
+    """The turn's offers, in order (see the module docstring). ``by_centre``:
+    the v3 lookback's records, whose fresh words are those whose centre lies
+    at or after the committed end (twl.survival_labels.is_fresh)."""
+    prep = prepare_turn(turn, guarded=True, by_centre=by_centre)
     by_h = {h: (fresh, units, aligned) for h, _i, _ce, fresh, units, aligned in prep.hyps}
     out: list[Offer] = []
     last_end: str | None = None  # how the turn's latest commit ended, if any
+    taken: set[int] = set()  # final units the model's earlier commits in the turn aligned to
     h = 0
     for hyp in turn["hyps"]:
         if hyp["frozen"]:
@@ -90,7 +101,11 @@ def offers_of_turn(turn: dict[str, Any], tau: float) -> list[Offer]:
             continue  # the guard drops it, or it has no fresh word: no offer, no commit
         fresh, units, aligned = by_h[h]
         ce = float(hyp["committed_end_s"])
-        raw = [w for w in hyp["words"] if float(w["start_s"]) >= ce - FRESH_EPS]
+        raw = [
+            r
+            for r, w in zip(hyp["words"], words_of(hyp["words"]), strict=True)
+            if is_fresh(w, ce, by_centre)
+        ]
         if "p" not in hyp or "stop" not in hyp or any("segment" not in w for w in raw):
             raise ValueError(f"hypothesis {h}: no P, stop or segments recorded")
         p: list[float | None] = [None if q is None else float(q) for q in hyp["p"]]
@@ -121,9 +136,15 @@ def offers_of_turn(turn: dict[str, Any], tau: float) -> list[Offer]:
                     token_first=bool(units[k][1]),
                     survives_first=bool(units[k][1]) and aligned[k] is not None,
                     guard_first=0 <= int(hyp.get("guard", -1)) <= i0,
+                    taken_first=aligned[k] is not None and aligned[k] in taken,
                 )
             )
         done = [int(i) for i in hyp.get("committed_idx") or []]
+        taken |= {
+            j
+            for (idx, _t), j in zip(units, aligned, strict=True)
+            if j is not None and not set(idx).isdisjoint(done)
+        }
         if done:
             j = max(done)
             seg = [int(w["segment"]) for w in raw]

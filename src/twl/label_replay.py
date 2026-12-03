@@ -25,7 +25,8 @@ As live (stt.py, twl.pacing, the decisions of 2026-11-18 on 7642e87):
   agreement). A buffer shorter than ``min_decode_s`` is not decoded;
 - the decode sees audio[committed_end : now], prompted with the tail of the
   committed text, and LocalAgreement-2 is offered its words with
-  ``buffer_end_s = now``;
+  ``buffer_end_s = now`` (the v3 lookback, a model's replay only, decodes
+  from up to ``lookback_s`` before the committed end: replay's argument);
 - the gate is off (``duration_prior_s`` 0.0);
 - at the endpoint a hypothesis still decoding is frozen and never offered
   (``at_endpoint: stop``).
@@ -62,7 +63,8 @@ from twl.closed_loop import ModelCommitter
 from twl.commit import LocalAgreementCommitter, Word
 from twl.pacing import SelfPacedIssuer, modelled_decode_ms
 from twl.runaway import compression_ratio, runaway_reason
-from twl.survival_labels import HypContext, HypWord, fresh_words, is_scored, rows
+from twl.step2_v2 import repeated_prefix
+from twl.survival_labels import HypContext, HypWord, fresh_words, is_fresh, is_scored, rows
 
 # (buffer audio, its start in the turn in s, the prompt) -> (the hypothesis's
 # words, how many of its segments had text but no word times)
@@ -185,6 +187,15 @@ class ReplayResult:
     hyps: list[dict[str, object]] = field(default_factory=list)
 
 
+def _words(hyp: Sequence[HypWord]) -> list[dict[str, object]]:
+    """A hypothesis's words as a record holds them."""
+    return [
+        {"text": h.word.text, "start_s": h.word.start_s, "end_s": h.word.end_s,
+         **({"segment": h.segment} if h.segment >= 0 else {})}
+        for h in hyp
+    ]  # fmt: skip
+
+
 def replay(
     pcm: npt.NDArray[np.float32],
     final: Sequence[Word],
@@ -193,6 +204,9 @@ def replay(
     endpoint_s: float,
     open_s: float = 0.0,
     model: ModelCommitter | None = None,
+    lookback_s: float = 0.0,
+    prompt_before_start: bool = False,
+    dedup_max_n: int = 0,
 ) -> ReplayResult:
     """Replay the hypothesis path on ONE TURN and label its words.
 
@@ -211,10 +225,42 @@ def replay(
             shadow for the la2_commit feature, and each offered hypothesis's
             record gains the fresh indices it committed. None: LA-2 commits,
             exactly as before.
+        lookback_s: the v3 lookback (Ali, 2026-12-03), with a model only,
+            whose ``fresh_by_centre`` it requires. Each hypothesis decodes
+            audio[max(0, committed end - lookback_s) : now], recorded as its
+            ``decode_start_s``, and its fresh words are those whose centre
+            lies at or after the committed end
+            (twl.survival_labels.is_fresh). The words whose centre lies
+            before it are discarded: recorded apart, as the record's
+            ``discarded_words``, and unseen by the runaway guard, the
+            features and the committer, so that, as in v2, the hypothesis
+            is its words from the committed end. The issuer is told the
+            decoded span as the buffer, the clock advances by that span's
+            modelled cost, and the record's ``buffer_s`` is that span; the
+            issuer is told the uncommitted audio as before, and the rows'
+            ``buffer_s`` feature stays issued_s - committed end. The record
+            also holds the hypothesis's ``prompt``. 0.0: the decode starts
+            at the committed end, exactly as before.
+        prompt_before_start: a v3 option (needs a lookback): the prompt is
+            the committed text before the decode start
+            (twl.step2_v2.prompt_text), not all of it.
+        dedup_max_n: a v3 option (needs a lookback): kept words that repeat
+            the last 1 to dedup_max_n committed ones are dropped
+            (twl.step2_v2.repeated_prefix), recorded as ``deduped_words``.
 
     Returns:
         The rows and the replay's counts.
+
+    Raises:
+        ValueError: a negative lookback, a lookback without a model that
+            selects fresh words by their centre, or a v3 option without a
+            lookback.
     """
+    if lookback_s < 0 or (lookback_s > 0 and (model is None or not model.fresh_by_centre)):
+        raise ValueError(f"lookback {lookback_s} s: needs a model with fresh_by_centre")
+    if dedup_max_n < 0 or ((prompt_before_start or dedup_max_n) and lookback_s <= 0):
+        raise ValueError("the prompt before the decode start and the dedup need a lookback")
+    by_centre = lookback_s > 0
     out = ReplayResult()
     sr = s.sample_rate
     out.endpoint_s = endpoint_s
@@ -240,15 +286,16 @@ def replay(
     k = 0
     while now < out.endpoint_s:
         ce = committer.committed_end_s
+        start = max(0.0, ce - lookback_s)  # ce itself without a lookback
         d = issuer.decide(
             in_flight=False,
             uncommitted_s=now - ce,
             idle_ms=idle_ms,
-            buffer_s=now - ce,
+            buffer_s=now - start,
             elapsed_s=now,
             pending_agreement=committer.pending_agreement,
         )
-        n0, n1 = int(ce * sr), int(now * sr)
+        n0, n1 = int(start * sr), int(now * sr)
         if not d.issue or n1 - n0 < int(s.min_decode_s * sr):
             now += s.poll_s
             idle_ms += s.poll_s * 1000.0
@@ -265,34 +312,53 @@ def replay(
                 {"issued_s": now, "committed_end_s": ce, "buffer_s": buffer_s,
                  "modelled_ms": model_ms, "wall_ms": None, "frozen": True, "words": []}
             )  # fmt: skip
+            if by_centre:
+                out.hyps[-1]["decode_start_s"] = start
             break
-        prompt = committer.prompt() if s.use_initial_prompt else ""
+        if not s.use_initial_prompt:
+            prompt = ""
+        elif by_centre:
+            assert model is not None
+            prompt = model.prompt(before_s=start if prompt_before_start else None)
+        else:
+            prompt = committer.prompt()
         t0 = time.perf_counter_ns()
-        hyp, wordless = decode_hyp(audio[n0:n1], ce, prompt)
+        hyp, wordless = decode_hyp(audio[n0:n1], start, prompt)
         wall_ms = (time.perf_counter_ns() - t0) / 1e6
         out.wordless_segments += wordless
+        v3: dict[str, object] = {}
+        if by_centre:
+            # the v3 rule: the words whose centre lies before the committed end
+            # are discarded; then, an option, kept words repeating committed ones
+            assert model is not None
+            gone = [h for h in hyp if not is_fresh(h.word, ce, True)]
+            hyp = [h for h in hyp if is_fresh(h.word, ce, True)]
+            v3 = {"decode_start_s": start, "prompt": prompt, "discarded_words": _words(gone)}
+            if dedup_max_n:
+                n_rep = repeated_prefix(
+                    model.committed, [h.word for h in hyp], ce, start, dedup_max_n
+                )
+                v3["deduped_words"] = _words(hyp[:n_rep])
+                hyp = hyp[n_rep:]
         out.hyps.append(
             {"issued_s": now, "committed_end_s": ce, "buffer_s": buffer_s,
              "modelled_ms": model_ms, "wall_ms": wall_ms, "frozen": False,
-             "words": [{"text": h.word.text, "start_s": h.word.start_s,
-                        "end_s": h.word.end_s,
-                        **({"segment": h.segment} if h.segment >= 0 else {})}
-                       for h in hyp]}
+             "words": _words(hyp), **v3}
         )  # fmt: skip
         verdict = runaway_reason([h.word for h in hyp])
         out.hyps[-1]["runaway"] = verdict
         guarded = bool(verdict) and s.runaway_guard
-        fresh = fresh_words(hyp, ce)
+        fresh = fresh_words(hyp, ce, by_centre)
         if model is None:
             assert isinstance(committer, LocalAgreementCommitter)
             kept = [] if guarded else committer.offer([h.word for h in hyp], buffer_end_s=now)
-            ctx = HypContext(k, now, ce, last_commit, remainder, len(kept))
+            ctx = HypContext(k, now, ce, last_commit, remainder, len(kept), by_centre)
             hyp_rows = rows(hyp, ctx, final)
         else:
             # LA-2 in shadow on the model's stream, for the la2_commit feature;
             # then the model commits from this hypothesis's rows.
             la2_n = 0 if guarded else model.shadow_would_commit(fresh, now)
-            ctx = HypContext(k, now, ce, last_commit, remainder, la2_n)
+            ctx = HypContext(k, now, ce, last_commit, remainder, la2_n, by_centre)
             hyp_rows = rows(hyp, ctx, final)
             kept = [] if guarded else model.offer_rows(fresh, hyp_rows, buffer_end_s=now)
             out.hyps[-1]["committed_idx"] = [] if guarded else list(model.last_idx)
@@ -312,7 +378,7 @@ def replay(
         out.hypotheses += 1
         # LA-2's own remainder rule (LocalAgreementCommitter.offer).
         remainder = tuple(
-            h.word for h in fresh if h.word.start_s >= committer.committed_end_s - 1e-9
+            h.word for h in fresh if is_fresh(h.word, committer.committed_end_s, by_centre)
         )
         if kept:
             last_commit = done

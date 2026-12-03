@@ -22,6 +22,16 @@ off-policy, v2_decide applies the cut (snapping is a property of a stream,
 so it does not enter an off-policy count). check_turn checks a loop's
 records against the rule (the registration's VALIDITY).
 
+THE V3 LOOKBACK (Ali, 2026-12-03; a descriptive pilot, not registered):
+check_turn's ``lookback_s`` checks a loop whose hypotheses decode from
+max(0, committed end - L) and keep only the words whose centre lies at or
+after the committed end (twl.label_replay.replay;
+src/tests/test_v3_lookback.py). Two options of that rule, off unless Ali
+chooses them, are defined here once for the replay and the check:
+prompt_text's ``before_s`` (the prompt is the committed text before the
+decode start) and repeated_prefix (whisper_streaming's dedup of new words
+that repeat the last committed ones).
+
 Invariants, tested in src/tests/test_step2_v2.py: the cut and the snap point
 as defined; v2_decide is prefix_decide cut at the guard; check_turn passes
 the records the loop writes and raises on any departure.
@@ -33,10 +43,12 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from twl.commit import Word
-from twl.step2_count import FRESH_EPS, Decide, prefix_stop, words_of
-from twl.survival_labels import is_scored
+from twl.step2_count import Decide, prefix_stop, words_of
+from twl.survival_labels import is_fresh, is_scored
 
 GUARD_S = 0.3  # LA-2's tail_guard_s, the registration's 0.3 s
+PROMPT_CHARS = 200  # the prompt's tail (twl.commit.LocalAgreementCommitter.prompt)
+DEDUP_WINDOW_S = 1.0  # whisper_streaming's: the first new word within 1 s of the committed end
 
 
 def guard_index(ends: Sequence[float], issued_s: float, guard_s: float) -> int:
@@ -50,6 +62,43 @@ def snap_point(fresh: Sequence[Word], last: int) -> float:
     if last + 1 < len(fresh):
         return max(w.end_s, (w.end_s + fresh[last + 1].start_s) / 2)
     return w.end_s
+
+
+def prompt_text(
+    committed: Sequence[Word], before_s: float | None = None, max_chars: int = PROMPT_CHARS
+) -> str:
+    """The decoder's prompt: the tail of the committed text, as
+    LocalAgreementCommitter.prompt. With ``before_s`` (a v3 option), of the
+    committed words ending at or before it only: the committed text before
+    the decode start, as whisper_streaming's prompt() takes the committed
+    text before its buffer."""
+    words = [w for w in committed if before_s is None or w.end_s <= before_s + 1e-9]
+    return " ".join(w.text for w in words).strip()[-max_chars:]
+
+
+def repeated_prefix(
+    committed: Sequence[Word],
+    new: Sequence[Word],
+    committed_end_s: float,
+    decode_start_s: float,
+    max_n: int,
+) -> int:
+    """How many of the first new words repeat committed ones (a v3 option).
+
+    whisper_streaming's HypothesisBuffer.insert: when the first new word
+    starts within DEDUP_WINDOW_S of the committed end, the smallest n in
+    1..max_n for which the last n committed words still inside the decoded
+    audio (ending after its start) are the first n new words; 0 if none.
+    Words are compared by Word.key, where whisper_streaming compares their
+    text.
+    """
+    inside = [w for w in committed if w.end_s > decode_start_s]
+    if not inside or not new or abs(new[0].start_s - committed_end_s) >= DEDUP_WINDOW_S:
+        return 0
+    for n in range(1, min(len(inside), len(new), max_n) + 1):
+        if [w.key for w in inside[-n:]] == [w.key for w in new[:n]]:
+            return n
+    return 0
 
 
 def v2_decide(
@@ -96,8 +145,23 @@ def check_turn(
     guard_s: float = GUARD_S,
     guarded: bool = True,
     snap: bool = False,
+    lookback_s: float = 0.0,
+    initial_prompt: bool = True,
+    prompt_before_start: bool = False,
+    dedup_max_n: int = 0,
 ) -> None:
     """Raise unless the turn's records follow the v2 rule at tau.
+
+    With ``lookback_s`` > 0, the v3 lookback's rule (Ali, 2026-12-03): the
+    v2 rule, each hypothesis decoded from max(0, committed end - lookback_s)
+    (its recorded ``decode_start_s``), its recorded words only those whose
+    centre lies at or after the committed end (twl.survival_labels.is_fresh;
+    the others in ``discarded_words``, which must lie before it), and its
+    recorded ``prompt`` the rule's: prompt_text of the words committed so
+    far, before the decode start with ``prompt_before_start``, or "" without
+    ``initial_prompt`` (the replay's use_initial_prompt). With
+    ``dedup_max_n``, its ``deduped_words`` are the repeated_prefix of its
+    kept words; without, it has none.
 
     For a v2 loop's records: the tail guard's cut on and snapping off
     (dropped by the AMENDMENT of 2026-11-30; the ``snap`` parameter stays,
@@ -115,19 +179,34 @@ def check_turn(
     word ends after issued_s - guard_s); a hypothesis the guard drops
     commits nothing.
     """
+    v3 = lookback_s > 0
+    if (prompt_before_start or dedup_max_n) and not v3:
+        raise ValueError("the prompt before the decode start and the dedup need a lookback")
     ce = 0.0
+    committed: list[Word] = []  # the rule's commits so far, for the prompt and the dedup
     for k, hyp in enumerate(turn["hyps"], 1):
         rec = float(hyp["committed_end_s"])
         if rec != ce:
             raise ValueError(f"hypothesis {k}: committed end {rec}, the rule's {ce}")
+        if v3 and "decode_start_s" not in hyp:
+            raise ValueError(f"hypothesis {k}: no decode start recorded")
+        if v3 and float(hyp["decode_start_s"]) != max(0.0, ce - lookback_s):
+            raise ValueError(
+                f"hypothesis {k}: decoded from {hyp['decode_start_s']}, "
+                f"the rule's {max(0.0, ce - lookback_s)}"
+            )
+        if not v3 and "decode_start_s" in hyp:
+            raise ValueError(f"hypothesis {k}: a decode start recorded without a lookback")
         if hyp["frozen"]:
             continue
+        if v3:
+            _check_v3_hyp(k, hyp, ce, committed, initial_prompt, prompt_before_start, dedup_max_n)
         done = [int(i) for i in hyp.get("committed_idx") or []]
         if guarded and hyp.get("runaway"):
             if done:
                 raise ValueError(f"hypothesis {k}: dropped by the guard, yet commits {done}")
             continue
-        fresh = [w for w in words_of(hyp["words"]) if w.start_s >= ce - FRESH_EPS]
+        fresh = [w for w in words_of(hyp["words"]) if is_fresh(w, ce, v3)]
         if "p" not in hyp or "stop" not in hyp or "guard" not in hyp:
             raise ValueError(f"hypothesis {k}: no P, stop or guard recorded")
         p = [None if q is None else float(q) for q in hyp["p"]]
@@ -147,6 +226,51 @@ def check_turn(
         if done:
             j = max(done)
             ce = max(ce, snap_point(fresh, j) if snap else fresh[j].end_s)
+            committed += [fresh[i] for i in done]
 
 
-__all__ = ["GUARD_S", "check_turn", "choose_tau", "guard_index", "snap_point", "v2_decide"]
+def _check_v3_hyp(
+    k: int,
+    hyp: dict[str, Any],
+    ce: float,
+    committed: Sequence[Word],
+    initial_prompt: bool,
+    prompt_before_start: bool,
+    dedup_max_n: int,
+) -> None:
+    """check_turn's v3 checks on one decoded hypothesis (see check_turn)."""
+    need = ("prompt", "discarded_words") + (("deduped_words",) if dedup_max_n else ())
+    missing = [key for key in need if key not in hyp]
+    if missing:
+        raise ValueError(f"hypothesis {k}: no {', '.join(missing)} recorded")
+    start = float(hyp["decode_start_s"])
+    words = words_of(hyp["words"])
+    if not all(is_fresh(w, ce, True) for w in words):
+        raise ValueError(f"hypothesis {k}: a word whose centre lies before {ce} was kept")
+    if any(is_fresh(w, ce, True) for w in words_of(hyp["discarded_words"])):
+        raise ValueError(f"hypothesis {k}: a discarded word's centre lies at or after {ce}")
+    want = prompt_text(committed, start if prompt_before_start else None) if initial_prompt else ""
+    if hyp["prompt"] != want:
+        raise ValueError(f"hypothesis {k}: prompt {hyp['prompt']!r}, the rule's {want!r}")
+    if not dedup_max_n:
+        if "deduped_words" in hyp:
+            raise ValueError(f"hypothesis {k}: words deduped without the dedup")
+        return
+    deduped = words_of(hyp["deduped_words"])
+    n = repeated_prefix(committed, deduped + words, ce, start, dedup_max_n)
+    if n != len(deduped):
+        raise ValueError(f"hypothesis {k}: {len(deduped)} words deduped, the rule's {n}")
+
+
+__all__ = [
+    "DEDUP_WINDOW_S",
+    "GUARD_S",
+    "PROMPT_CHARS",
+    "check_turn",
+    "choose_tau",
+    "guard_index",
+    "prompt_text",
+    "repeated_prefix",
+    "snap_point",
+    "v2_decide",
+]

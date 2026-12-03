@@ -15,7 +15,9 @@ Per turn, over its offered (not frozen) hypotheses in order (``h`` counts
 them from 1; a hypothesis the runaway guard discards is skipped when
 guarded, as for every committer):
 - FRESH: the hypothesis's words starting at or after the stream's committed
-  end (the stream is step 1's, trimmed at LA-2's commits).
+  end (the stream is step 1's, trimmed at LA-2's commits). On the v3
+  lookback's records (``by_centre``), the words whose centre lies at or
+  after it, here and in ELIGIBLE (twl.survival_labels.is_fresh).
 - ELIGIBLE (memory=True, the model and LA-2: Ali's Q3 as worded): a fresh
   word starting at or after the later of the stream's committed end and the
   committer's own (the end of the last word it committed in this turn).
@@ -56,7 +58,7 @@ from typing import Any
 from twl.commit import Word
 from twl.runaway import runaway_reason
 from twl.step2_segments import segment_cut
-from twl.survival_labels import Unit, align_units, is_scored, num_units
+from twl.survival_labels import Unit, align_units, is_fresh, is_scored, num_units
 
 FRESH_EPS = 1e-9
 
@@ -94,20 +96,24 @@ class Prepared:
     hyps: list[tuple[int, float, float, list[Word], list[Unit], list[int | None]]]
     # (h, issued_s, committed_end_s, fresh, units, aligned), in order
     skipped: set[int] = field(default_factory=set)  # h of hypotheses the guard discards
+    by_centre: bool = False  # fresh and eligible by a word's centre (the v3 lookback)
 
 
 def words_of(raw: Sequence[dict[str, Any]]) -> list[Word]:
     return [Word(str(w["text"]), float(str(w["start_s"])), float(str(w["end_s"]))) for w in raw]
 
 
-def prepare_turn(turn: dict[str, Any], guarded: bool) -> Prepared:
-    """The turn's offered hypotheses, fresh words, units and alignment."""
+def prepare_turn(turn: dict[str, Any], guarded: bool, by_centre: bool = False) -> Prepared:
+    """The turn's offered hypotheses, fresh words, units and alignment.
+    ``by_centre``: a word is fresh by its centre (the v3 lookback's records;
+    twl.survival_labels.is_fresh), and so is eligible in count_prepared."""
     final = words_of(turn["final_words"])
     fu = num_units([w.text for w in final])
     prep = Prepared(
         final_words=sum(1 for w in final if is_scored(w)),
         unit_words={j: sum(1 for i in u[0] if is_scored(final[i])) for j, u in enumerate(fu)},
         hyps=[],
+        by_centre=by_centre,
     )
     h = 0
     for hyp in turn["hyps"]:
@@ -119,7 +125,7 @@ def prepare_turn(turn: dict[str, Any], guarded: bool) -> Prepared:
             prep.skipped.add(h)
             continue
         ce = float(hyp["committed_end_s"])
-        fresh = [w for w in hw if w.start_s >= ce - FRESH_EPS]
+        fresh = [w for w in hw if is_fresh(w, ce, by_centre)]
         if not fresh:
             continue
         units = num_units([w.text for w in fresh])
@@ -134,9 +140,10 @@ def count_turn(
     guarded: bool,
     memory: bool = True,
     fates: dict[tuple[int, int], str] | None = None,
+    by_centre: bool = False,
 ) -> Counts:
     """One turn's counts for one committer (see the module docstring)."""
-    return count_prepared(prepare_turn(turn, guarded), decide, memory, fates)
+    return count_prepared(prepare_turn(turn, guarded, by_centre), decide, memory, fates)
 
 
 def count_prepared(
@@ -160,7 +167,7 @@ def count_prepared(
     pending: list[tuple[Word, tuple[int, int]]] = []
     for h, issued, ce, fresh, units, aligned in prep.hyps:
         if memory:
-            eligible = [w.start_s >= max(ce, own_end) - FRESH_EPS for w in fresh]
+            eligible = [is_fresh(w, max(ce, own_end), prep.by_centre) for w in fresh]
         else:
             eligible = [True] * len(fresh)
         now = decide(h, fresh, eligible, units, aligned)

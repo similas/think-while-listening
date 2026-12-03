@@ -16,7 +16,10 @@ records where the prefix stopped and where the cut fell (item 8). With
 ``tail_cut`` and ``snap`` (the v2 PRE-REGISTRATION, 4f473db;
 twl.step2_v2), the prefix is cut before the first fresh word ending within
 the tail guard of the buffer's end (recorded as ``last_guard``), and the
-next buffer starts at the snap point after the last committed word. Its
+next buffer starts at the snap point after the last committed word. With
+``fresh_by_centre`` (the v3 lookback, Ali's of 2026-12-03), a word is
+fresh by its centre, as the replay selects it when it decodes from before
+the committed end (twl.label_replay.replay's ``lookback_s``). Its
 commits trim the stream: the next buffer starts at its committed end (the
 snap point under ``snap``), and the prompt is its committed text.
 
@@ -36,8 +39,8 @@ from dataclasses import dataclass, field
 
 from twl.commit import Word
 from twl.step2_segments import segment_cut
-from twl.step2_v2 import guard_index, snap_point
-from twl.survival_labels import HypWord, is_scored
+from twl.step2_v2 import PROMPT_CHARS, guard_index, prompt_text, snap_point
+from twl.survival_labels import HypWord, is_fresh, is_scored
 
 Row = dict[str, float | int | str]
 
@@ -66,6 +69,10 @@ class ModelCommitter:
     tail_cut: bool = False
     snap: bool = False
     last_guard: int = -1  # the first fresh index past the tail guard (-1: none, or off)
+    # the v3 lookback (Ali, 2026-12-03): a word is fresh by its centre
+    # (twl.survival_labels.is_fresh); twl.label_replay.replay requires it with
+    # a lookback
+    fresh_by_centre: bool = False
 
     @property
     def pending_agreement(self) -> int:
@@ -130,12 +137,14 @@ class ModelCommitter:
 
     def note_offered(self, fresh: Sequence[HypWord]) -> None:
         """LA-2's remainder rule on this stream, after the model's commit."""
-        self._prev = [h.word for h in fresh if h.word.start_s >= self.committed_end_s - 1e-9]
+        self._prev = [
+            h.word for h in fresh if is_fresh(h.word, self.committed_end_s, self.fresh_by_centre)
+        ]
 
     def committed_text(self) -> str:
         return " ".join(w.text for w in self.committed).strip()
 
-    def prompt(self, max_chars: int = 200) -> str:
-        """The tail of the committed text, as LocalAgreementCommitter.prompt."""
-        text = self.committed_text()
-        return text[-max_chars:] if len(text) > max_chars else text
+    def prompt(self, max_chars: int = PROMPT_CHARS, before_s: float | None = None) -> str:
+        """The tail of the committed text, as LocalAgreementCommitter.prompt;
+        with ``before_s``, of the words ending by then (twl.step2_v2.prompt_text)."""
+        return prompt_text(self.committed, before_s, max_chars)
