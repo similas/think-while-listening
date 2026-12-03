@@ -117,6 +117,9 @@ class Calib:
     allseqs: dict[str, list[list[tuple[float, float]]]] = field(default_factory=dict)
     p_b: dict[str, list[float]] = field(default_factory=dict)
     measured_final: dict[str, dict[str, float]] = field(default_factory=dict)
+    # The decode fits' inputs: the partial decodes (buffer s, ms) with their items,
+    # and the finals (audio s, ms) by item and arm. Read only by decode_fit_ci.
+    fit_inputs: tuple = ()
 
 
 def calibrate() -> Calib:
@@ -126,6 +129,7 @@ def calibrate() -> Calib:
     fin: dict[str, dict[str, list[tuple[float, float]]]] = defaultdict(lambda: defaultdict(list))
     bset: dict[str, list[float]] = defaultdict(list)
     dec: list[tuple[float, float]] = []
+    dec_item: list[str] = []
     seqs: list[tuple[str, list[tuple[float, float]]]] = []
     allseqs: dict[str, list[list[tuple[float, float]]]] = defaultdict(list)
     for arm, runs in (
@@ -156,6 +160,7 @@ def calibrate() -> Calib:
                     x = cmt + h["buffer_s"]
                     if arm in ("STOP", "P6"):
                         dec.append((h["buffer_s"], h["decode_ms"]))
+                        dec_item.append(f)
                     seq.append((x, h["committed_end_s"]))
                     if h["committed_end_s"] > cmt + 1e-6:
                         bset[f].append(h["committed_end_s"])
@@ -192,9 +197,72 @@ def calibrate() -> Calib:
     cal = Calib(Em, bounds, float(alpha), float(beta), resid, a, b_w, fx, seqs=seqs)
     cal.measured_final = measured
     cal.allseqs = dict(allseqs)
+    cal.fit_inputs = (dec, dec_item, {f: dict(arms) for f, arms in fin.items()})
     fit_commit_rule(cal)
     fit_boundary_rates(cal)
     return cal
+
+
+def _partial_fit(rows: list[tuple[float, float]]) -> tuple[float, float]:
+    d = np.asarray(rows)
+    X = np.c_[np.ones(len(d)), d[:, 0]]
+    alpha, beta = np.linalg.lstsq(X, d[:, 1], rcond=None)[0]
+    return float(alpha), float(beta)
+
+
+def _final_fit(fin: list[dict[str, list[tuple[float, float]]]]) -> tuple[float, float]:
+    """calibrate()'s final fit: the within-item slope over STOP and NOP turns, and the
+    median intercept over every final turn at that slope."""
+    xs, ys = [], []
+    for arms in fin:
+        rows = [r for a_ in ("NOP", "STOP") for r in arms.get(a_, [])]
+        if len(rows) < 2:
+            continue
+        mx = statistics.fmean(r[0] for r in rows)
+        my = statistics.fmean(r[1] for r in rows)
+        xs += [r[0] - mx for r in rows]
+        ys += [r[1] - my for r in rows]
+    b_w = float(np.dot(xs, ys) / np.dot(xs, xs))
+    a = statistics.median(r[1] - b_w * r[0] for arms in fin for a_ in arms for r in arms[a_])
+    return float(a), b_w
+
+
+def decode_fit_ci(cal: Calib, reps: int = 2000, seed: int = 0) -> str:
+    """The decode fits with 95% CIs, resampling items (the unit both fits pool over).
+    Descriptive, added 2026-12-03 for the paper's phi0 and phi1; its own generator, so
+    the simulation's draws are untouched. _partial_fit and _final_fit copy calibrate()'s
+    fits, which stay inline there; the point fits are checked equal to cal's."""
+    dec, dec_item, fin = cal.fit_inputs
+    by_item: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    for row, f in zip(dec, dec_item, strict=True):
+        by_item[f].append(row)
+    items = sorted(set(by_item) | set(fin))
+    alpha, beta = _partial_fit(dec)
+    a, b_w = _final_fit(list(fin.values()))
+    # The copies must give calibrate()'s own fits, which the simulation uses.
+    if (alpha, beta, a, b_w) != (cal.alpha, cal.beta, cal.a, cal.b_w):
+        raise ValueError("decode_fit_ci's fits differ from calibrate()'s")
+    rng = random.Random(seed)
+    draws: list[tuple[float, float, float, float]] = []
+    for _ in range(reps):
+        pick = [items[rng.randrange(len(items))] for _ in items]
+        rows = [r for f in pick for r in by_item.get(f, [])]
+        fins = [fin[f] for f in pick if f in fin]
+        draws.append((*_partial_fit(rows), *_final_fit(fins)))
+
+    def ci(k: int) -> tuple[float, float]:
+        v = sorted(d[k] for d in draws)
+        return v[int(0.025 * reps)], v[int(0.975 * reps) - 1]
+
+    nfin = sum(len(r) for arms in fin.values() for r in arms.values())
+    return (
+        f"  [report] decode fits, 95% CI over items ({reps} resamples, seed {seed}): "
+        f"partial (tiny) {alpha:.0f} ms [{ci(0)[0]:.0f}, {ci(0)[1]:.0f}] + "
+        f"{beta:.1f} ms/s [{ci(1)[0]:.1f}, {ci(1)[1]:.1f}], n={len(dec)} decodes; "
+        f"final (base) {a:.0f} ms [{ci(2)[0]:.0f}, {ci(2)[1]:.0f}] + "
+        f"{b_w:.1f} ms/s [{ci(3)[0]:.1f}, {ci(3)[1]:.1f}] within item, n={nfin} turns; "
+        f"{len(items)} items"
+    )
 
 
 def fit_boundary_rates(cal: Calib) -> None:
@@ -512,6 +580,7 @@ def main() -> None:
         f"{statistics.median(len(cal.bounds[f]) for f in items)}, last boundary at median "
         f"{statistics.median(cover):.2f} of E"
     )
+    print(decode_fit_ci(cal))
     Es = [cal.E[f] for f in items]
     dps = {"DP (duty 0.6)": DP(cal, Es, DUTY), "DP (no duty bound)": DP(cal, Es, None)}
     dps["DP (duty 0.6)"].table(a.table)

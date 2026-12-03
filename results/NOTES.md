@@ -15890,3 +15890,66 @@ the report on e0393bb asked (reading 7):
    answers.
 
 Reviewed before commit (rounds 121 and 122: 12 findings, 12 resolved).
+
+## 2026-12-03 — THE DECODE FITS WITH INTERVALS, for the paper's φ0 and φ1: tiny 754 + 45.0 ms/s, base 1284 + 68.2 ms/s within item (planner_sim.py's calibration, CIs over items); the simulation unchanged
+
+For the paper's item 4 ("State φ0 and φ1 for base and tiny, the listener's
+ceiling (φ1 × audio), and that φ0 is the padded encoder"; "2026-12-03 —
+DECISIONS on e0393bb (Ali)"). The paper defines the final decode as
+F(a) = φ0 + φ1·a. No committed log gave both engines' fits with intervals.
+
+- THE FITS CHOSEN: planner_sim.py's calibration, which prints both engines'
+  fits from one population: multi_step, 71 items (the calibration line's 70
+  are the simulation's: those with an endpoint buffer and an item effect,
+  read by hand from the code), the runs the gated listener's result uses ("2026-10-13 — LEVEL-2 PLANNER, SIMULATED"). Tiny's
+  is the hypothesis worker's decodes in the gated arms (pass 2k STOP and
+  pass 6); base's is the final in the arms without and with the gated
+  listener (pass 2k NOPARTIAL and STOP), within item, so an item's content
+  does not enter the slope. Its line (copied by script):
+
+      items 70; E median 15.39 s; partial decode 754 + 45.0 ms/s; final 1284 + 68.2 ms/s (within-item); boundaries per item median 4.0, last boundary at median 0.87 of E
+
+  The new line, from the same run, beside it (copied by script):
+
+        [report] decode fits, 95% CI over items (2000 resamples, seed 0): partial (tiny) 754 ms [744, 763] + 45.0 ms/s [42.1, 48.0], n=2105 decodes; final (base) 1284 ms [1119, 1407] + 68.2 ms/s [57.0, 81.8] within item, n=421 turns; 71 items
+
+  The intervals resample items, 2000 times, seed 0, with a generator of
+  their own. The fits are calibrate()'s, copied as _partial_fit and
+  _final_fit (calibrate() keeps its own, unchanged); decode_fit_ci checks
+  that the copies' point fits equal calibrate()'s and stops if not.
+- THE SIMULATION IS UNCHANGED: its output with the change, diffed against
+  a run of the same command before it, differs only by the added line and
+  the policy-table path each run was given, and the two policy tables are
+  byte-identical (cmp). Tests:
+  src/tests/test_planner_decode_fits.py.
+- THE OTHER FITS ON RECORD, and why they are not used:
+  - P2a's "a 1151 ms, b 89.5 ms/s" (p2_score.py's output, RESULTS.md's
+    P2a section): a is the intercept of
+    the fit's reference arm, the first in sorted order, "COMMIT-WL thread",
+    not the reactive pipeline's (read by hand from fit_c).
+  - B2's offline 1384 + 74 ms/s for base and 847 − 21 ms/s for tiny ("Two-
+    engine STT: tiny for partials, base for the final (B2)"): 35 saved VAD
+    segment prefixes, no script named. The paper's "solo model" ratios use B2's
+    base constants (p2k_score.py, p9_score.py); this entry does not
+    change them.
+  - final_decode_model.py's base slope 145.7 ms/s: withdrawn as confounded
+    ("CORRECTION (2026-09-23b)").
+  - predict_window.py's tiny 1410 + 15.2 ms/s (PRE-REGISTRATION
+    2026-09-22d): two runs of 2026-09-22, before the gated listener
+    existed.
+- THE CAVEAT the planner's record already carries: base's within-item slope
+  is fitted largely from the NOPARTIAL-against-STOP contrast; the STOP-only
+  within-item slope is 60.0 ms/s and the cross-item NOPARTIAL slope 95.6 ms/s ("2026-10-13 — CORRECTION to "LEVEL-2
+  PLANNER, SIMULATED" (reviewer, 6 findings)").
+- THE PADDED ENCODER: Whisper's encoder runs on a 30 s window, padded
+  whatever the audio's length, so each call pays it once (B2's entry; "TINY'S
+  FIXED ENCODER COST IS THE CEILING ON COMMIT RATE"). The slope is not that
+  of the pad alone. Offline, for tiny int8 over 24 segments of 12.4 to
+  16.4 s (vad_filter_cost.py), about 10 ms/s stays unexplained with words in
+  the model ("THE "PADDED ENCODER IS FLAT" EXPLANATION IS INCOMPLETE"). In the
+  pipeline the slopes are larger, and the record's reading is "The pad is not
+  the whole story once the decode competes for cores" (PRE-REGISTRATION
+  2026-09-22d). No record times the encoder alone; the paper states φ0 as the
+  per-call cost and the pad as its mechanism, not as a measurement.
+
+Reviewed before commit (round 123: 8 findings, 8 resolved).
