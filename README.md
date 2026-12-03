@@ -45,6 +45,13 @@ make thesis     # thesis/main.tex  (Concordia format, PDF/A-2b)
 make slides     # presentation/main.tex (Beamer, metropolis, 16:9)
 ```
 
+The CI compile ([`.github/workflows/compile.yml`](.github/workflows/compile.yml))
+builds the paper and the thesis on GitHub Actions, in a TeX Live image pinned
+by digest, on each push to `main` that touches them. Each build's summary
+(page count, errors, missing files, overfull boxes, warnings;
+`src/scripts/compile_summary.py`) and its logs go to the branch
+`compile-reports`, under `compile/<commit>/`; the PDFs are the run's artifact.
+
 ## The record
 
 - **Lab notebook:** [`results/NOTES.md`](results/NOTES.md). Every
@@ -145,6 +152,7 @@ the model checksums are not in the run headers; they are pinned here.
 | `src/configs/` | one YAML per arm; the configs are part of the record |
 | `results/` | the notebook, the results page, tables and figures; `raw/` is local |
 | `paper/`, `thesis/`, `presentation/` | LaTeX sources only |
+| `.github/workflows/` | the CI compile of the paper and the thesis |
 
 `RESEARCH_BRIEF_v3.md` is the design brief the work followed; where it and
 the notebook disagree, the notebook's corrections stand.

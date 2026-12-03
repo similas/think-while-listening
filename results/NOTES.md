@@ -15623,3 +15623,103 @@ files carry.
   114, finding 6); b0b762b's ran to 80, pushed, not rewritten.
 
 Reviewed before commit (rounds 114 and 115: 14 findings, 14 resolved).
+
+## 2026-12-03 — DECISIONS on 71f5031 (Ali): the compile route (CI; Overleaf for b0b762b now), the People's Speech terms (with Spoken-MQA's), then the v3 pilot
+
+Recorded as given, on the report after HARDEN 5 (its decisions 1 and 2):
+
+> 1 (c), with (a) now: I'll compile b0b762b on Overleaf today and send the page count and warnings; I'll create the thesis's Overleaf project and send its id. Set up the Actions workflow; I'll enable it.
+> 2 (c).
+> Then the v3 pilot: code, tests, freeze-lift entry, board — tell me when to run the swap and fwupd routine.
+
+1. THE COMPILE ROUTE: (c), the compile in CI, with (a), Overleaf, now. The
+   report's (c): "A compile in CI: a TeX Live job on GitHub Actions builds
+   both on every push and commits its log tail and page counts to a branch,
+   which the box fetches over the SSH key it already uses." IMPLEMENTED:
+   - `.github/workflows/compile.yml`. On each push to main that touches
+     paper/, thesis/, results/figures/, the summary script or the workflow,
+     and on demand (workflow_dispatch), on ubuntu-24.04: `latexmk -pdf
+     -interaction=nonstopmode -halt-on-error main.tex` in paper/ and in
+     thesis/, each in the TeX Live image. A failed build is reported first,
+     then fails the job. Each run's summary and gzipped logs go to the
+     branch compile-reports, under compile/<commit>/, committed by git
+     plumbing (the checkout never switches branch), with the author and
+     committer of the commit compiled. The PDFs are the run's artifact, kept
+     14 days. One run at a time (concurrency group "compile"), so two runs
+     never race to push the branch; a run still pending when a newer push
+     arrives is cancelled. The push uses the job's own token (contents:
+     write) through the checkout's persisted credentials, which it keeps
+     under the runner's temporary directory; the compile mounts only the
+     checkout. No credential is in the file or on the box.
+   - THE LOG'S WIDTH: TeX wraps its log at max_print_line (79), and a
+     message printed right after a line wrapped at exactly that width
+     starts with no break of its own, so "Output written", an error or a
+     warning could be missed (the reviewer, round 116). The compile sets
+     max_print_line=1000000 in the container's environment, and the BUILD
+     line counts the log lines that reach that width.
+   - THE IMAGE: texlive/texlive:latest@sha256:ce355cafd3d8680c7534aee5a55c7218de64570b03dba5ae80f63183cf041999,
+     the image tagged latest, last updated 2026-11-29 (Docker Hub's tag
+     list, read by script on 2026-12-03; latest and latest-full share the
+     digest). Pinned by digest because latest is re-pushed. Its year, 2026,
+     is INFERRED: the list has no TL2026 tag (TL2025-historic exists, and
+     the pretest tags date from 2026-03-02); the first run's BUILD line
+     shows it, from main.log's banner. THE YEAR:
+     Overleaf's documentation says a new project compiles with the latest
+     TeX Live it has installed, and its blog announces TeX Live 2026 (a web
+     search on 2026-12-03; the pages not fetched). The first push to the
+     paper's project was on 2026-11-18. Its "TeX Live version" setting is
+     not readable from the box: Ali reads it with his compile. If it is not
+     2026, the image changes to that year's in a recorded commit.
+   - THE ACTIONS, pinned by commit (git ls-remote of their repositories on
+     2026-12-03; both tags are lightweight): actions/checkout v7.0.1,
+     3d3c42e5aac5ba805825da76410c181273ba90b1; actions/upload-artifact
+     v7.0.2, cf430e030ddbb5b0abf93d22962f4752f3646cd9.
+   - src/scripts/compile_summary.py, standard library only (the runner has
+     python3, not the project's venv). Per document, one line "BUILD <doc>:
+     latexmk exit; TeX Live year; pages; errors; missing files; overfull;
+     underfull; warnings (distinct); bibtex warnings; absent logs;
+     max_print_line and the lines at that width", then the engine and the
+     switches set in main.tex (for the paper, \extendedfalse and
+     \anonymousfalse), the lists, and latexmk's last 30 lines. A page count
+     is "under \extendedfalse" only when that line shows it. Tested on
+     hand-written logs (src/tests/test_compile_summary.py).
+   - TESTED on the box, without LaTeX: the report step's script, taken from
+     the workflow by a YAML parser, ran twice against a local bare
+     repository. The first run created compile-reports and the second added
+     a commit on top; the files landed under compile/<commit>/; the working
+     tree's branch did not change. After round 116, re-run the same way: the
+     report commit's author and committer were the compiled commit's; the
+     overleaf skill's read block, run in that clone, showed the report at
+     the compiled commit and after a commit outside the compiled sources,
+     and printed "no report covers HEAD's sources: the compile is owed"
+     after a commit to paper/.
+   - CLAUDE.md §4 names `.github/workflows/compile.yml` as the one exception
+     to "no other top-level folders", because GitHub requires a workflow
+     there. This follows from Ali's decision, not from his words; he may
+     strike or reword it. The Makefile and the README name the CI compile.
+     The overleaf skill's "Compiling" says how the box reads a report: an
+     ancestor's report counts only when no compiled source changed since
+     it, otherwise the compile is owed.
+   - FOR ALI: enable Actions on the repository. If the report step fails
+     with 403, the repository's Settings → Actions → General → Workflow
+     permissions must allow write. A commit pushed while Actions was off is
+     compiled with "Run workflow" (workflow_dispatch).
+   - THE FIRST RUN: paper/, thesis/ and results/figures/ are unchanged
+     since 91c759c, the commit b0b762b was bundled from (`git diff --stat
+     91c759c HEAD -- paper thesis results/figures` prints nothing), and the
+     Overleaf clone at b0b762b holds no file that differs from or is missing
+     in paper/ (`diff -rq --exclude=.git` of the clone against paper/: only
+     "Only in paper..." lines, the unused figures, their PNGs and
+     INTERSPEECH_KIT_NOTES.md; output saved, not committed, as these
+     commands print it). The CI's paper page count and Ali's Overleaf count
+     for b0b762b therefore come from the same sources, and are compared.
+   - OWED: the thesis bundle in the overleaf skill, when Ali sends the
+     thesis project's id.
+2. THE PEOPLE'S SPEECH TERMS: (c), "Leave them open until the Spoken-MQA
+   answer, and decide both together." IMPLEMENTED: the release skill's LABEL
+   FILES bullet says so. Nothing is published before both are decided.
+3. THE ORDER: the v3 pilot next, as its code, its tests, the freeze-lift
+   entry, then the board. I tell Ali when to run the swap routine and the
+   fwupd mask.
+
+Reviewed before commit (round 116: 9 findings, 9 resolved).

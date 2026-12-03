@@ -87,12 +87,52 @@ changed.
 
 ## Compiling
 
-LaTeX is never compiled on the box. Overleaf compiles in Ali's browser; its
-log and page count are not readable from here. Ali's step 7 (2026-11-18) asks
-for a compile of the paper and the thesis after every change to a figure,
-table or macro, reporting the page count under `\extendedfalse` and any
-overfull-box or missing-package warnings, "through the Overleaf-GitHub sync".
-In place is this git-bridge clone, not the GitHub sync, and neither reports
-back to the box. HOW is pending Ali. Until Ali decides, say after each such
-change that a compile is owed, and never claim one happened. The thesis has
-no Overleaf project yet.
+LaTeX is never compiled on the box. Ali's step 7 (2026-11-18) asks for a
+compile of the paper and the thesis after every change to a figure, table or
+macro, reporting the page count under `\extendedfalse` and any overfull-box or
+missing-package warnings. Overleaf compiles in Ali's browser, and its log and
+page count are not readable from here. HOW (Ali, 2026-12-03, decision 1 (c)
+with (a) now; NOTES "2026-12-03 — DECISIONS on 71f5031 (Ali)"):
+
+- THE CI COMPILE, `.github/workflows/compile.yml`, on GitHub Actions, which
+  Ali enables. On each push to `main` that touches `paper/`, `thesis/`,
+  `results/figures/`, the summary script or the workflow, it compiles both in
+  the pinned TeX Live image and commits `compile/<commit>/summary.txt` and the
+  gzipped logs (`<doc>.main.log.gz`, `<doc>.main.blg.gz`,
+  `<doc>.latexmk.out.gz`) to the branch `compile-reports`. At most one run
+  per push, for its head commit; a run still pending when a newer push
+  arrives is cancelled. Read it over SSH:
+
+  ```bash
+  git fetch origin compile-reports
+  # HEAD's report, or its nearest ancestor's when no compiled source changed since
+  c=""
+  for x in $(git rev-list -n 50 HEAD); do
+    git cat-file -e "origin/compile-reports:compile/$x/summary.txt" 2>/dev/null && { c=$x; break; }
+  done
+  if [ -n "$c" ] && git diff --quiet "$c" HEAD -- paper thesis results/figures \
+       src/scripts/compile_summary.py .github/workflows/compile.yml; then
+    git show "origin/compile-reports:compile/$c/summary.txt"
+    git show "origin/compile-reports:compile/$c/paper.main.log.gz" | zcat | grep -n 'Output written'
+  else
+    echo "no report covers HEAD's sources: the compile is owed"
+  fi
+  ```
+
+  A report quotes its `BUILD` lines by script (copied, never retyped), with
+  the commit it covers. The paper's page count is "under `\extendedfalse`"
+  only when its switches line shows `\extendedfalse`: CI compiles whatever
+  main.tex sets. A BUILD line with "lines at that width" above 0 means the
+  log was wrapped and the counts may miss a message. A commit with no
+  covering report is reported as owed. The image's TeX Live year must match
+  the Overleaf projects' "TeX Live version" setting; a change of either is
+  recorded in NOTES.
+- OVERLEAF, for b0b762b (Ali's (a), 2026-12-03): Ali compiles it there and
+  sends the page count and the warnings; they are compared with the CI's
+  count for the same sources.
+- THE THESIS has no Overleaf project yet. Ali creates one and sends its id;
+  then a thesis bundle is added to this skill (its `\bibliography` reads
+  `../paper/refs`, which the bundle must resolve).
+
+Until a report exists for a change, say that its compile is owed, and never
+claim one happened.

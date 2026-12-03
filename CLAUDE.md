@@ -121,7 +121,9 @@ Write as a principal engineer whose code will be read by strangers for years.
     presentation/   LaTeX Beamer (metropolis, 16:9) + speaker notes
     thesis/         LaTeX, Concordia format (RESEARCH_BRIEF.md §9), PDF/A output
 
-Root-level files are allowed; no other top-level folders.
+Root-level files are allowed; no other top-level folders. ONE EXCEPTION,
+following Ali's decision of 2026-12-03 to compile in CI (his decision 1 (c)):
+`.github/workflows/compile.yml`, where GitHub requires a workflow to live.
 
 ## 5. The machine (facts — do not assume otherwise)
 

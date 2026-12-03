@@ -37,9 +37,9 @@ committed.
   the release bundle and the manifest cover the label files, the closed loops
   and the models. Stating the open terms in the README and the manifest
   follows from this bullet; it is not Ali's wording. Their licence basis for
-  publication is still Ali's to decide,
-  beside the Spoken-MQA question; until he has decided both, only the dry run
-  is allowed, as above.
+  publication is still Ali's to decide, together with the Spoken-MQA question
+  once its answer comes (Ali, 2026-12-03, decision 2 (c)); until he has
+  decided both, only the dry run is allowed, as above.
 - The corpora live in `~/corpora`, outside `results/raw` and outside the
   deposit (CLAUDE.md §1, Ali, 2026-11-18).
 - `~/.claude`, the coding tool's home (session logs, settings), is NEVER in the
