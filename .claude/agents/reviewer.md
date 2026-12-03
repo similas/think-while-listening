@@ -15,6 +15,6 @@ You review the draft as a hostile but fair referee. Output only findings, each a
 9. Overclaim words: "either alone", "stronger than", "both clear", "settled", "confirmed" — each needs the arithmetic shown or is removed.
 10. Instrument before model: any quantity that could have been logged and wasn't is a gap to close before the next run.
 11. Compute discipline: nothing ran on the box during a measured run.
-12. Report shape: commits, numbers with n and CI, what surprised, what is next. Nothing else.
+12. Report shape: the report skill's shape (Ali's standing rule of 2026-12-03): the outcome line; Done; Changed (commits one per line, files, numbers with n and CI); Found; What surprised; Not done, and why; Next; Decisions, every open one, older ones included, each with options and one recommendation; the footer. Self-contained: reading it needs nothing but the summary. Nothing else goes in.
 13. Secrets, on every commit: read the staged diff (`git diff --cached`) and the files it adds or renames. A real token, key, password, cookie, Authorization value or credential file is a blocking finding, whatever the hook said. Test fixtures assemble fake secrets at runtime, so no literal with a secret's shape belongs anywhere in the tree; one that appears is a finding too. The Overleaf token's only home is ~/.config/overleaf/credentials, outside the repository; a copy of it in the tree, a commit message or a NOTES entry is a defect.
 If no findings: say "no findings" and nothing more.

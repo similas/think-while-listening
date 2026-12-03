@@ -15787,3 +15787,106 @@ script:
   commit's push starts.
 
 Reviewed before commit (round 118: 11 findings, 11 resolved).
+
+
+## 2026-12-03 — DECISIONS on e0393bb (Ali): the order (the paper, the thesis, then v3; nothing on the box before both are reviewed), the paper's nine fixes, the thesis rewrite, a standing reporting rule; Overleaf's page count equals the CI's
+
+Recorded as given. It came after the report on e0393bb; Ali heads it
+"Decisions on the HARDEN report". It repeats his HARDEN decisions 1 (c) and
+2 (c) with their results, and answers none of the three decisions that
+the report on e0393bb asked (reading 7):
+
+> Decisions on the HARDEN report: 1 (c), with (a) now — the paper compiles on Overleaf at 12 pages under \extendedfalse, no errors (project 6afe31243c10ba01d9ef5ec7); set up the Actions workflow and I'll enable it. 2 (c). Thesis Overleaf project id: 6b11a638efdc2df451aff338 — push the thesis there as you work through (2); I compile each chapter.
+>
+> ORDER OF WORK, from now: (1) the paper, (2) the thesis, (3) v3. Nothing on the box until (1) and (2) are done and reviewed.
+>
+> REPORTING RULE, standing: after every prompt I give you, end with a comprehensive summary — what you did, what changed (commits, files, numbers), what you found, what surprised you, what is not done and why, and every decision that is mine, with options and one recommendation. Assume the reader has nothing but your summary.
+>
+> (1) PAPER — writer session. Apply the review fixes of 2026-11-18/19, none of which is done:
+> 1. Fig. 1: fix the speech-length labels against the set table or name the quantity shown.
+> 2. Fig. 3: replace the modeled listener bar with pass 1n's measured bar; c stays in the text.
+> 3. Rename contribution 3 to a gate with logged rationale; cite the thesis's near-optimality result in one sentence.
+> 4. State φ0 and φ1 for base and tiny, the listener's ceiling (φ1 × audio), and that φ0 is the padded encoder.
+> 5. Abstract readable cold; the planner out of it; one sign convention throughout; no internal names (pass ids, P-ids, file names) in prose.
+> 6. The energy regime sentence (mAh per turn, battery turns); stale-decode waste named as removable.
+> 7. Thinker-side claim rests on Fig. 4; pass 7 labelled descriptive and implementation-specific.
+> 8. Title and abstract scoped to a Jetson-class unified-memory device.
+> 9. The 4+2 cut: Table 2 and Table 3 to the extended build; one paragraph each for the tax, the overlap penalties, Fig. 4 and the gated listener; the planner two sentences.
+> Push to Overleaf after 1–8 and after 9; I compile and send page counts. The pass 9 boxes and the three TODOs stay; they are mine.
+>
+> (2) THESIS — rewrite for a reader, not a ledger. Push to the thesis project after each chapter. The standard:
+> - Arc: Chapter 1 is readable by any CS graduate — the problem (an agent that answers four seconds late), why it matters, what this thesis found, in plain words with one figure. Chapter 2 builds every concept the reader needs before it is used, in order: cascaded voice agents, VAD and endpoints, streaming ASR and LocalAgreement, unified-memory SoCs and huge pages, speculation and its costs, pre-registration and why this thesis uses it. Each concept gets a definition, a figure or example, and one sentence on why it matters here. Nothing appears later that Chapter 2 did not introduce.
+> - Chapters 3–6 go deep and technical, but every section opens with the question it answers and closes with the answer in one sentence. Every number carries n and CI and comes from a macro. Every figure is referenced in prose before it appears.
+> - The failures are in the text, not footnotes: each one told as what was predicted, what happened, what it taught, what changed. The reader should finish knowing the method was honest because they watched it work.
+> - No loophole: a Threats to Validity section in Chapter 7 with every caveat the ledger carries (in-sample selection, one device, synthesized audio, cross-date baselines, post-hoc scorers, fence breaches, the off-policy finding), each with what it limits and what it does not. A glossary and a notation table in the front matter. Every "first" or "novel" claim qualified to its scope.
+> - Voice: professional, direct, no hedging stacks, no marketing; short sentences; an example before an abstraction wherever one exists. The story has a shape: a premise measured and found false, a mechanism that failed twice and then worked, a model that failed twice and then beat the rule.
+> - Run the reviewer per chapter with one added check: can a reader who stopped at Chapter 2 follow this chapter's first page?
+> Report after each chapter.
+>
+> (3) V3 — only after (1) and (2) are reviewed: the pilot as specified on 2026-12-03, then the scaffold for my predictions.
+
+1. THE PAGE COUNT: Ali's Overleaf compile of b0b762b (the paper project's
+   last push), 12 pages under \extendedfalse, no errors, equals the CI's
+   for the same sources (the COMPILE of e8c3f9c on compile-reports, run
+   47167947281: "BUILD paper: latexmk exit 0, its error lines 0; TeX Live
+   2026; 12 pages (main.pdf)"; paper/ and results/figures/ unchanged since
+   91c759c, the commit b0b762b was bundled from). The page count and the
+   errors are compared. The warnings he said he would send ("2026-12-03 —
+   DECISIONS on 71f5031 (Ali)") did not come; the CI's BUILD line shows 0.
+   The Actions workflow is in place (6171d18, e8c3f9c), and Actions was
+   already on. His 1 (c) and 2 (c) are those of that entry.
+2. THE THESIS'S OVERLEAF PROJECT: 6b11a638efdc2df451aff338. The overleaf
+   skill will gain a thesis bundle (owed; its table still says "paper
+   only"): thesis/main.tex reads ../paper/refs, which the bundle must
+   resolve. It is pushed after each chapter of (2).
+3. THE ORDER: (1) the paper, (2) the thesis, (3) v3. Read as: no measured
+   run, unit or board routine until (1) and (2) are done and reviewed;
+   editing, scripts over logs already recorded, make check, commits and
+   pushes go on, as the paper and the thesis need them. `make results` and
+   `make figures` fall inside it: they read logs already recorded and start
+   no model, audio, GPU work or unit. They ran from about 13:45, before
+   this reading was reviewed. They changed results/tables/phase1.md and
+   reactive_runs.csv, adding pass 9's VOID run 1 and its TEST 1 and 2 as
+   rows (reverted); the date in every results/figures PDF (reverted); and
+   both retractions.tex, row 44 for the CORRECTION of 71f5031 (kept for
+   the paper's commit). How the two tables treat pass 9's runs is asked
+   of Ali. The v3 pilot's code is e0393bb. Its
+   freeze-lift entry stays a draft, uncommitted, in
+   results/raw/drafts/v3_freeze_lift_entry.md (gitignored), and waits for
+   (3).
+4. THE REPORTING RULE is standing. The report skill now carries it: the
+   summary that ends every reply covers what he lists, in the skill's shape
+   and with its footer, complete and with no word that carries nothing. The
+   reviewer's item 12 checks that shape.
+5. (1) THE PAPER. Read as: items 1-8, a push to the paper's project, then
+   item 9 and a second push; Ali compiles and sends the page counts. The
+   pass 9 boxes (\pendingpassnine) and the TODO markers stay as they are.
+   Item 9's "Table 2 and Table 3" have two readings, asked of Ali before
+   item 9:
+   - THE PDF'S NUMBERING, recommended. The compiled paper numbers tables
+     by input order: the allocator's decisions (generated/table2.tex,
+     tab:allocator, main.tex:434) print as Table 1, "where to speculate"
+     (tab:where, :473) as Table 2, the ledger (generated/table3_summary.tex,
+     tab:ledger, :535) as Table 3. Ali compiles and reads the PDF. Items 3
+     and 7 fit it: contribution 3 cites tab:allocator, so moving that
+     table out would leave the short build's contribution citing a table it
+     lacks; item 7 rests the thinker-side claim on Fig. 4, which frees
+     tab:where, cited only at main.tex:474.
+   - THE FILES' NUMBERING. Table 2 is generated/table2.tex, the
+     allocator's. No earlier record names a "Table 2" (NOTES and
+     RESULTS.md, grepped); RESULTS.md's "Thinker speculation (Table
+     1)" numbers tab:where as Table 1.
+   Both readings make Table 3 the ledger. Items 1-8 come first, so nothing
+   waits on his answer. Each item's reading and its result are recorded
+   with the paper's commit.
+6. (2) THE THESIS: as written, chapter by chapter, with a reviewer round
+   per chapter that adds his check (can a reader who stopped at Chapter 2
+   follow this chapter's first page?), a push after each chapter, and a
+   report after each.
+7. STILL OPEN, from the report on e0393bb: (a) the prompt over the v3
+   lookback; (b) the dedup of re-decoded committed words; (c) the wording
+   of CLAUDE.md §4's exception for .github/workflows/compile.yml. (a) and
+   (b) wait for (3); all three are listed again in each summary until he
+   answers.
+
+Reviewed before commit (rounds 121 and 122: 12 findings, 12 resolved).
