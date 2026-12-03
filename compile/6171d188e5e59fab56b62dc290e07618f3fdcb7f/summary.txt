@@ -1,0 +1,226 @@
+COMPILE 6171d188e5e59fab56b62dc290e07618f3fdcb7f; image texlive/texlive:latest@sha256:ce355cafd3d8680c7534aee5a55c7218de64570b03dba5ae80f63183cf041999; run https://github.com/similas/think-while-listening/actions/runs/47163926070, attempt 1
+BUILD paper: latexmk exit 12; TeX Live 2026; 9 pages (main.pdf); errors 0; missing files 0; overfull 3; underfull 12; warnings 70 (67 distinct); bibtex warnings 0; absent logs main.blg; max_print_line 1000000, lines at that width 0
+  engine: pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026); switches in main.tex: \extendedfalse \anonymousfalse
+  overfull boxes:
+    Overfull \hbox (191.22643pt too wide) in paragraph at lines 6--14
+    Overfull \hbox (4.35669pt too wide) in paragraph at lines 6--17
+    Overfull \hbox (2.80414pt too wide) in paragraph at lines 6--18
+  underfull boxes:
+    Underfull \hbox (badness 2119) in paragraph at lines 95--100
+    Underfull \hbox (badness 1215) in paragraph at lines 329--332
+    Underfull \vbox (badness 10000) has occurred while \output is active []
+    Underfull \hbox (badness 2626) in paragraph at lines 457--460
+    Underfull \hbox (badness 10000) in paragraph at lines 10--10
+    Underfull \hbox (badness 10000) in paragraph at lines 11--11
+    Underfull \hbox (badness 2285) in paragraph at lines 11--11
+    Underfull \hbox (badness 1546) in paragraph at lines 12--12
+    Underfull \hbox (badness 1910) in paragraph at lines 11--11
+    Underfull \hbox (badness 10000) in paragraph at lines 554--558
+    Underfull \hbox (badness 10000) in paragraph at lines 554--558
+    Underfull \hbox (badness 10000) in paragraph at lines 554--558
+  warnings:
+    3x LaTeX Warning: Reference `fig:stages' on page 4 undefined
+    2x LaTeX Warning: Reference `fig:stages' on page 1 undefined
+    1x LaTeX Warning: Citation `stivers2009universals' on page 1 undefined
+    1x LaTeX Warning: Citation `predgen2025' on page 1 undefined
+    1x LaTeX Warning: Citation `ltsvoiceagent2026' on page 1 undefined
+    1x LaTeX Warning: Citation `epa2026' on page 1 undefined
+    1x LaTeX Warning: Citation `livemind2024' on page 1 undefined
+    1x LaTeX Warning: Citation `shanks2025' on page 1 undefined
+    1x LaTeX Warning: Citation `shih2025thinklisten' on page 1 undefined
+    1x LaTeX Warning: Reference `tab:allocator' on page 2 undefined
+    1x LaTeX Warning: Reference `tab:ledger' on page 2 undefined
+    1x LaTeX Warning: Citation `predgen2025' on page 2 undefined
+    1x LaTeX Warning: Citation `ltsvoiceagent2026' on page 2 undefined
+    1x LaTeX Warning: Citation `epa2026' on page 2 undefined
+    1x LaTeX Warning: Citation `livemind2024' on page 2 undefined
+    1x LaTeX Warning: Citation `ddtsr2026' on page 2 undefined
+    1x LaTeX Warning: Citation `shanks2025' on page 2 undefined
+    1x LaTeX Warning: Citation `stitch2026' on page 2 undefined
+    1x LaTeX Warning: Citation `miniomnireasoner2025' on page 2 undefined
+    1x LaTeX Warning: Citation `chronothink2026' on page 2 undefined
+    1x LaTeX Warning: Citation `shih2025thinklisten' on page 2 undefined
+    1x LaTeX Warning: Citation `moshi2024' on page 2 undefined
+    1x LaTeX Warning: Citation `lws2026' on page 2 undefined
+    1x LaTeX Warning: Citation `fullduplexbench2025' on page 2 undefined
+    1x LaTeX Warning: Citation `fullduplexbenchv3_2026' on page 2 undefined
+    1x LaTeX Warning: Citation `voicebench2026' on page 2 undefined
+    1x LaTeX Warning: Citation `voiceagentbench2025' on page 2 undefined
+    1x LaTeX Warning: Citation `evabench2026' on page 2 undefined
+    1x LaTeX Warning: Citation `provoicebench2026' on page 2 undefined
+    1x LaTeX Warning: Citation `sid2026' on page 2 undefined
+    1x LaTeX Warning: Citation `ilava2025' on page 2 undefined
+    1x LaTeX Warning: Citation `chipchat2025' on page 2 undefined
+    1x LaTeX Warning: Citation `kame2026' on page 2 undefined
+    1x LaTeX Warning: Citation `streamrag2025' on page 2 undefined
+    1x LaTeX Warning: Citation `moshirag2026' on page 2 undefined
+    1x LaTeX Warning: Citation `machacek2023whisperstreaming' on page 2 undefined
+    1x LaTeX Warning: Citation `radford2023whisper' on page 2 undefined
+    1x LaTeX Warning: Citation `wang2024simulwhisper' on page 2 undefined
+    1x LaTeX Warning: Citation `x2streaming2026' on page 2 undefined
+    1x LaTeX Warning: Citation `haxconn2024' on page 2 undefined
+    ... 27 more
+  latexmk.out, last 30 lines:
+    ------------
+    Run number 1 of rule 'bibtex main'
+    ------------
+    ------------
+    Running 'bibtex  "main.aux"'
+    ------------
+    3 is a bad bad
+    Latexmk: Summary of warnings from last run of *latex:
+      Latex failed to resolve 19 reference(s)
+      Latex failed to resolve 48 citation(s)
+    Latexmk: Errors, so I did not complete making targets
+    Latexmk: ====Problematic refs and citations with line #s in .tex file:
+      Citation `stivers2009universals' on page 1 undefined on input line 95
+      Reference `fig:stages' on page 1 undefined on input line 99
+      Citation `predgen2025' on page 1 undefined on input line 103
+      Citation `ltsvoiceagent2026' on page 1 undefined on input line 103
+      Citation `epa2026' on page 1 undefined on input line 103
+      Citation `livemind2024' on page 1 undefined on input line 103
+      Citation `shanks2025' on page 1 undefined on input line 105
+     And 60 more --- see log file 'main.log'
+    Collected error summary (may duplicate other messages):
+    Latexmk: Sometimes, the -f option can be used to get latexmk
+      to try to force complete processing.
+      But normally, you will need to correct the file(s) that caused the
+      error, and then rerun latexmk.
+      In some cases, it is best to clean out generated files before rerunning
+      latexmk after you've corrected the files.
+      bibtex main: Could not open bibtex log file for 'main'
+    
+    
+BUILD thesis: latexmk exit 12; TeX Live 2026; 56 pages (main.pdf); errors 0; missing files 0; overfull 15; underfull 289; warnings 106 (102 distinct); bibtex warnings 0; absent logs main.blg; max_print_line 1000000, lines at that width 0
+  engine: pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026); switches in main.tex: none
+  overfull boxes:
+    Overfull \hbox (227.20512pt too wide) in paragraph at lines 6--14
+    Overfull \hbox (3.11368pt too wide) in paragraph at lines 6--17
+    Overfull \hbox (224.75026pt too wide) in paragraph at lines 55--59
+    Overfull \hbox (1.18137pt too wide) in paragraph at lines 4--5
+    Overfull \hbox (37.52744pt too wide) in alignment at lines 9--53
+    Overfull \hbox (1.02159pt too wide) in alignment at lines 3--7
+    Overfull \hbox (1.02159pt too wide) in alignment at lines 7--8
+    Overfull \hbox (1.02159pt too wide) in alignment at lines 8--9
+    Overfull \hbox (46.26085pt too wide) in paragraph at lines 26--27
+    Overfull \hbox (46.26085pt too wide) in paragraph at lines 46--47
+    Overfull \hbox (8.93086pt too wide) in paragraph at lines 53--54
+    Overfull \hbox (8.93086pt too wide) in paragraph at lines 54--55
+    Overfull \hbox (65.69084pt too wide) in paragraph at lines 55--56
+    Overfull \hbox (8.93086pt too wide) in paragraph at lines 56--57
+    Overfull \hbox (1.02159pt too wide) in alignment at lines 9--57
+  underfull boxes:
+    Underfull \hbox (badness 3724) in paragraph at lines 10--10
+    Underfull \hbox (badness 4556) in paragraph at lines 11--11
+    Underfull \hbox (badness 10000) in paragraph at lines 10--10
+    Underfull \hbox (badness 10000) in paragraph at lines 10--10
+    Underfull \hbox (badness 10000) in paragraph at lines 10--10
+    Underfull \hbox (badness 10000) in paragraph at lines 10--10
+    Underfull \hbox (badness 10000) in paragraph at lines 10--10
+    Underfull \hbox (badness 1248) in paragraph at lines 10--10
+    Underfull \hbox (badness 10000) in paragraph at lines 11--11
+    Underfull \hbox (badness 10000) in paragraph at lines 11--11
+    Underfull \hbox (badness 10000) in paragraph at lines 11--11
+    Underfull \hbox (badness 10000) in paragraph at lines 11--11
+    Underfull \hbox (badness 10000) in paragraph at lines 11--11
+    Underfull \hbox (badness 1248) in paragraph at lines 11--11
+    Underfull \hbox (badness 10000) in paragraph at lines 12--12
+    Underfull \hbox (badness 10000) in paragraph at lines 12--12
+    Underfull \hbox (badness 10000) in paragraph at lines 12--12
+    Underfull \hbox (badness 10000) in paragraph at lines 12--12
+    Underfull \hbox (badness 10000) in paragraph at lines 12--12
+    Underfull \hbox (badness 1248) in paragraph at lines 12--12
+    Underfull \hbox (badness 10000) in paragraph at lines 13--13
+    Underfull \hbox (badness 10000) in paragraph at lines 13--13
+    Underfull \hbox (badness 10000) in paragraph at lines 13--13
+    Underfull \hbox (badness 1248) in paragraph at lines 13--13
+    Underfull \hbox (badness 10000) in paragraph at lines 14--14
+    Underfull \hbox (badness 10000) in paragraph at lines 14--14
+    Underfull \hbox (badness 10000) in paragraph at lines 14--14
+    Underfull \hbox (badness 1248) in paragraph at lines 14--14
+    Underfull \hbox (badness 2671) in paragraph at lines 14--15
+    Underfull \hbox (badness 10000) in paragraph at lines 15--15
+    Underfull \hbox (badness 10000) in paragraph at lines 15--15
+    Underfull \hbox (badness 10000) in paragraph at lines 15--15
+    Underfull \hbox (badness 10000) in paragraph at lines 15--15
+    Underfull \hbox (badness 1248) in paragraph at lines 15--15
+    Underfull \hbox (badness 2980) in paragraph at lines 15--16
+    Underfull \hbox (badness 10000) in paragraph at lines 16--16
+    Underfull \hbox (badness 10000) in paragraph at lines 16--16
+    Underfull \hbox (badness 10000) in paragraph at lines 16--16
+    Underfull \hbox (badness 10000) in paragraph at lines 16--16
+    Underfull \hbox (badness 10000) in paragraph at lines 16--16
+    ... 249 more
+  warnings:
+    2x pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
+    2x LaTeX Warning: Reference `ch:value' on page 9 undefined
+    2x LaTeX Warning: Reference `ch:allocator' on page 13 undefined
+    2x LaTeX Warning: Reference `ch:value' on page 18 undefined
+    1x Package xcolor Warning: Package option `hyperref' is obsolete and ignored
+    1x Package pdfx Warning: Setting all color commands to rgb,
+    1x LaTeX Warning: Reference `sec:genai-thesis' on page v undefined
+    1x LaTeX Warning: Citation `stivers2009universals' on page 1 undefined
+    1x LaTeX Warning: Citation `predgen2025' on page 1 undefined
+    1x LaTeX Warning: Citation `ltsvoiceagent2026' on page 1 undefined
+    1x LaTeX Warning: Citation `epa2026' on page 1 undefined
+    1x LaTeX Warning: Citation `livemind2024' on page 1 undefined
+    1x LaTeX Warning: Citation `shanks2025' on page 1 undefined
+    1x LaTeX Warning: Citation `stitch2026' on page 1 undefined
+    1x LaTeX Warning: Citation `shih2025thinklisten' on page 1 undefined
+    1x LaTeX Warning: Reference `ch:cost' on page 1 undefined
+    1x LaTeX Warning: Reference `ch:cost' on page 2 undefined
+    1x LaTeX Warning: Reference `ch:value' on page 2 undefined
+    1x LaTeX Warning: Reference `ch:allocator' on page 2 undefined
+    1x LaTeX Warning: Reference `ch:methods' on page 2 undefined
+    1x LaTeX Warning: Reference `ch:background' on page 3 undefined
+    1x LaTeX Warning: Reference `ch:methods' on page 3 undefined
+    1x LaTeX Warning: Reference `ch:cost' on page 3 undefined
+    1x LaTeX Warning: Reference `ch:value' on page 3 undefined
+    1x LaTeX Warning: Reference `ch:allocator' on page 3 undefined
+    1x LaTeX Warning: Reference `ch:discussion' on page 3 undefined
+    1x LaTeX Warning: Reference `ch:conclusion' on page 3 undefined
+    1x LaTeX Warning: Citation `vap2022' on page 4 undefined
+    1x LaTeX Warning: Citation `stivers2009universals' on page 4 undefined
+    1x LaTeX Warning: Citation `ilava2025' on page 4 undefined
+    1x LaTeX Warning: Citation `chipchat2025' on page 4 undefined
+    1x LaTeX Warning: Citation `kame2026' on page 4 undefined
+    1x LaTeX Warning: Citation `streamrag2025' on page 4 undefined
+    1x LaTeX Warning: Citation `moshirag2026' on page 4 undefined
+    1x LaTeX Warning: Citation `fullduplexbench2025' on page 4 undefined
+    1x LaTeX Warning: Citation `fullduplexbenchv3_2026' on page 4 undefined
+    1x LaTeX Warning: Citation `voicebench2026' on page 4 undefined
+    1x LaTeX Warning: Citation `voiceagentbench2025' on page 4 undefined
+    1x LaTeX Warning: Citation `evabench2026' on page 4 undefined
+    1x LaTeX Warning: Citation `provoicebench2026' on page 4 undefined
+    ... 62 more
+  latexmk.out, last 30 lines:
+    ------------
+    Run number 1 of rule 'bibtex main'
+    ------------
+    ------------
+    Running 'bibtex  "main.aux"'
+    ------------
+    3 is a bad bad
+    Latexmk: Summary of warnings from last run of *latex:
+      Latex failed to resolve 45 reference(s)
+      Latex failed to resolve 52 citation(s)
+    Latexmk: Errors, so I did not complete making targets
+    Latexmk: ====Problematic refs and citations with line #s in .tex file:
+      Reference `sec:genai-thesis' on page v undefined on input line 134
+      Citation `stivers2009universals' on page 1 undefined on input line 8
+      Citation `predgen2025' on page 1 undefined on input line 17
+      Citation `ltsvoiceagent2026' on page 1 undefined on input line 17
+      Citation `epa2026' on page 1 undefined on input line 17
+      Citation `livemind2024' on page 1 undefined on input line 17
+      Citation `shanks2025' on page 1 undefined on input line 19
+     And 90 more --- see log file 'main.log'
+    Collected error summary (may duplicate other messages):
+      bibtex main: Could not open bibtex log file for 'main'
+    
+    Latexmk: Sometimes, the -f option can be used to get latexmk
+      to try to force complete processing.
+      But normally, you will need to correct the file(s) that caused the
+      error, and then rerun latexmk.
+      In some cases, it is best to clean out generated files before rerunning
+      latexmk after you've corrected the files.
+    
