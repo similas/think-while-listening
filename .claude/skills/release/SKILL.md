@@ -28,12 +28,15 @@ committed.
 - LICENCES: logs and data CC BY 4.0 (the label files' exception below); code MIT.
 - LABEL FILES. Once `results/raw/commit_labels/` exists, its parquet files ARE
   INCLUDED by default: no rule excludes them, and parquet is neither an audio
-  nor a weights suffix. Those derived from People's Speech carry CC BY-SA and
-  CC BY terms, not CC BY 4.0 alone. Ali's HARDEN 4 (NOTES "2026-12-03 —
-  DECISIONS on 02cc328 (Ali)"): the README, the release bundle and the
-  manifest cover the label files, the closed loops and the models. Stating the
-  People's Speech terms in the README and the manifest follows from this
-  bullet's licence note; it is not Ali's wording. Their licence basis for
+  nor a weights suffix. Those derived from People's Speech come from its
+  `clean` test split, which its card places in its CC BY and CC BY-SA
+  configurations alike; which terms they carry, and the models fit on them
+  with their held-out predictions, is open (NOTES "2026-12-03 —
+  CORRECTION: the People's Speech label files' terms are open"). Ali's
+  HARDEN 4 (NOTES "2026-12-03 — DECISIONS on 02cc328 (Ali)"): the README,
+  the release bundle and the manifest cover the label files, the closed loops
+  and the models. Stating the open terms in the README and the manifest
+  follows from this bullet; it is not Ali's wording. Their licence basis for
   publication is still Ali's to decide,
   beside the Spoken-MQA question; until he has decided both, only the dry run
   is allowed, as above.

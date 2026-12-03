@@ -81,7 +81,8 @@ git -C $O push
 ```
 
 The message must end "from <repository sha>": step 1 finds the last push by
-it. No attribution lines. Then report the repository sha pushed and what
+it. Keep the subject within 60 characters, as for the repository's commits
+(b0b762b's ran to 80). No attribution lines. Then report the repository sha pushed and what
 changed.
 
 ## Compiling

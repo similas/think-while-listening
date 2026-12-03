@@ -90,9 +90,14 @@ The committer's scorers run in `~/.venvs/twl-learn`: the measurement stack
 pinned below, plus `pyarrow` and `lightgbm` at the versions pinned there.
 Their commands in `RESULTS.md` and in the manifest name that interpreter.
 
-Label files derived from People's Speech carry its terms (CC BY-SA and CC BY),
-not CC BY 4.0 alone. Their licence basis for publication is under the
-author's review, beside the Spoken-MQA question below.
+Label files derived from People's Speech come from its `clean` test split
+(shards 0 and 1 of 9). The models fit on them and the models' held-out
+predictions (row keys and labels, no text) derive from the same rows. The
+dataset card names the `clean` configuration CC BY, but says the test split
+belongs to its CC BY-SA configurations too; its metadata lists CC BY 2.0 to
+4.0 and CC BY-SA 3.0 and 4.0, and the rows carry no per-clip licence. Which
+terms these files carry, and so their licence basis for publication, is
+under the author's review, beside the Spoken-MQA question below.
 
 The item text comes from Spoken-MQA (Wei et al. 2025, arXiv:2505.15000).
 Its sources are:
@@ -106,8 +111,8 @@ The scorers read a set's order from its item file
 when the audio is absent, so every claim can be checked from the deposit
 alone.
 
-Licences: the logs and data are CC BY 4.0, except the label files derived
-from People's Speech, which carry its terms (above); the code is MIT
+Licences: the logs and data are CC BY 4.0, except the files derived from
+People's Speech, whose terms are under review (above); the code is MIT
 ([`LICENSE`](LICENSE)).
 
 ## Hardware and software pins

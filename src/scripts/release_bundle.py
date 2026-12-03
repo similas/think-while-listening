@@ -929,9 +929,9 @@ def make_manifest(
         # Chosen by the author before upload; the deposit is not published without it.
         "license": (
             "Logs and data: CC BY 4.0 (the author's decision, 2026-11-18), except the "
-            "label files derived from People's Speech, which carry its terms (CC BY-SA "
-            "and CC BY); their basis is under the author's review. Code: MIT (the "
-            "repository's LICENSE)."
+            "files derived from People's Speech (its label files, and the models fit on "
+            "them with their held-out predictions), whose terms are under the author's "
+            "review. Code: MIT (the repository's LICENSE)."
         ),
         "dataset_text": (
             "Withheld: all audio, nothing else. Included: the recognizer's transcripts and "
@@ -943,9 +943,13 @@ def make_manifest(
             "the author's review, and a licence request to the Spoken-MQA authors is open. "
             "Included too: the learned committer's label files (results/raw/commit_labels: "
             "per-word recognizer text, timings and labels, no audio), derived from "
-            "LibriSpeech test-clean and test-other (CC BY 4.0), People's Speech (CC BY-SA "
-            "and CC BY) and the Spoken-MQA items; its closed loops and its models "
-            "(results/raw/step2). The People's Speech-derived files' licence basis is under "
+            "LibriSpeech test-clean and test-other (CC BY 4.0), People's Speech's clean "
+            "test split (shards 0 and 1 of 9) and the Spoken-MQA items; its closed loops "
+            "and its models (results/raw/step2). People's Speech's card names the clean "
+            "configuration CC BY but says the test split belongs to its CC BY-SA "
+            "configurations too, and its rows carry no per-clip licence; which terms the "
+            "files derived from it carry (the label files, and the models fit on them "
+            "with their held-out predictions, which hold row keys and no text) is under "
             "the author's review too. The deposit is not published until all three are "
             "answered."
         ),

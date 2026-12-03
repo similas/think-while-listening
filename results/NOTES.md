@@ -15561,3 +15561,65 @@ fwupd mask). No measured run; nothing on the box changed.
   Ali's wording.
 
 Reviewed before commit (rounds 112 and 113: 23 findings, 23 resolved).
+
+## 2026-12-03 — CORRECTION: the People's Speech label files' terms are open, and so are those of the models fit on them (the card places their test split in its CC BY and CC BY-SA configurations alike); the README, the manifest and the release skill corrected
+
+Rounds 114 (finding 1) and 115 (finding 2), on the report after HARDEN 5.
+The HARDEN 4 entry above (91c759c), the README, the manifest's licence and
+dataset text and the release skill said the label files derived from
+People's Speech carry its terms, "CC BY-SA and CC BY", and left the models
+fit on them under CC BY 4.0. The record does not say which terms these
+files carry.
+
+- THE FILES: People's Speech's clean test split, shards 0 and 1 of 9,
+  pinned to revision f10597c5d3d3 (the fetch entry of 2026-11-18);
+  commit_labels.py reads them by the glob "clean-test-*.parquet". From the
+  same rows derive the models fit on them
+  (results/raw/step2/v2_m3/manifest.json's corpora:
+  librispeech-test-clean, librispeech-test-other, peoples-speech; the
+  retrained, v2_m1 and v2_m2 manifests name peoples-speech too) and their
+  held-out prediction files:
+  results/raw/step2/retrained/heldout/L15_R200_notext_s0.parquet holds
+  12209 rows keyed peoples-speech of 31541, its columns source, key, turn,
+  hyp_index, word_index, label and p, no text (pyarrow, read by hand).
+- THE CARD (~/corpora/peoples_speech/README.md, an unpinned copy fetched
+  2026-11-18, as the fetch entry says; only the shards are pinned; read by
+  hand, quoted by script): "We provide the following configurations for
+  the dataset: `cc-by-clean` (`"clean"`), `cc-by-dirty` (`"dirty"`),
+  `cc-by-sa-clean` (`"clean_sa"`)…"; of the test split, "Similarly,
+  setting `data_dir="test"` and `split="test"` corresponds to the test
+  split of these configurations.", the configurations being clean,
+  clean_sa, dirty and dirty_sa. Its licence metadata lists cc-by-2.0,
+  cc-by-2.5, cc-by-3.0, cc-by-4.0, cc-by-sa-3.0, cc-by-sa-4.0. Its rows
+  carry id, audio, duration_ms and text, no per-clip licence. Each
+  configuration's test split, from its metadata: clean: "num_bytes:
+  4324307722.96", "num_examples: 34898"; clean_sa: "num_bytes:
+  3894954757.41", "num_examples: 34898"; dirty: "num_bytes:
+  5097236056.41", "num_examples: 34898"; dirty_sa: "num_bytes:
+  3894954757.41", "num_examples: 34898"; test: "num_bytes: 3894954757.41",
+  "num_examples: 34898".
+- THE READING: the card names the clean configuration CC BY, and its prose
+  places the test split in its CC BY-SA configurations too; its metadata
+  gives every test split the same number of examples but the clean one a
+  different size from clean_sa's and the standalone test's. Which terms
+  the derived files carry is not decided by the card; it is part of Ali's
+  review, beside the Spoken-MQA question. The share-alike rationale in my
+  draft report is withdrawn.
+- WHAT READS THEM: the People's Speech rows are training rows only (TRAIN
+  in step2_score.py and step2_train.py). None of the four committer
+  scorers names peoples-speech: step2_loop and v2_score load only the
+  selection set (SEL, mqa-single_step) from the label files, v2_conv loads
+  test-clean, and stop_reading reads loop records and a driver log (read
+  by hand, round 115 and mine). The scorers do read the models. Excluding
+  the label files would stop the models being re-fit from the deposit, not
+  any claim being checked; excluding the models would stop the claims
+  being checked.
+- CORRECTED: README.md (the label files' paragraph and the licence line),
+  release_bundle.py's manifest licence and dataset text, and the release
+  skill's LABEL FILES bullet now state the open terms, for the label files
+  and for the models and held-out predictions fit on them. The HARDEN 4
+  entry stands as written; this entry corrects it.
+- THE OVERLEAF SKILL: the push's subject stays within 60 characters (round
+  114, finding 6); b0b762b's ran to 80, pushed, not rewritten.
+
+Reviewed before commit (rounds 114 and 115: 14 findings, 14 resolved).
