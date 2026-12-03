@@ -20,6 +20,10 @@ verbatim in `results/RESULTS.md` and turned into a macro in
    inside the `SOURCES` dict literal.
    Run ids are the ones NOTES gives, through `_runs("YYYYMMDD-HHMMSS-xxxxxx", ...)`.
    Pinned flags (`--until`, `--reps`, `--fill-p`) are part of the source.
+   A scorer that needs another venv's packages names it: `venv="twl-learn"`
+   (the learned committer's scorers read parquet and LightGBM models). Its
+   command then carries the interpreter, in RESULTS.md and the manifest.
+   Never pass `--log`: a regeneration must not rewrite a recorded log.
 3. Register the CLAIM:
 
    ```python

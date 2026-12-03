@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -28,6 +29,17 @@ MULTI = "results/raw/spoken_mqa/multi_step_reasoning-seed20260922"
 DEV = "results/raw/audio/sixteen"
 
 
+# The learned committer (thesis chapter 6): step 1's anchors, step 2's loops and
+# v2's three verdict loops, each scorer invoked as its NOTES entry records it,
+# without --log, so a regeneration never rewrites a recorded log.
+STEP2 = "results/raw/step2"
+LABELS = "results/raw/commit_labels"
+ANCHORS = "results/raw/run_logs/20261124_step2_anchors/anchors.log"
+TAU4 = "results/raw/run_logs/20261201_v2_tau4/tau.log"
+HELD_OUT = f"{STEP2}/retrained/manifest.json"
+ONPOL = "librispeech-test-clean.onpolicy"
+
+
 def _runs(*ids: str) -> tuple[str, ...]:
     return tuple(f"{RAW}/reactive-{i}" for i in ids)
 
@@ -36,13 +48,18 @@ def _runs(*ids: str) -> tuple[str, ...]:
 class Source:
     script: str
     args: tuple[str, ...] = ()
+    # The scorer's interpreter: ~/.venvs/<venv>/bin/python when set, else the one
+    # running this registry. The learned committer's scorers need twl-learn's
+    # pyarrow and lightgbm, which the paper's venv does not carry.
+    venv: str = ""
 
     @property
     def runs(self) -> tuple[str, ...]:
         return tuple(Path(a).name for a in self.args if a.startswith(RAW))
 
     def command(self) -> str:
-        return " ".join(["src/scripts/" + self.script, *self.args])
+        cmd = shlex.join(["src/scripts/" + self.script, *self.args])
+        return f"PYTHONPATH=src ~/.venvs/{self.venv}/bin/python {cmd}" if self.venv else cmd
 
 
 P2K_MULTI_STOP = _runs("20261008-103300-abd218", "20261008-121644-d2b5ad", "20261008-125425-f94b44")
@@ -54,6 +71,86 @@ PASS8 = _runs("20261009-105401-6ac01d", "20261009-112837-d4ef5e")
 
 SOURCES: dict[str, Source] = {
     "figs": Source("paper_figures.py", ("--only", "1,2", "--print-only")),
+    # Step 2's retrained model, its guarded closed loop (NOTES 2026-11-25, a6ac6d5).
+    "step2_loop": Source(
+        "step2_closed_loop_score.py",
+        (
+            "--run",
+            f"{STEP2}/closed_loop_retrained/closed_loop.jsonl",
+            "--score",
+            "results/raw/run_logs/20261125_step2_score_retrained/step2_score.log",
+            "--anchors",
+            ANCHORS,
+            "--retrained",
+        ),
+        venv="twl-learn",
+    ),
+    # Run (2)'s P and stop records, read (NOTES 2026-11-30).
+    "stop_reading": Source(
+        "step2_stop_reading.py",
+        (
+            "--run2",
+            f"{STEP2}/closed_loop_rerun/closed_loop.jsonl",
+            "results/raw/run_logs/20261127_closed_loop_rerun_full/driver.log",
+            "--segments",
+            f"{STEP2}/closed_loop_segments/closed_loop.jsonl",
+        ),
+        venv="twl-learn",
+    ),
+    # v2's three verdict loops, scored as 3e24303 fixed it (NOTES 2026-12-02, 02cc328).
+    "v2_score": Source(
+        "step2_v2_score.py",
+        (
+            "--runs",
+            f"{STEP2}/v2_loop_s0/closed_loop.jsonl",
+            f"{STEP2}/v2_loop_s1/closed_loop.jsonl",
+            f"{STEP2}/v2_loop_s2/closed_loop.jsonl",
+            "--tau-log",
+            TAU4,
+            "--anchors",
+            ANCHORS,
+        ),
+        venv="twl-learn",
+    ),
+    # v2's convergence on |gap|, as 3e24303 fixed it (NOTES 2026-12-02, 02cc328).
+    "v2_conv": Source(
+        "step2_v2_convergence.py",
+        (
+            "--config",
+            "L15_R600_text",
+            "--held-out",
+            HELD_OUT,
+            "--gap",
+            "M(0)",
+            f"{STEP2}/retrained",
+            "0",
+            f"{LABELS}/num",
+            "librispeech-test-clean",
+            f"{LABELS}/v2_s1",
+            "--gap",
+            "M(1)",
+            f"{STEP2}/v2_m1",
+            "0",
+            f"{LABELS}/v2_s1",
+            ONPOL,
+            f"{LABELS}/v2_s2",
+            "--gap",
+            "M(2)",
+            f"{STEP2}/v2_m2",
+            "0",
+            f"{LABELS}/v2_s2",
+            ONPOL,
+            f"{LABELS}/v2_s3",
+            "--gap",
+            "M(3)",
+            f"{STEP2}/v2_m3",
+            "2",
+            f"{LABELS}/v2_s3",
+            ONPOL,
+            f"{LABELS}/v2_s4",
+        ),
+        venv="twl-learn",
+    ),
     "tax": Source("occupancy_tax.py"),
     "worker": Source("worker_memory.py"),
     "alloc": Source("allocator_decisions.py", PASS6),
@@ -218,8 +315,11 @@ SOURCES: dict[str, Source] = {
 def output(key: str) -> str:
     src = SOURCES[key]
     env = {**os.environ, "PYTHONPATH": str(REPO / "src")}
+    exe = str(Path.home() / ".venvs" / src.venv / "bin/python") if src.venv else sys.executable
+    if not Path(exe).exists():
+        raise RuntimeError(f"{src.command()}: no interpreter at {exe}")
     res = subprocess.run(
-        [sys.executable, str(REPO / "src/scripts" / src.script), *src.args],
+        [exe, str(REPO / "src/scripts" / src.script), *src.args],
         cwd=REPO,
         env=env,
         capture_output=True,
@@ -294,6 +394,28 @@ H_P9 = "2026-10-06 — P9 FALSIFIED AS RUN. The run tested my respawn bug, not t
 H_ONSET = "Onset prediction test: PARTIALLY confirmed. Overlap is a factor, not the only one"
 H_TWO = "Two-engine STT, live (B1). Shared cores PASS the T-EPA standard; split FAILS"
 H_EPA0 = "EPA (acoustic trigger): AUC 0.531. Neither trigger predicts the window"
+
+H_STEP2_LOOP = (
+    "2026-11-25 — STEP 2, THE RETRAINED MODEL'S CLOSED LOOP SCORED: NOT MET ON PRECISION "
+    "(false-commit rate 0.0572 [0.0500, 0.0651], entirely above LA-2's 0.0458); g_cl = -0.1539 "
+    "[-0.2437, -0.0689]; BELOW its off-policy CI, so a tail guard is the next declared change"
+)
+H_STOPS = (
+    "2026-11-30 — STEP 2, THE STOP READING (descriptive): Ali's item-9 hypothesis NOT SUPPORTED "
+    "(not computable), as only 10 offers follow a commit ending at a segment end; after any "
+    "commit the prefix stops at its first word in 0.5714 of offers, against 0.1945 from the "
+    "open; the step-2 branch CLOSED as registered"
+)
+H_REG = (
+    "2026-12-03 — THE CLAIM REGISTRY CARRIES THE LEARNED COMMITTER: four scorers, their "
+    "recorded invocations without --log, in twl-learn; v2's LOOP and GAP lines quoted"
+)
+H_V2 = (
+    "2026-12-02 — V2 SCORED: FALSIFIED (the median loop's g_cl 0.1083 [0.0263, 0.1881], "
+    "entirely below 0.25), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 "
+    "not reached; the convergence NOT FALSIFIED, at or below 0.05, not monotone; lag and "
+    "calibration MET"
+)
 
 CLAIMS: tuple[Claim, ...] = (
     Claim(
@@ -927,5 +1049,189 @@ CLAIMS: tuple[Claim, ...] = (
         "p4num",
         r"^P4 PASS2K multi_step wer_num:",
         H_P4NUM,
+    ),
+    Claim(
+        "step2_coverage",
+        "The selection set: 574 single_step files and their scored final words",
+        "step2_loop",
+        r"^VALIDITY coverage:",
+        H_STEP2_LOOP,
+    ),
+    Claim(
+        "step2_offline_g",
+        "Step 2's retrained model, offline (in-sample, off-policy): g on the selection set",
+        "step2_loop",
+        r"^OFF-POLICY g of this model",
+        H_STEP2_LOOP,
+    ),
+    Claim(
+        "step2_loop_verdict",
+        "Step 2's retrained model in its guarded closed loop: g_cl, the model on its own "
+        "stream against LA-2 and the oracle on step 1's",
+        "step2_loop",
+        r"^VERDICT \(AMENDMENT 2026-11-24",
+        H_STEP2_LOOP,
+    ),
+    Claim(
+        "step2_loop_precision",
+        "Step 2's retrained model in closed loop: false-commit rate against LA-2's",
+        "step2_loop",
+        r"^PRECISION BAR:",
+        H_STEP2_LOOP,
+    ),
+    Claim(
+        "step2_loop_closed",
+        "Step 2's retrained model in closed loop: its correct-committed fraction on its own stream",
+        "step2_loop",
+        r"^CLOSED LOOP \(guarded",
+        H_STEP2_LOOP,
+    ),
+    Claim(
+        "step2_loop_offci",
+        "Step 2's retrained model off-policy at its tau: the correct-committed CI the "
+        "loop is compared with",
+        "step2_loop",
+        r"^OFF-POLICY CI at tau",
+        H_STEP2_LOOP,
+    ),
+    Claim(
+        "step2_loop_gap",
+        "Step 2's off-policy to on-policy gap on the selection set: the closed loop's "
+        "correct-committed fraction against the off-policy CI",
+        "step2_loop",
+        r"^COMPARISON \(decision 8",
+        H_STEP2_LOOP,
+    ),
+    Claim(
+        "step2_gap_testclean",
+        "Step 2's retrained model (M(0)) under the v2 rule at tau 0.52, on test-clean's "
+        "271 held-out files: off-policy on step 1's stream against its closed loop (v2's "
+        "relabel 1), paired by file",
+        "v2_conv",
+        r"^GAP M\(0\)",
+        H_REG,
+    ),
+    Claim(
+        "run2_stops",
+        "Run (2), after a commit: the share of offers whose prefix stops at its first "
+        "word, and first-word survival",
+        "stop_reading",
+        r"^GROUP run \(2\) AFTER A COMMIT:",
+        H_STOPS,
+    ),
+    Claim(
+        "run2_open",
+        "Run (2), from the turn's open: the share of offers whose prefix stops at its first word, "
+        "and first-word survival",
+        "stop_reading",
+        r"^GROUP run \(2\) FROM THE OPEN:",
+        H_STOPS,
+    ),
+    Claim(
+        "run2_diff",
+        "Run (2): the first-word stop share after a commit minus from the open",
+        "stop_reading",
+        r"^DIFFERENCE run \(2\) R1 START share",
+        H_STOPS,
+    ),
+    Claim(
+        "v2_anchors",
+        "Step 1's anchors on its own stream: LA-2's commits, its correct-committed words "
+        "and the oracle's, and LA-2's false-commit rate",
+        "step2_loop",
+        r"^VALIDITY anchors:",
+        H_STEP2_LOOP,
+    ),
+    Claim(
+        "v2_loop_s0",
+        "v2, seed 0 at tau 0.56: g_cl and false-commit rate",
+        "v2_score",
+        r"^LOOP L15_R600_text_s0 ",
+        H_REG,
+    ),
+    Claim(
+        "v2_loop_s1",
+        "v2, seed 1 at tau 0.54 (the median, scored): g_cl and false-commit rate",
+        "v2_score",
+        r"^LOOP L15_R600_text_s1 ",
+        H_REG,
+    ),
+    Claim(
+        "v2_loop_s2",
+        "v2, seed 2 at tau 0.54: g_cl and false-commit rate",
+        "v2_score",
+        r"^LOOP L15_R600_text_s2 ",
+        H_REG,
+    ),
+    Claim(
+        "v2_verdict",
+        "v2's verdict: the median loop's g_cl against the registered bounds",
+        "v2_score",
+        r"^VERDICT \(v2, 4f473db",
+        H_V2,
+    ),
+    Claim(
+        "v2_precision",
+        "v2's precision bar: the scored loop's false-commit rate against LA-2's",
+        "v2_score",
+        r"^PRECISION BAR \(carried",
+        H_V2,
+    ),
+    Claim(
+        "v2_mechanism",
+        "v2's mechanism: after a commit, offers stopping at the first word",
+        "v2_score",
+        r"^MECHANISM \(Ali's",
+        H_V2,
+    ),
+    Claim(
+        "v2_mechanism_beside",
+        "v2's mechanism, beside: the P-stop-only share and the guard-emptied share",
+        "v2_score",
+        r"^MECHANISM BESIDE:",
+        H_V2,
+    ),
+    Claim(
+        "v2_lag",
+        "v2's lag: median, earlier than LA-2, on words both credit",
+        "v2_score",
+        r"^SECONDARY LAG:",
+        H_V2,
+    ),
+    Claim(
+        "v2_ece",
+        "v2's calibration: ECE from the loop's recorded P",
+        "v2_score",
+        r"^SECONDARY CALIBRATION:",
+        H_V2,
+    ),
+    Claim(
+        "v2_gap_m1",
+        "v2's convergence, round 1: M(1)'s off-policy and closed-loop fractions, gap and "
+        "|gap|, on test-clean's held-out files",
+        "v2_conv",
+        r"^GAP M\(1\)",
+        H_REG,
+    ),
+    Claim(
+        "v2_gap_m2",
+        "v2's convergence, round 2: M(2)'s |gap|",
+        "v2_conv",
+        r"^GAP M\(2\)",
+        H_REG,
+    ),
+    Claim(
+        "v2_gap_m3",
+        "v2's convergence, round 3: M(3)'s off-policy and closed-loop fractions and |gap|",
+        "v2_conv",
+        r"^GAP M\(3\)",
+        H_REG,
+    ),
+    Claim(
+        "v2_convergence",
+        "v2's convergence reading: |gap(3)| against 0.10 and 0.05, and monotonicity",
+        "v2_conv",
+        r"^READING \(convergence",
+        H_V2,
     ),
 )

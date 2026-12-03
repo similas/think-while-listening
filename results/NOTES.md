@@ -15274,3 +15274,164 @@ after paper_results.py escapes "|" in the TeX and Markdown ledger tables
 (the convergence row's |gap| would otherwise misrender).
 
 Reviewed before commit (round 108: 10 findings, 10 resolved).
+
+## 2026-12-03 — DECISIONS on 02cc328 (Ali): HARDEN 1–5 (the committer record into RESULTS, the claim registry, the thesis, the paper's Limitations, the release and the run skill; an Overleaf compile), then the v3 lookback pilot, descriptive; my readings
+
+Ali's message, as he wrote it:
+
+    HARDEN, in this order, nothing on the box:
+    1. RESULTS.md and the claim registry carry every v2 number: the three loops, the scored verdict, the mechanism, convergence, lag, ECE, and step 2's off-policy → on-policy gap as its own claim.
+    2. Thesis chapter 6 gains the committer section from the record: steps 1–2, the off-policy failure, the diagnostics, v2's verdict and what it does show (first learned committer to beat LocalAgreement on its own stream: equal volume, equal precision, 2.45 s earlier, calibrated). Chapter 7 limitations updated; chapter 8 names v3.
+    3. The paper is untouched except Limitations: one sentence that a learned committer evaluated on-policy is reported in the thesis.
+    4. README, release bundle and the manifest cover the label files, the loops and the models; the run skill carries the fence rule, the swap routine and the fwupd mask.
+    5. Overleaf compile of paper and thesis; report page counts and any error.
+    
+    V3 — THE LOOKBACK:
+    Hypothesis, from run (2) and v2's records: after a commit, the next hypothesis starts cold at the committed end and its first word fails ~30 % of the time, stalling the prefix in 36 % of offers; giving the decoder left context removes the cause.
+    Rule: each hypothesis decodes from max(0, committed_end − L), L = 1.0 s; words whose centre lies before committed_end are discarded; the tail guard stays; everything else as v2.
+    Pilot first, no registration needed, descriptive: 20 held-out test-clean files, M(3) seed 1 at τ 0.54, v2 rule vs v3 rule, same files: first-word survival after a commit, first-word P, prefix stops at the first word, correct-committed fraction. ~15 min. Report the four numbers side by side. If first-word survival and stops don't move, say so and v3 stops there.
+    If they move: draft the v3 scaffold from the pilot's logged numbers (one on-policy round on test-clean, τ by the registered rule, three verdict loops, the same g_cl, precision, mechanism and secondaries). I write the predictions.
+    Order: HARDEN 1–5 first, then the pilot. Report after 5 and after the pilot.
+
+MY READINGS, each stated so Ali can correct it:
+1. "NOTHING ON THE BOX": no measured run and no change to the box's state
+   until the pilot. Regenerating RESULTS.md, the tables and numbers.tex
+   runs paper_results.py, which re-runs every registered scorer over
+   results/raw (as on 2026-11-30, a user unit, no measured run); make
+   check runs before each commit as always. Neither is read as excluded.
+2. THE v2 REPORT'S DECISION 1 (fwupd): "the run skill carries ... the
+   fwupd mask" is read as the report's (b), widened: before EVERY measured
+   run, real-clock or not (the pilot, like v2's loops, is to replay on a
+   simulated clock), with the swap routine, Ali masks fwupd-refresh.timer
+   and fwupd.service, and unmasks them after the run's checks; the board
+   reads both masked. If he meant (b) as written, real-clock runs only,
+   the run skill says so instead. Its DECISION 2 (the tables): HARDEN 1
+   regenerates them, read as (a), with paper_results.py printing "|" in
+   the TeX and Markdown ledger tables.
+3. "STEP 2'S OFF-POLICY → ON-POLICY GAP AS ITS OWN CLAIM": registered from
+   recorded scorer lines, twice. At step 2's own rule, on the selection
+   set: the retrained loop's COMPARISON line (its closed-loop
+   correct-committed point below the off-policy CI, the off-policy side
+   in-sample and on step 1's stream; a point against a CI), with the
+   CLOSED LOOP and OFF-POLICY CI lines beside it. And, not at step 2's
+   rule: step 2's retrained model (M(0)) under the v2 rule at tau 0.52, on
+   test-clean's 271 held-out files, off-policy on step 1's stream against
+   its closed loop (v2's relabel 1), paired by file, the convergence log's
+   GAP M(0) line.
+4. HARDEN 2's "first learned committer to beat LocalAgreement on its own
+   stream: equal volume, equal precision, 2.45 s earlier, calibrated": the
+   chapter states the FALSIFIED verdict first, then what the record holds,
+   as an unregistered reading beside it. That g_cl's CI lies above 0 was
+   never registered as a test (V2 SCORED reads it "BESIDE THE VERDICT, no
+   verdict of their own"); it holds for the scored seed 1 and for seed 2,
+   not for seed 0, whose CI includes 0. Where it holds, the loop credits
+   more words than LA-2, not an equal number. The precision bar shows only
+   that the false-commit CI is not entirely above LA-2's 0.0458, not
+   equality. The lag and ECE are the scorer's MET lines. g_cl, the
+   precision bar and the lag compare across streams (the ECE is on the
+   loop's own stream); all are in-sample and informed on the 574 (v2's
+   WHAT V2 CAN AND CANNOT SHOW). "First" holds only within this thesis
+   (step 2's three loops lay below LA-2), and the chapter's sentence says
+   so; no novelty is claimed beyond it.
+5. HARDEN 5, THE COMPILE: LaTeX is never compiled on the box, and the
+   overleaf skill records that Overleaf compiles in Ali's browser, its log
+   and page count not readable from here, and that the thesis has no
+   Overleaf project. I push the paper's bundle by that skill and report
+   its compile as owed. The thesis half of HARDEN 5 cannot happen until a
+   thesis project exists: it is reported as owed, and how page counts and
+   errors reach me is Ali's.
+6. THE PILOT: Ali's "then the pilot" is his GO for it after HARDEN 5. It
+   decodes on the box, so it runs as a measured run does: the v3 rule's
+   code committed with its tests first; its own entry lifting the freeze
+   before its launch, fixing what his message leaves open: which 20 of the
+   271 held-out files and by what rule, and that both arms are new runs
+   (no record holds M(3) seed 1 on test-clean: relabel 4 ran seed 2, the
+   verdict loops ran on the 574), in a stated order; the swap routine and
+   the fwupd mask; a smoke; Ali's standing rule with his 2 (b).
+   Descriptive and unregistered, in Ali's words. Its four numbers are
+   reported side by side with n and CIs; over 20 files the CIs will be
+   wide, "don't move" has no criterion in his message, and whether they
+   moved is Ali's call. No v3 scaffold is drafted before his word.
+7. HARDEN 3, "THE PAPER IS UNTOUCHED EXCEPT LIMITATIONS": read as the
+   paper's prose. Its generated files follow the ledger by decision 2 (a):
+   numbers.tex gains the committer's macros (the paper cites none), and
+   table3.tex and ledger_full.tex gain v2's scored rows, as a825c0f once
+   changed table3_summary.tex's count.
+8. ORDER: HARDEN 1–5, the report after 5, then the pilot's code, its entry
+   and its board; the report after the pilot.
+
+Reviewed before commit (rounds 110 and 111: 30 findings, 30 resolved).
+
+## 2026-12-03 — THE CLAIM REGISTRY CARRIES THE LEARNED COMMITTER: four scorers, their recorded invocations without --log, in twl-learn; v2's LOOP and GAP lines quoted
+
+HARDEN 1 of Ali's message above, the registry half; the regenerated files
+follow in their own commit, with the reproduction check below.
+src/scripts/paper_sources.py and paper_results.py, reviewed (rounds 110
+and 111) before this commit. The registry is committed apart from its
+generated files, against the claim skill's step 7, because commit_of
+resolves a claim's NOTES heading from git (its step 1): this entry's
+heading must be committed before the regeneration can cite it.
+
+- THE INTERPRETER: Source gains venv=. The learned committer's scorers
+  read parquet and LightGBM models, which the paper's venv (twl) cannot
+  import (checked: each scorer's import fails under twl and succeeds under
+  twl-learn, read by hand). A source with venv set runs under
+  ~/.venvs/<venv>/bin/python, and its command, in RESULTS.md and in the
+  release manifest, carries that interpreter. A missing interpreter stops
+  the build naming the source.
+- FOUR SOURCES, each the invocation its log's first line records with
+  --log removed, so a regeneration never rewrites a recorded log:
+  step2_loop (step2_closed_loop_score.py, the retrained model's loop,
+  a6ac6d5's entry); stop_reading (step2_stop_reading.py, run (2)'s
+  records, the 2026-11-30 STOP READING entry); v2_score and v2_conv
+  (step2_v2_score.py and step2_v2_convergence.py, as 3e24303 fixed them;
+  V2 SCORED).
+- 25 CLAIMS, each one line of its scorer's output, matching exactly one
+  line of the recorded log (checked by script against the four logs before
+  this commit). Their NOTES headings: step 2's retrained loop (its
+  coverage, offline g, closed-loop and off-policy correct-committed lines,
+  COMPARISON, VERDICT, PRECISION BAR, and step 1's anchors, whose totals
+  that entry records); the stop reading (run (2) after a commit, from the
+  open, and their difference); V2 SCORED (v2's verdict, precision bar,
+  mechanism and its beside line, lag, calibration, convergence reading);
+  and this entry, for the seven lines below, some of whose values V2
+  SCORED does not record.
+- 49 MACROS (paper_results.py's NUMBERS) for the thesis's committer
+  section; the paper cites none of them. A RESULTS.md section of their
+  own, after the paper's claims, with caveats: across streams and
+  in-sample on the 574 for v2's loops and lag, in-sample for the ECE (on
+  the loop's own stream); descriptive, not a cause, for the stop reading's
+  lines; a point against a CI for step 2's COMPARISON; M(0)'s GAP line not
+  at step 2's rule; the |gap| bias near 0; the guard-emptied count's
+  definition. A source with no run ids prints its full command in
+  RESULTS.md.
+- "|" IN THE LEDGER TABLES: printed as \textbar{} in the TeX (under OT1 a
+  bare "|" is an em dash) and as \| in Table 3's Markdown (GFM's escape in
+  a cell), where it had become "/".
+- STILL OPEN, for HARDEN 4: the scorers also read files their run headers
+  name (each loop's model file; M(3)'s lineage S(1) to S(3)), which
+  neither their command lines nor their string literals carry, so the
+  release manifest does not yet link them to these claims.
+- THE REPRODUCTION CHECK, at the regeneration: each new claim's quoted
+  line, as today's scorer prints it, against its recorded log line, by
+  script; any difference stops the commit of the generated files and goes
+  to Ali. step2_closed_loop_score.py changed after the retrained loop's
+  scoring (21f34e6, --segments and a check against the run header's
+  --score), so its lines are not assumed to reproduce.
+
+THE SEVEN LINES, copied from the recorded logs by script:
+
+results/raw/run_logs/20261202_v2_score/score.log:
+
+    LOOP L15_R600_text_s0 (tau 0.56): g_cl = 0.0710 [-0.0138, 0.1535] (model 7082 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0462 [0.0401, 0.0528] (7424 commits)
+    LOOP L15_R600_text_s1 (tau 0.54): g_cl = 0.1083 [0.0263, 0.1881] (model 7273 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0458 [0.0399, 0.0520] (7621 commits)
+    LOOP L15_R600_text_s2 (tau 0.54): g_cl = 0.1406 [0.0582, 0.2182] (model 7439 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0463 [0.0403, 0.0527] (7800 commits)
+
+results/raw/run_logs/20261202_v2_convergence/convergence.log:
+
+    GAP M(0) (L15_R600_text_s0, tau 0.52; off-policy on results/raw/commit_labels/num/librispeech-test-clean, closed loop results/raw/commit_labels/v2_s1): off-policy 0.5632 [0.5316, 0.5938]; closed-loop 0.4522 [0.4105, 0.4904]; gap +0.1111 [+0.0733, +0.1497]; |gap| 0.1111 [0.0733, 0.1497] (271 files, 5392 words; beside, descriptive)
+    GAP M(1) (L15_R600_text_s0, tau 0.54; off-policy on results/raw/commit_labels/v2_s1/librispeech-test-clean.onpolicy, closed loop results/raw/commit_labels/v2_s2): off-policy 0.4444 [0.4036, 0.4811]; closed-loop 0.4481 [0.4070, 0.4879]; gap -0.0037 [-0.0141, +0.0083]; |gap| 0.0037 [0.0002, 0.0142] (271 files, 5392 words)
+    GAP M(2) (L15_R600_text_s0, tau 0.53; off-policy on results/raw/commit_labels/v2_s2/librispeech-test-clean.onpolicy, closed loop results/raw/commit_labels/v2_s3): off-policy 0.4629 [0.4228, 0.5015]; closed-loop 0.4512 [0.4118, 0.4888]; gap +0.0117 [+0.0009, +0.0252]; |gap| 0.0117 [0.0013, 0.0252] (271 files, 5392 words)
+    GAP M(3) (L15_R600_text_s2, tau 0.54; off-policy on results/raw/commit_labels/v2_s3/librispeech-test-clean.onpolicy, closed loop results/raw/commit_labels/v2_s4): off-policy 0.4581 [0.4184, 0.4954]; closed-loop 0.4403 [0.4014, 0.4795]; gap +0.0178 [+0.0036, +0.0338]; |gap| 0.0178 [0.0037, 0.0338] (271 files, 5392 words)
+
+Reviewed before commit (rounds 110 and 111: 30 findings, 30 resolved).
