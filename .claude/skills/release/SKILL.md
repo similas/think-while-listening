@@ -25,12 +25,18 @@ committed.
   files and the prefix-probe generations are included, citing Spoken-MQA and
   its sources. If a licence answer reinstates a withheld dataset, add it to
   `DATASETS` (the mechanism is kept and tested).
-- LICENCES: logs and data CC BY 4.0; code MIT.
+- LICENCES: logs and data CC BY 4.0 (the label files' exception below); code MIT.
 - LABEL FILES. Once `results/raw/commit_labels/` exists, its parquet files ARE
   INCLUDED by default: no rule excludes them, and parquet is neither an audio
   nor a weights suffix. Those derived from People's Speech carry CC BY-SA and
-  CC BY terms, not CC BY 4.0 alone. Any build after label generation needs
-  Ali's decision first: an exclusion rule, or a licence basis.
+  CC BY terms, not CC BY 4.0 alone. Ali's HARDEN 4 (NOTES "2026-12-03 —
+  DECISIONS on 02cc328 (Ali)"): the README, the release bundle and the
+  manifest cover the label files, the closed loops and the models. Stating the
+  People's Speech terms in the README and the manifest follows from this
+  bullet's licence note; it is not Ali's wording. Their licence basis for
+  publication is still Ali's to decide,
+  beside the Spoken-MQA question; until he has decided both, only the dry run
+  is allowed, as above.
 - The corpora live in `~/corpora`, outside `results/raw` and outside the
   deposit (CLAUDE.md §1, Ali, 2026-11-18).
 - `~/.claude`, the coding tool's home (session logs, settings), is NEVER in the

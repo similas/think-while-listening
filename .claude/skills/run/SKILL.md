@@ -30,7 +30,10 @@ GO is given per run. A run longer than 30 minutes needs Ali's approval first
   skips itself during a run. `results/raw/.run.lock` is free.
 - The board: tj < 65 C (a soak refuses to start above that), power mode
   MAXN_SUPER, `--clocks` on the command line, no swap in use.
-- You are in tmux. Sessions drop over Tailscale; the run must survive that.
+- The run is a systemd user unit (below), never a process of a session or of
+  a harness background task: lingering is on, so it outlives a dropped
+  session (the 2026-11-24 relabel was killed by a session teardown).
+- The box routine below is done: twl-llama, the swap routine, the fwupd mask.
 - Live mic only: Ali is at the box with the room quiet. The noise floor is
   logged once. The config sets the room speaker (`pulse_sink`) and
   `half_duplex_tail_ms: 500`. Ali has the reading sheet
@@ -69,6 +72,47 @@ log is the moment to tell Ali to start: that one line is read once, as part
 of the launch (Ali, 2026-11-30, (a)). Then the one message (below) and
 silence.
 
+## Launching as a user unit (since 3b05cd8)
+
+A gitignored launcher/driver snapshot pair in `results/raw/script_snapshots/`
+(copied from the last run's pair, its diff read before launch). The launcher
+arms `thermal_watchdog.py` on the driver's pid, writes `ARMED`, starts the
+driver with `setsid`, and restarts twl-llama after a full run that stopped it.
+A smoke first, waited on and read after its unit exits (its VALIDITY lines, no
+STOP line, its header); then the full run, not waited on:
+
+```bash
+L=results/raw/run_logs/<name>_smoke; mkdir -p "$L"
+systemd-run --user --slice=twl.slice --unit=twl-<name>-smoke --collect --wait \
+  --working-directory=/home/ali/think-while-listening \
+  /bin/bash -c "exec bash results/raw/script_snapshots/<name>_launch.sh smoke >> $L/launch.log 2>&1 < /dev/null"
+```
+
+A driver monitor's "STOP: the watchdog ... is gone" after "=== done" is the
+monitor's poll during the twl-llama start: expected, it stops nothing.
+
+## The box routine, before the smoke (every measured run)
+
+- twl-llama (the thesis's server, :8093) stopped: `bash src/scripts/llama_server.sh stop`.
+- THE SWAP ROUTINE (Ali's GO of 97628c5): tell Ali "Clear swap now"; he runs
+  `sudo swapoff -a && sudo swapon -a`, and the smoke follows his "swap
+  cleared". Read: `/proc/swaps` shows 0 used; `swapon --show` lists only
+  `/swapfile` (zram off); the kernel journal's "Adding ... swap on
+  /swapfile" at his time is its only swap line.
+- THE FWUPD MASK (Ali's HARDEN 4, NOTES "2026-12-03 — DECISIONS on 02cc328
+  (Ali)", reading 2): with the swap routine Ali runs
+  `sudo systemctl mask --now fwupd-refresh.timer fwupd.service`; the board
+  reads both "masked" (`systemctl is-enabled`) and fwupd.service inactive.
+  After the run's checks he unmasks them
+  (`sudo systemctl unmask fwupd-refresh.timer fwupd.service`). The OS's
+  firmware-metadata refresh started inside three measured runs (247e022),
+  and its daemon stays resident; it is D-Bus-activated, so a stop without the
+  mask lasts only until a client calls it.
+- The run lock free (`flock -n results/raw/.run.lock`), spotifyd up, tj below
+  65 C, the tree clean at the launch build with `make check` green.
+- The message's HH:MM: the launch plus the expected run time plus the
+  twl-llama start, rounded up to the minute.
+
 ## The fence — "NO WRITES TO THE REPO AND NO PROCESSES, until run_complete is written"
 
 From launch to teardown, nothing else runs on the box: no edits under the
@@ -100,6 +144,27 @@ HH:MM", then silence until the unit exits." As recorded there:
   is not armed).
 
 ## After the run
+
+THE FENCE CHECK (since f6f2ac8). Its window runs from the full run's launch to
+the watchdog's exit. Each read is marked "read by hand" in the entry.
+- Before any git command: `stat -c '%y' .git` (the driver's start touches it).
+- `find . -path ./.git -prune -o -type f -newermt START ! -newermt END -print`
+  lists only the run's own logs and output and the run lock; after the window,
+  only the watchdog's files, `launch.log` and `results/raw/llama-server.log`
+  (the twl-llama start), until the checks.
+- `find .git -newermt START ! -newermt END` lists only `.git` itself;
+  `.git/index` and `HEAD` predate the launch.
+- The scratchpad: no file newer than the launch.
+- The journals over the window: the kernel's (no OOM, throttle or swap
+  line); the user journal (the unit's start and its sudo lines only); the
+  system journal counted by identifier (no extension, login-session or fwupd
+  line: the mask held);
+  the unit's "Consumed ... CPU time" line.
+- `/proc/swaps`; `ps` for the driver's process group; the output's header,
+  line count and sha256.
+Anything else that changed in the window is reported with the run, as the
+fence rule says.
+
 
 - Read the driver's grep lines: `run dir`, `turns`, `VAD SPLITS`, `ABORTING`,
   `RUN INVALID`, any traceback.

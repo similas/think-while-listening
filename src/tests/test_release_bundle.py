@@ -253,6 +253,21 @@ def test_manifest_maps_each_claim_to_its_runs_files_and_checksums(
     assert manifest["warnings"] == []
 
 
+def test_a_header_read_path_is_an_input_and_a_missing_one_fails(repo: Path, tmp_path: Path) -> None:
+    # Source.reads: paths a scorer reaches through its inputs' headers or manifests.
+    claims, sources = registry(RUN)
+    sources = {"x": Source("score_x.py", sources["x"].args, reads=(DATASET_ITEMS,))}
+    raw = repo / "results/raw"
+    build(repo, raw, tmp_path / "out", PROV, claims, sources, allow_dirty=False, now=NOW)
+    manifest = json.loads((tmp_path / "out/MANIFEST.json").read_text(encoding="utf-8"))
+    assert manifest["claims"][0]["inputs"] == [DATASET_ITEMS]
+    assert manifest["inputs_index"][DATASET_ITEMS]["status"] == "archived"
+    missing = {"x": Source("score_x.py", sources["x"].args, reads=("results/raw/step2/absent",))}
+    with pytest.raises(BundleError, match=r"results/raw/step2/absent .*\(Source\.reads\)"):
+        build(repo, raw, tmp_path / "out2", PROV, claims, missing, allow_dirty=False, now=NOW)
+    assert not (tmp_path / "out2").exists()
+
+
 def test_a_dirty_tree_refuses_unless_allowed(repo: Path, tmp_path: Path) -> None:
     dirty = Provenance(PROV.commit, PROV.commit_time, (" M src/twl/x.py",))
     with pytest.raises(BundleError, match="dirty"):

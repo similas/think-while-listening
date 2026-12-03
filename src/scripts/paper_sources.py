@@ -52,6 +52,10 @@ class Source:
     # running this registry. The learned committer's scorers need twl-learn's
     # pyarrow and lightgbm, which the paper's venv does not carry.
     venv: str = ""
+    # results/raw paths the scorer reads through its inputs' headers or manifests (a run's
+    # model file, a model's lineage of label streams) or by a default argument, not on its
+    # command line. The release manifest lists them with the command line's inputs.
+    reads: tuple[str, ...] = ()
 
     @property
     def runs(self) -> tuple[str, ...]:
@@ -84,6 +88,7 @@ SOURCES: dict[str, Source] = {
             "--retrained",
         ),
         venv="twl-learn",
+        reads=(f"{STEP2}/retrained", f"{LABELS}/num"),
     ),
     # Run (2)'s P and stop records, read (NOTES 2026-11-30).
     "stop_reading": Source(
@@ -96,6 +101,8 @@ SOURCES: dict[str, Source] = {
             f"{STEP2}/closed_loop_segments/closed_loop.jsonl",
         ),
         venv="twl-learn",
+        # run (2)'s header names the loop it reproduces
+        reads=(f"{STEP2}/closed_loop_retrained/closed_loop.jsonl",),
     ),
     # v2's three verdict loops, scored as 3e24303 fixed it (NOTES 2026-12-02, 02cc328).
     "v2_score": Source(
@@ -111,6 +118,19 @@ SOURCES: dict[str, Source] = {
             ANCHORS,
         ),
         venv="twl-learn",
+        # each loop's model file, M(3)'s lineage (the models before it and their streams),
+        # and the selection set's label files (--labels' default)
+        reads=(
+            f"{LABELS}/num",
+            f"{STEP2}/v2_m3",
+            f"{STEP2}/v2_m2",
+            f"{STEP2}/v2_m1",
+            f"{STEP2}/retrained",
+            f"{LABELS}/onpolicy",
+            f"{LABELS}/v2_s1",
+            f"{LABELS}/v2_s2",
+            f"{LABELS}/v2_s3",
+        ),
     ),
     # v2's convergence on |gap|, as 3e24303 fixed it (NOTES 2026-12-02, 02cc328).
     "v2_conv": Source(

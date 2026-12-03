@@ -15500,3 +15500,64 @@ HARDEN 1's regeneration and HARDEN 2 and 3 of Ali's message (DECISIONS on
   on the box (reading 5).
 
 Reviewed before commit (rounds 112 and 113: 23 findings, 23 resolved).
+
+## 2026-12-03 — HARDEN 4: the release bundle and its manifest cover the label files, the loops and the models; the run skill carries the fence rule, the box routine and the fwupd mask
+
+HARDEN 4 of Ali's message (DECISIONS on 02cc328, above; reading 2 for the
+fwupd mask). No measured run; nothing on the box changed.
+
+- SOURCE.READS (src/scripts/paper_sources.py): the results/raw paths a
+  scorer reads through its inputs' headers, a model manifest or a default
+  argument, not on its command line. step2_loop: the retrained model and
+  step 1's label files (--labels' default, results/raw/commit_labels/num);
+  stop_reading: the retrained loop's closed_loop.jsonl, which run (2)'s
+  header names as the loop it reproduces; v2_score: step 1's label files,
+  the three M(3) seeds' models and M(3)'s lineage (v2_m2, v2_m1, the
+  retrained model, and the label streams onpolicy, v2_s1, v2_s2, v2_s3).
+  release_bundle.py treats them as the command line's inputs: listed per
+  claim, and a missing one fails the build, its message naming
+  Source.reads (src/tests/test_release_bundle.py).
+- THE MANIFEST: the licence line carves out the label files derived from
+  People's Speech, which carry its terms (CC BY-SA and CC BY); the dataset
+  text names the label files (per-word recognizer text, timings and
+  labels, no audio), their corpora (LibriSpeech test-clean and test-other,
+  People's Speech, the Spoken-MQA items), the closed loops and the models;
+  the usage text says a command naming ~/.venvs/twl-learn needs pyarrow
+  and lightgbm at README's pinned versions. Their licence basis for
+  publication is Ali's, beside the Spoken-MQA question; only the dry run
+  is allowed until both are decided.
+- THE README: Data release lists the label files, the closed loops and the
+  models and states the People's Speech terms; its licence line carves the
+  label files out; the pins table gains the learned committer's row,
+  pyarrow 25.0.1 and lightgbm 4.7.0 (pip list in ~/.venvs/twl-learn, read
+  by hand).
+- THE DRY RUN (release_bundle.py --dry-run --allow-dirty, the tree dirty
+  with this commit's and the previous entry's files): "INCLUDED 2,473
+  files 1,850,107,578 B 1850.1 MB", among them "101 files 957,180,842 B
+  957.2 MB results/raw/commit_labels/" and "265 files 249,046,259 B 249.0
+  MB results/raw/step2/"; "results/raw paths other than run directories:
+  45, archived 41, audio_withheld 3, missing 1"; "SECRET SCAN 2239 text
+  files, 0 hits"; "would build: no problems". Its one warning, p4num's
+  "results/raw/reactive/reactive- is missing", comes from p4_rescore.py's
+  RAW prefix literal in the static scan and is not this change's (round
+  112). The clean-tree dry run follows the commit.
+- THE CLEAN RE-RUN of the reproduction check (round 113's finding 1; the
+  previous entry): src/scripts/claim_repro_check.py with the same
+  arguments on the clean build c74cc86 (git status empty, read by hand;
+  this commit's files stashed), log
+  results/raw/run_logs/20261203_claim_repro_clean/repro.log. Its header
+  gives RESULTS.md's sha256 as 928ab236..., the same as the dirty run's;
+  its last line: "REPRODUCTION: 25 of 25 claim lines identical to their
+  recorded log lines; 0 differ".
+- THE RUN SKILL: launching as a user unit (since 3b05cd8); the box routine
+  before every measured run's smoke, real-clock or not: twl-llama stopped,
+  the swap routine, and fwupd-refresh.timer and fwupd.service masked by
+  Ali (sudo systemctl mask --now), unmasked after the checks; the fence
+  check (since f6f2ac8), its system-journal read now expecting no fwupd
+  line. The fence rule itself is Ali's standing rule (3d493e0), which the
+  skill quotes.
+- THE RELEASE SKILL: its LABEL FILES bullet records HARDEN 4; stating the
+  People's Speech terms follows from that bullet's licence note, not from
+  Ali's wording.
+
+Reviewed before commit (rounds 112 and 113: 23 findings, 23 resolved).

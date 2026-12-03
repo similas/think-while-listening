@@ -56,7 +56,9 @@ INVARIANTS
 
 WHAT A CLAIM READS comes from two places, kept apart in the manifest. "runs" and
 "inputs" are the results/raw paths in Source.args, the scorer's own command
-line: authoritative, and a missing one fails the build. "named_in_scorer" is a
+line, and in Source.reads, the paths its inputs' headers and model manifests
+name (a run's model file, a model's lineage of label streams): authoritative,
+and a missing one fails the build. "named_in_scorer" is a
 static scan of the scorer file's string literals (docstrings skipped, imports
 not followed) for run ids and results/raw paths, globs expanded against the
 archive. It is the only trace of the scorers that take no arguments and
@@ -579,7 +581,9 @@ def resolve(
             problems.append(f"{who}: scorer {script.relative_to(repo)} not found")
             continue
         on_cmd = tuple(
-            a for a in src.args if a.startswith(f"{RAW_ARC}/") and not a.startswith(REACTIVE_ARC)
+            a
+            for a in (*src.args, *getattr(src, "reads", ()))
+            if a.startswith(f"{RAW_ARC}/") and not a.startswith(REACTIVE_ARC)
         )
         named_runs, named_paths = scorer_references(script, plan.reactive_on_disk)
         refs[key] = SourceRefs(
@@ -607,8 +611,13 @@ def resolve(
             if st.state in ("archived", "not_redistributed", "audio_withheld"):
                 continue
             what = f"{path} is {st.state} {st.detail}".rstrip()
-            if path in r.inputs:
+            if path in sources[key].args:
                 problems.append(f"{who}: {what}; it is on the scorer's command line")
+            elif path in r.inputs:
+                problems.append(
+                    f"{who}: {what}; the scorer reads it through an input's header, a model "
+                    "manifest or a default argument (Source.reads)"
+                )
             else:
                 warnings.append(f"{who}: {what}; it is named in src/scripts/{sources[key].script}")
     return Resolution(refs, runs, inputs, tuple(problems), tuple(warnings))
@@ -919,8 +928,10 @@ def make_manifest(
         },
         # Chosen by the author before upload; the deposit is not published without it.
         "license": (
-            "Logs and data: CC BY 4.0. Code: MIT (the repository's LICENSE). "
-            "Author's decision, 2026-11-18."
+            "Logs and data: CC BY 4.0 (the author's decision, 2026-11-18), except the "
+            "label files derived from People's Speech, which carry its terms (CC BY-SA "
+            "and CC BY); their basis is under the author's review. Code: MIT (the "
+            "repository's LICENSE)."
         ),
         "dataset_text": (
             "Withheld: all audio, nothing else. Included: the recognizer's transcripts and "
@@ -929,8 +940,14 @@ def make_manifest(
             "arXiv:2505.15000) takes its multi-step items from SVAMP and GSM8K, its "
             "single-step items from AddSub, SingleOp and SVAMP, and its arithmetic items "
             "from Timers and Such. The licence basis for redistributing that text is under "
-            "the author's review, and a licence request to the Spoken-MQA authors is open; "
-            "the deposit is not published until both are settled."
+            "the author's review, and a licence request to the Spoken-MQA authors is open. "
+            "Included too: the learned committer's label files (results/raw/commit_labels: "
+            "per-word recognizer text, timings and labels, no audio), derived from "
+            "LibriSpeech test-clean and test-other (CC BY 4.0), People's Speech (CC BY-SA "
+            "and CC BY) and the Spoken-MQA items; its closed loops and its models "
+            "(results/raw/step2). The People's Speech-derived files' licence basis is under "
+            "the author's review too. The deposit is not published until all three are "
+            "answered."
         ),
         "builder": {
             "script": "src/scripts/release_bundle.py",
@@ -941,8 +958,11 @@ def make_manifest(
         "usage": (
             "Extract the archive at the root of a checkout of git.commit; then "
             "`sha256sum -c --ignore-missing SHA256SUMS` verifies every member, and each "
-            "claim's command runs from that root with PYTHONPATH=src. 'runs' and 'inputs' "
-            "are the results/raw paths on the scorer's command line; 'named_in_scorer' is a "
+            "claim's command runs from that root with PYTHONPATH=src; a command naming "
+            "~/.venvs/twl-learn needs that venv: the measurement stack plus pyarrow and "
+            "lightgbm, at the versions README.md pins. 'runs' and 'inputs' "
+            "are the results/raw paths on the scorer's command line, with those its run "
+            "headers and model manifests name (Source.reads); 'named_in_scorer' is a "
             "static scan of the scorer's string literals, indicative rather than "
             "authoritative. Files per run id are under 'runs_index', per path under "
             "'inputs_index'."

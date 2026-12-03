@@ -77,7 +77,22 @@ Only audio is withheld; the nightly backup's own repository is left out too.
 Everything else is included:
 - the recognizer's transcripts and the replies, which are the system's own
   output;
-- the Spoken-MQA item files, and the prefix-probe generations made from them.
+- the Spoken-MQA item files, and the prefix-probe generations made from them;
+- the learned committer's records: the label files
+  (`results/raw/commit_labels/`: step 1's labels and the on-policy streams of
+  each round), the closed loops (`results/raw/step2/*/closed_loop.jsonl`) and
+  the models (`results/raw/step2/*/models/*.txt`, LightGBM's text format, with
+  their manifests and held-out predictions). The manifest links each of the
+  thesis's committer claims to them, including the model files and label
+  streams its scorer reaches through run headers and model manifests.
+
+The committer's scorers run in `~/.venvs/twl-learn`: the measurement stack
+pinned below, plus `pyarrow` and `lightgbm` at the versions pinned there.
+Their commands in `RESULTS.md` and in the manifest name that interpreter.
+
+Label files derived from People's Speech carry its terms (CC BY-SA and CC BY),
+not CC BY 4.0 alone. Their licence basis for publication is under the
+author's review, beside the Spoken-MQA question below.
 
 The item text comes from Spoken-MQA (Wei et al. 2025, arXiv:2505.15000).
 Its sources are:
@@ -86,11 +101,13 @@ Its sources are:
 - arithmetic: Timers and Such.
 The licence basis for redistributing that text is under the author's review,
 and a licence request to the Spoken-MQA authors is open. The deposit is not
-published until both are settled. The scorers read a set's order from its item file
+published until these two and the label files' basis above are answered.
+The scorers read a set's order from its item file
 when the audio is absent, so every claim can be checked from the deposit
 alone.
 
-Licences: the logs and data are CC BY 4.0; the code is MIT
+Licences: the logs and data are CC BY 4.0, except the label files derived
+from People's Speech, which carry its terms (above); the code is MIT
 ([`LICENSE`](LICENSE)).
 
 ## Hardware and software pins
@@ -101,6 +118,7 @@ Licences: the logs and data are CC BY 4.0; the code is MIT
 | OS | JetPack 6.2.1 (L4T R36.4.4), power mode MAXN_SUPER, clocks pinned per run; desktop session usually running (the board is driven remotely), recorded per run and held equal across the arms of a comparison |
 | huge pages | THP enabled `always`, defrag `madvise` (recorded in run headers from 2026-09-16 11:52 onward) |
 | Python | 3.10.12; `pipecat-ai` 0.0.108, `faster-whisper` 1.2.1, `ctranslate2` 4.8.1, `onnxruntime` 1.23.2, `piper-tts` 1.6.0, `numpy` 2.2.6, `PyAudio` 0.2.14; scoring: `whisper-normalizer` 0.1.15 (with `more-itertools` 11.1.0 and `regex` 2026.9.10, installed `--no-deps`) |
+| learned committer | `~/.venvs/twl-learn`: the Python row's stack plus `pyarrow` 25.0.1 and `lightgbm` 4.7.0; the models are LightGBM's text format |
 | recognizer | Whisper `tiny` (hypotheses) and `base` (final), int8, 3 shared CPU cores |
 | language model | Gemma 4 E2B, 4-bit (`gemma-4-E2B-q4_0.gguf`, sha256 `fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634`), llama.cpp server build `b4d6c7d8f`, `--ctx-size 2048 --n-gpu-layers 99 --threads 3 --parallel 1 --cache-reuse 0 --reasoning off --reasoning-budget 0`, 3 CPU cores |
 | synthesizer | Piper `en_US-lessac-medium` (onnx sha256 `5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f`) |
