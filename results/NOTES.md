@@ -16599,3 +16599,117 @@ Figs. 1 and 3, ch6 Fig. 5, ch5 Fig. 4's grey band), with their chapters.
 
 Reviewed before commit (round 139: 10 findings, 10 resolved; round 140: 7
 findings, 7 resolved; round 141: 0 findings).
+
+## 2026-12-04 — DECISIONS on 6259b4c (Ali): item 9 by option (e), Fig. 1's n named, the committer's arc as written, U1 VOID, the DISCARDED and SMOKE runs marked, the llama-server stopped until v3; ITEM 9 APPLIED, the page is the CI compile's to measure
+
+Ali's message, copied by script from the session transcript:
+
+> 1 (e). 2 (a). 3 (a). 4 (b). 5 (b). 6 (b) — stop it until v3.
+> Finish item 9, confirm in CI that content ends on page 4, push the paper; then Chapter 2 with the glossary and notation table.
+
+The options are those of the report on 6259b4c (decisions 1 to 6). As read:
+1. (e): Fig. 3 (the overlap penalties) goes to the extended build; Fig. 2
+   (the occupancy tax) is redrawn one column wide; about 9 lines of the
+   short build's text are cut. Applied here.
+2. (a): paper Fig. 1's caption says that n counts the scored turns and that
+   the time to first audio uses those that logged both its ends. Applied
+   here.
+3. (a): Chapter 1's committer arc stays as committed in 6259b4c. No change.
+4. (b): run U1 (eecf2d, pass 1r) is VOID: make_tables marks it, and the
+   thesis's run-level memory figure (\ResidencyMem, source p1r_full, which
+   includes U1) is recomputed on the five compliant runs. Next commit.
+5. (b): the runs NOTES declares DISCARDED or SMOKE are marked, with the words
+   that declare them. Next commit.
+6. (b): the llama-server on port 8093 (twl-llama.service, a transient user
+   unit with Restart=no, started 2026-12-02 15:06:47) is stopped until v3.
+   Done by `systemctl --user stop twl-llama.service`; the last line of the
+   stop in the user journal, copied by script:
+
+       2026-12-04T10:37:57-0500 orin systemd[1243]: twl-llama.service: Consumed 14.937s CPU time.
+
+   `systemctl --user is-active` gives inactive and nothing listens on 8093.
+   make check's smoke test skips while the port is down. Its command line,
+   for v3's restart, copied by script from the journal's start line (the
+   loopback address written as <loopback>):
+
+       /usr/local/lib/ollama/llama-server --model
+           /home/ali/voice-companion/models/gemma-4-E2B-q4_0.gguf --host
+           <loopback> --port 8093 --ctx-size 2048 --n-gpu-layers 99 --threads 3
+           --parallel 1 --cache-reuse 0 --reasoning off --reasoning-budget 0
+
+ITEM 9, AS APPLIED (paper/main.tex, src/scripts/paper_figures.py):
+- FIG. 3 leaves the short build: \FigPenalties is no longer declared there,
+  and its one reference in the short text goes. Its three bars stay in the
+  short text, each with its n and interval: the draft still running at the
+  endpoint (\ThinkerOverlap), the draft that finished first
+  (\ThinkerFinished), and ungated partial decodes on the development set
+  (\PartialsDev). The extended build keeps the figure. The short build's
+  figures renumber: the window is Fig. 3 there and the listener Fig. 4.
+- FIG. 2 is a `figure` at column width, drawn 3.06 x 1.5 in (before: a
+  `figure*`, 6.25 x 1.5 in). The three panels keep their data; the
+  condition labels are one line each, one renamed ("CUDA context, no GPU
+  layers" becomes "LLM server, 0 GPU layers", beside "LLM server, no
+  CUDA"); panel titles replace the x labels; panel (a) shows each median
+  as a point with its interval, not as a bar (its axis does not start at
+  zero, so a bar's length would not encode the median; the old figure's
+  bars had the same fault), and gives n once in its title, all six being
+  equal (the code prints n beside each point otherwise). Its six printed
+  lines are unchanged (RESULTS.md quotes two of them, B and C'). The
+  caption keeps "one instrumented session" (all six runs come from it; it
+  is the second of the tax's two runs, the one that counted huge pages)
+  and no longer types the turn count ("32 turns per condition" before);
+  the figure prints it. Contribution (1) cites the figure, which the
+  short build declares in the Introduction. paper_figures.save() now
+  fails a figure whose drawn panel (title, labels, drawn ticks),
+  figure-level text or figure legend reaches past the figure's edge
+  (round 143 found panel (c)'s title cut at width ratios 1.4:1:1; at
+  1.3:1:1.1 it fits, and the guard rejects the 1.4:1:1 drawing; round 144
+  added the figure legends, which Figs. 4 and 5 use). All five paper
+  figures and the thesis's Chapter 1 figure pass it; the figures of
+  make_figures.py, which neither document includes, are not guarded.
+  src/tests/test_figure_guard.py (4 tests) flags an over-wide title, a
+  figure text and a figure legend past the edge, and passes a figure that
+  fits; without the legend check its legend test fails. Thesis Chapter 4
+  inputs the same file: its width there goes from \textwidth to
+  0.6\textwidth, so its text prints at about 8 pt and not at twice its
+  drawn size; ch4's caption still types "32 turns each", owed with that
+  chapter's rewrite.
+- FIG. 1's caption: "$n$ scored turns (the TTFA uses those that logged both
+  its ends)"; "reactive" dropped from "reactive pipeline without partial
+  decodes" to hold its length.
+- THE TEXT CUT, short build only, nothing removed that the short build does
+  not say elsewhere:
+  - the Introduction's first sentence no longer glosses the cascade
+    (the abstract's first sentence does);
+  - contribution (1) in fewer words; contribution (2) no longer describes
+    the gate and the freeze (the abstract and System do);
+  - Problem: the listener commits words from a small model's hypotheses
+    (System names LocalAgreement-2); "Neither D nor the endpoint is known in
+    advance" no longer goes on to say a rule must judge feasibility and
+    value (System gives both gates);
+  - System: "Every turn logs its stage times, decodes and power rails" goes;
+    the energy sentence in Results now says the energy is from the board's
+    power rails, and gains its n (\EnergyListenerN items, which the short
+    build did not give before);
+  - Results: the fallback gloss is shorter ("faults that fell back to small
+    pages"); the stale decodes' sentence is reworded, same numbers.
+  About 440 characters of text net, about 10 column lines at about 43
+  characters a line (estimate; a script's rough count of the diff, LaTeX
+  stripped, gives 395 with Fig. 1's longer caption counted in).
+- THE ARITHMETIC, an estimate (the 4c53723 entry's graphic heights, 12 pt
+  lines, 10 pt above a caption, 20 pt below a float): 6259b4c's probe put
+  Limitations' end on page 5 under Fig. 5, about 4 text lines plus Fig. 5's
+  2 x 17 lines, about 37 over. Fig. 3 out, about 17 lines; Fig. 2 from about
+  29 column lines (both columns) to about 16.5 (a five-line caption), about
+  12.5; the text, about 10; Fig. 1's caption, about 1 back. About 38 against
+  about 37: inside the estimate's error. The CI compile of this commit
+  measures it.
+- paper/INTERSPEECH_KIT_NOTES.md item 8 says which figures are `figure*`
+  now.
+
+NOT IN THIS COMMIT: decisions 4 (b) and 5 (b), next; the paper's Overleaf
+push, after the compile shows page 4.
+
+Reviewed before commit (round 142: 5 findings, 5 resolved; round 143: 1
+finding, 1 resolved; round 144: 1 finding, 1 resolved; round 145: 1
+finding, 1 resolved as the reviewer specified it).

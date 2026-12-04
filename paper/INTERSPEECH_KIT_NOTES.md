@@ -51,7 +51,10 @@ in the kit. Nothing here is a claim about the 2027 kit; it is a checklist.
 
 ## Body
 
-8. Figures 2 and 5 are `figure*` (full width), 1, 3 and 4 are `figure`. Each
+8. Fig. 5 is a `figure*` (full width); 1, 2, 3 and 4 are `figure`, and the short
+   build leaves out Fig. 3 (Ali's decision 1 (e), NOTES "2026-12-04 —
+   DECISIONS on 6259b4c (Ali)"), so its Figs. 3 and 4 are the extended
+   build's 4 and 5. Each
    is drawn at the width it prints in the current class (columns of 221 pt,
    text width 452 pt; paper_figures.py COLUMN_IN and TEXT_IN): redraw them at
    the kit's widths, which the TWL-LAYOUT log line gives once the class is
@@ -63,7 +66,8 @@ in the kit. Nothing here is a claim about the 2027 kit; it is a checklist.
    full-width floats at a page's top, within 0.7 of the text height, and a
    `figure*` never goes out before an earlier figure. The short build
    declares the allocator table with Fig. 2 in the Introduction, where it is
-   first cited, and Fig. 5 after Fig. 4 in Results. Check the kit's float
+   first cited, and the listener's `figure*` after the window's figure in
+   Results. Check the kit's float
    placement rules and caption style (caption above or below tables).
 9. Section numbering and `\subsection` depth: the extended build's Results
    section has ten subsections; the short build uses run-in bold heads and no

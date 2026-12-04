@@ -114,7 +114,37 @@ def mean_ci(v: list[float], reps: int = 4000, seed: int = 0) -> tuple[float, flo
 PRINT_ONLY = False  # --print-only: report the plotted values, write no file
 
 
+def clipped(fig: Any) -> list[str]:
+    """The panels, figure-level texts and figure legends drawn even partly outside the figure: a
+    title, label or tick label the canvas cuts off (round 143 found Fig. 2's panel (c)
+    title cut). A panel's tight box counts only what is drawn, so ticks outside the
+    axis limits, which matplotlib keeps but does not draw, do not count."""
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    box = fig.bbox
+
+    def out_of(e: Any) -> bool:
+        return (
+            e.x0 < box.x0 - 0.5 or e.y0 < box.y0 - 0.5 or e.x1 > box.x1 + 0.5 or e.y1 > box.y1 + 0.5
+        )
+
+    cut = []
+    for k, ax in enumerate(fig.axes):
+        if ax.get_visible() and out_of(ax.get_tightbbox(renderer)):
+            cut.append(f"panel {k} ({ax.get_title()!r})")
+    for t in fig.texts:
+        if t.get_visible() and t.get_text().strip() and out_of(t.get_window_extent(renderer)):
+            cut.append(repr(t.get_text()))
+    for lg in fig.legends:  # fig.legend(): in neither fig.axes nor fig.texts (round 144)
+        if lg.get_visible() and out_of(lg.get_window_extent(renderer)):
+            cut.append("figure legend")
+    return cut
+
+
 def save(fig: Any, out: Path, name: str) -> None:
+    cut = clipped(fig)
+    if cut:
+        raise RuntimeError(f"{name}: text outside the figure: {', '.join(cut)}")
     if PRINT_ONLY:
         plt.close(fig)
         return
@@ -292,12 +322,14 @@ FIG2_CONDITIONS = (
 
 
 # The conditions as the paper names them; the labels above stay as the registry quotes them.
+# Short: the figure prints one column wide (Ali's decision 1 (e), NOTES
+# "2026-12-04 -- DECISIONS on 6259b4c (Ali)").
 FIG2_DISPLAY = {
     "B: recognizer alone": "recognizer alone",
     "C': inert ballast": "inert ballast",
     "C''b: llama, no CUDA": "LLM server, no CUDA",
     "C: llama idle": "LLM server idle",
-    "C''a: CUDA ctx, ngl 0": "CUDA context, no GPU layers",
+    "C''a: CUDA ctx, ngl 0": "LLM server, 0 GPU layers",
     "D: full pipeline": "full pipeline",
 }
 
@@ -332,25 +364,46 @@ def fig2(out: Path) -> None:
             f"  Fig2 {label}: STT final {r[1]:.0f} ms [{r[2][0]:.0f}, {r[2][1]:.0f}] n={r[5]}; "
             f"thp_fault_fallback {r[3]:.0f}/decode; AnonHugePages {r[4]:.0f} MB; run {run}"
         )
-    fig, axes = plt.subplots(1, 3, figsize=(TEXT_IN, 1.5), sharey=True)
+    fig, axes = plt.subplots(
+        1, 3, figsize=(COLUMN_IN, 1.5), sharey=True, gridspec_kw={"width_ratios": [1.3, 1, 1.1]}
+    )
     y = list(range(len(rows)))[::-1]  # the recognizer alone on top
     colors = [OKABE[2]] + [OKABE[5]] * (len(rows) - 1)
-    meds = [r[1] for r in rows]
-    err = [[r[1] - r[2][0] for r in rows], [r[2][1] - r[1] for r in rows]]
-    axes[0].barh(y, meds, xerr=err, color=colors, capsize=2, height=0.7)
-    axes[0].set_xlim(min(meds) * 0.85, max(r[2][1] for r in rows) * 1.12)
-    axes[0].set_xlabel("final decode, median ms (95% CI)")
-    axes[0].set_title("(a) final decode")
+    # Points with intervals, not bars: the axis does not start at zero, so a bar's
+    # length would not encode the median (round 142).
+    for yy, r, c in zip(y, rows, colors, strict=True):
+        axes[0].errorbar(
+            r[1],
+            yy,
+            xerr=[[r[1] - r[2][0]], [r[2][1] - r[1]]],
+            fmt="o",
+            ms=3,
+            color=c,
+            elinewidth=0.8,
+            capsize=1.5,
+        )
+    lo, hi = min(r[2][0] for r in rows), max(r[2][1] for r in rows)
+    pad = 0.1 * (hi - lo)
+    axes[0].set_xlim(lo - pad, hi + pad)
+    axes[0].set_ylim(-0.6, len(rows) - 0.4)
+    axes[0].set_xticks([1500, 2000])
+    ns = {r[5] for r in rows}
+    # n once in the title when every condition has the same; otherwise beside each point
+    n_title = f"; n={ns.pop()}" if len(ns) == 1 else ""
+    axes[0].set_title(f"(a) final decode\n(median, ms{n_title})", fontsize=6)
+    if not n_title:
+        for yy, r in zip(y, rows, strict=True):
+            axes[0].text(r[2][1], yy, f" n={r[5]}", ha="left", va="center", fontsize=5.5)
     axes[1].barh(y, [r[4] for r in rows], color=colors, height=0.7)
-    axes[1].set_xlabel("huge pages held (MB)")
-    axes[1].set_title("(b) huge pages held")
+    axes[1].set_xticks([0, 200])
+    axes[1].set_title("(b) huge pages\nheld (MB)", fontsize=6)
     axes[2].barh(y, [r[3] for r in rows], color=colors, height=0.7)
-    axes[2].set_xlabel("fallbacks per decode")
-    axes[2].set_title("(c) fault fallbacks")
-    axes[0].set_yticks(y, [FIG2_DISPLAY[r[0]] for r in rows])
-    for yy, r in zip(y, rows, strict=True):
-        axes[0].text(r[2][1], yy, f" n={r[5]}", ha="left", va="center", fontsize=7)
-    fig.tight_layout(pad=0.3, w_pad=0.8)
+    axes[2].set_xticks([0, 200])
+    axes[2].set_title("(c) fallbacks\nper decode", fontsize=6)
+    axes[0].set_yticks(y, [FIG2_DISPLAY[r[0]] for r in rows], fontsize=6)
+    for ax in axes:
+        ax.tick_params(axis="x", labelsize=6.5, pad=1.5)
+    fig.tight_layout(pad=0.2, w_pad=0.7)
     save(fig, out, "paper_fig2_occupancy_tax")
 
 
