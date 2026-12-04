@@ -16093,3 +16093,78 @@ layout, redraws the figures at the size they print.
 Reviewed before commit (round 124: 10 findings, 10 resolved; round 125:
 7 findings, 6 resolved, the figures' text size deferred as above; round
 126: 2 findings, 1 resolved, Fig. 4's labels deferred with the figures).
+
+## 2026-12-03 — DECISIONS on d7b91a4 (Ali): item 9 by the PDF's numbering, at four pages of content in the current class; the nominal cell kept; pass 9's rows marked; v3's prompt and dedup as whisper_streaming's; §4 kept; the figures drawn at the size they print
+
+Ali's answers to the report on d7b91a4 (its decisions 1-7), verbatim:
+
+> 1 (a). 2 (a). 3 (a). 4 (b). 5 (b). 6 (a). 7 (a).
+> Item 9 now; target 4 pages of content in the current class as the proxy until the 2027 kit exists. Push, then the thesis from Chapter 1.
+
+READINGS (each applied as stated; say if one is wrong):
+
+1. (a), ITEM 9 BY THE PDF'S NUMBERING. The two tables that move to the
+   extended build are the PDF's Table 2, "where to speculate"
+   (generated/table1.tex, tab:where), and Table 3, the ledger summary
+   (generated/table3_summary.tex, tab:ledger). The allocator's decisions
+   (generated/table2.tex, tab:allocator), which contribution 3 cites, stay.
+   The rest of item 9 ("one paragraph each for the tax, the overlap
+   penalties, Fig. 4 and the gated listener; the planner two sentences",
+   2026-12-03, "DECISIONS on e0393bb (Ali)") is read as: the overlap
+   penalties' paragraph carries the thinker's penalty, the listener's c and
+   the freeze; the Fig. 4 paragraph carries the allocator's decisions and the
+   thinker's case of item 7; the gated listener's paragraph carries its
+   accuracy, the energy sentence of item 6 and the ungated comparison.
+2. THE TARGET, "4 pages of content in the current class": the build with
+   \extendedfalse, in the article class main.tex uses now, from the title to
+   the end of Limitations, floats included, ends on page 4 or earlier. The
+   +2 pages carry the references and the two statements after them
+   (INTERSPEECH_KIT_NOTES.md item 12, main.tex's comment at the
+   bibliography). The acknowledgments are counted in the +2 as this proxy's
+   assumption, until the kit answers item 13. The two \pendingpassnine boxes,
+   Ali's, count as they print, as stand-ins for their final text. Item 9 adds
+   to main.tex a \typeout of the page on which Limitations ends and of the
+   page of every float in the short build; the CI log then carries them, and
+   the page is read from it by script. Now, d7b91a4's CI log ships page 8
+   before main.bbl opens, so the content runs past page 8 and ends on page 9
+   at most. Meeting the target shortens sections item 9 does not name: the
+   Introduction, Related work, Problem, System, Setup and Limitations, beside
+   its named cuts. That item 9's cuts alone would not reach four pages is an
+   estimate (about 690 words of body text per page in this class, read by
+   hand from d7b91a4's text and the logged page), not a compile. The
+   extended build keeps every paragraph it has now (\ifextended long \else
+   short \fi), so nothing leaves the record. Say if the target is not meant
+   to reach the unnamed sections.
+3. 2 (a): the nominal 3.7 V cell and "turns per ampere-hour" stay. No change.
+4. 3 (a): make_tables marks the runs that NOTES declares VOID or TEST, in
+   phase1.md and reactive_runs.csv. The runs and the NOTES entry that
+   declares each are listed in the code, with a test that each entry's
+   heading is in NOTES and names its run. Done after item 9's push, before
+   the thesis's Chapter 1, so the thesis's `make results` stops adding the
+   unmarked rows.
+5. 4 (b) and 5 (b): v3's prompt is the committed text before the decode
+   start, close to whisper_streaming's prompt(); v3 drops the first new words
+   that repeat the last 1 to 5 committed ones when the first of them starts
+   within 1 s of the committed end (whisper_streaming's dedup). Both amend the
+   v3 pilot as specified on 2026-12-03, and are applied when v3 starts, stage
+   (3) of the order. No v3 code changes now.
+6. 6 (a): CLAUDE.md §4's exception for .github/workflows/compile.yml stays as
+   worded.
+7. 7 (a): each figure is drawn at the width it prints in the current class
+   (article, a4paper, 10pt, twocolumn: text width 452 pt, columns of 221 pt
+   with a 10 pt gap, from LaTeX's classes.dtx; item 9's \typeout adds both
+   to the log), with text of 7-8 pt. Figs. 1, 3 and 4 are drawn 3.06 in wide; the
+   report's "about 3.4 in" (from the reviewer's round 125) is wrong for this
+   class and is not used. Figs. 2 and 5 are drawn 6.25 in wide and included
+   at \textwidth, not 0.9\textwidth, so they too print at scale 1.
+   NOT IN 7 (a), PROPOSED WITH IT: the titles drawn inside the figures go,
+   since the captions carry them and "Fig 3." is the wrong number in the
+   thesis. Say if not.
+   The thesis includes the same files, in ch4_cost.tex (Figs. 1, 2 and 3),
+   ch5_value.tex (Fig. 4) and ch6_allocator.tex (Fig. 5), at \textwidth or
+   0.85\textwidth of a 6.5 in text block. Until the rewrite reaches those
+   chapters and sets their widths, a column figure prints there 1.8 to 2.1
+   times its drawn size, its text at about 13-17 pt.
+
+Reviewed before commit (round 129: 7 findings, 7 resolved; round 130: 2
+findings, 2 resolved).
