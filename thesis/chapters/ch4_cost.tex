@@ -126,9 +126,12 @@ and what the first attempts got wrong.
 
 Keeping the second recognizer resident costs no detectable TTFA: \ResidencyTTFA,
 against the same pipeline with the partial engine never built. That headline
-drops one repetition run during a breach of the fence. With it, the full pass
-gives \ResidencyFull, the same reading. An idle resident engine adds +\ResidencyMem\,MB of agent memory at
-run level (range \ResidencyMemRange\,MB over run pairs). The decoding
+drops one repetition run, made during a breach of the fence and declared
+VOID. As a sensitivity, the full pass with it gives \ResidencyFull; that
+interval also spans zero. An idle resident engine adds +\ResidencyMem\,MB of
+agent memory at run level, the median of run medians over the compliant runs
+(\ResidencyMemRunsRes{} runs with the engine resident, \ResidencyMemRunsUnl{}
+with it unloaded; range \ResidencyMemRange\,MB over run pairs). The decoding
 hypothesis worker, a separate process, holds \WorkerPSS\,MB at spawn.
 
 The residency result rules out one explanation of a cross-date drift in

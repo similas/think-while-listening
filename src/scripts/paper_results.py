@@ -131,8 +131,11 @@ def table1_rows() -> list[tuple[str, str, str]]:
             + grab("worker_memory", r"pool spawn median (-?[0-9.]+ MB)")
             + " lower (at spawn). Keeping an idle second recognizer resident: "
             + grab("residency_memory", r"medians\): (\+[0-9.]+ MB)")
-            + " RSS, "
-            + grab("residency_memory", r"(n=\d+/\d+ runs)")
+            + " RSS, n="
+            + grab("residency_memory", r"n=(\d+)/\d+ runs")
+            + " resident and "
+            + grab("residency_memory", r"n=\d+/(\d+) runs")
+            + " unloaded runs"
             + ", no detectable TTFA cost "
             + grab("residency", r"(\+[0-9.]+ ms \[[^\]]+\] n=\d+)"),
             "no second model: drafts run in the reply model's single slot (one parallel slot, "
@@ -633,7 +636,9 @@ NUMBERS: tuple[tuple[str, str, str], ...] = (
     ("WorkerN", "worker_memory", r"n=(\d+) spawns"),
     ("ResidencyN", "residency", r"n=(\d+)"),
     ("ResidencyFullN", "residency_full", r"n=(\d+)"),
-    ("ResidencyMemRuns", "residency_memory", r"n=(\d+/\d+) runs"),
+    # resident (NOPARTIAL) and unloaded runs: unequal since U1 is VOID (decision 4 (b))
+    ("ResidencyMemRunsRes", "residency_memory", r"n=(\d+)/\d+ runs"),
+    ("ResidencyMemRunsUnl", "residency_memory", r"n=\d+/(\d+) runs"),
     ("PartialsDevN", "listener_intervention", r"n=(\d+)"),
     ("ThinkerFinished", "thinker_finished", r"endpoint: (\+[0-9.]+ ms \[[^\]]+\])"),
     ("ThinkerFinishedN", "thinker_finished", r"n=(\d+)"),

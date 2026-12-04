@@ -409,15 +409,15 @@ PAIRED TTFA, NOPARTIAL - UNLOADED: +1.8 ms [-30.3, +37.0] n=16
 - NOTES: "2026-10-13 — CORRECTION to "PASS 1r SCORED" (reviewer, 4 findings)" (57489b6 2026-10-13)
 - caveat: Fence-compliant headline (rep U1 dropped); full pass +12.1 [-31.1, +39.1].
 
-### Memory of the resident, never-decoding tiny engine, run level (pass 1r, full pass)
+### Memory of the resident, never-decoding tiny engine, run level (pass 1r, U1 dropped)
 
 ```
-RUN-LEVEL agent RSS delta (median of run medians): +19.1 MB, range over run pairs +14.0 to +43.1 MB, n=3/3 runs
+RUN-LEVEL agent RSS delta (median of run medians): +25.1 MB, range over run pairs +14.0 to +43.1 MB, n=3/2 runs
 ```
 
-- command: `src/scripts/p1r_score.py` with the 6 runs below
-- runs: reactive-20261013-124828-eecf2d, reactive-20261013-125053-6884cf, reactive-20261013-125318-3e3ca7, reactive-20261013-125544-291019, reactive-20261013-125815-414699, reactive-20261013-130040-def96a
-- NOTES: "2026-10-13 — CORRECTION to "PASS 1r SCORED" (reviewer, 4 findings)" (57489b6 2026-10-13)
+- command: `src/scripts/p1r_score.py` with the 5 runs below
+- runs: reactive-20261013-125053-6884cf, reactive-20261013-125318-3e3ca7, reactive-20261013-125544-291019, reactive-20261013-125815-414699, reactive-20261013-130040-def96a
+- NOTES: "2026-12-04 — DECISIONS on 6259b4c (Ali): item 9 by option (e), Fig. 1's n named, the committer's arc as written, U1 VOID, the DISCARDED and SMOKE runs marked, the llama-server stopped until v3; ITEM 9 APPLIED, the page is the CI compile's to measure" (114292d 2026-12-04)
 - caveat: Idle, never-decoding tiny engine: isolates residency, not the two-engine design's live memory (~+121 MB, not re-measured).
 
 ### The listener's live memory: the decoding hypothesis worker process at spawn

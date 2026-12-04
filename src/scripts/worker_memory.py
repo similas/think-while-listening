@@ -1,7 +1,8 @@
 """The listener's live memory: the hypothesis worker process (tiny, decoding),
 as logged at spawn in pass 2k's STOP runs.
 
-Pass 1r measured the RESIDENT, NEVER-DECODING tiny engine (+19.1 MB run level);
+Pass 1r measured the RESIDENT, NEVER-DECODING tiny engine (RESULTS.md, "Memory of
+the resident, never-decoding tiny engine, run level");
 the 2026-10-13 1r correction says that is not the two-engine design's memory.
 The design's worker is a separate process, and the harness logs its PSS and RSS
 when it is ready and the drop in MemAvailable across the pool spawn. Written

@@ -16782,3 +16782,93 @@ THIS COMMIT, a compaction that drops no claim, number or qualifier:
 
 Reviewed before commit (round 146: 3 findings, 3 resolved; round 147:
 0 findings).
+
+## 2026-12-04 — DECISIONS 4 (b) AND 5 (b) APPLIED: pass 1r's U1 marked and dropped from the residency memory, the DISCARDED and SMOKE runs marked
+
+Ali's decisions 4 (b) and 5 (b) of the entry "2026-12-04 — DECISIONS on
+6259b4c (Ali)" (its heading in full is in src/twl/run_status.py), as applied:
+
+4 (b), PASS 1r'S REP U1 (reactive-20261013-124828-eecf2d) IS VOID.
+- The tables mark it: results/tables/phase1.md and reactive_runs.csv carry
+  "(VOID)" after its id, through src/twl/run_status.py, whose entry names
+  the decisions entry above as the one that declares it. The entry
+  "DECISION 3 (a) APPLIED" (3eda419) left the run standing until a decision;
+  this is that decision.
+- The residency memory is recomputed on the five compliant runs.
+  src/scripts/paper_sources.py's residency_memory now reads pass 1r without
+  U1 (source "p1r", as the residency TTFA headline already did), and
+  pop_p1r_score.py's memory reading takes the same five runs. RESULTS.md,
+  copied by script, old and new:
+
+    old: RUN-LEVEL agent RSS delta (median of run medians): +19.1 MB, range over run pairs +14.0 to +43.1 MB, n=3/3 runs
+    new: RUN-LEVEL agent RSS delta (median of run medians): +25.1 MB, range over run pairs +14.0 to +43.1 MB, n=3/2 runs
+
+  ResidencyMem changes in paper/ and thesis/generated/numbers.tex, and
+  with it in the slides (presentation/main.tex reads paper/generated) and
+  in Table 1's Memory row (paper and thesis generated/table1.tex, and
+  results/tables/paper_table1_where_to_speculate.md); the range over run
+  pairs is the same. The arms are now unequal, so "n=3/2" no longer says
+  which arm has two: ResidencyMemRuns gives way to ResidencyMemRunsRes and
+  ResidencyMemRunsUnl (resident and unloaded), and Table 1 reads "n=3
+  resident and 2 unloaded runs". Table 1 is input only in the extended
+  paper, so the short build's page is unchanged. Thesis Chapter 4 now says
+  the dropped run was declared VOID and that the memory reading is the
+  median of run medians over the compliant runs.
+- The claim's NOTES pointer (paper_sources.py, residency_memory) now names
+  the DECISIONS entry above, which orders the five-run reading; the
+  2026-10-13 entry it named before gives the six-run +19.1 MB.
+  pop_p1r_score.py's --verify checks the memory line against the five-run
+  population (it checked the six-run one, which the claim no longer uses),
+  and worker_memory.py's docstring no longer types the old number.
+- KEPT, for Ali's call: the residency TTFA's full-pass sensitivity,
+  ResidencyFull (all six runs, U1 included). Chapter 4 called it "the same
+  reading"; it now says "As a sensitivity, the full pass with it gives
+  ResidencyFull; that interval also spans zero", and the slide "full pass
+  with the VOID run". Decision 4 (b) names the tables and the memory
+  number, not this sensitivity.
+
+5 (b), THE DISCARDED AND SMOKE RUNS ARE MARKED with the words of the
+entries that declare them. src/twl/run_status.py's statuses are now VOID,
+TEST, DISCARDED and SMOKE; src/tests/test_run_status.py checks each entry
+against NOTES (its heading whole, the words naming the run and the words
+stating its status within the given number of lines) and that pass 1's
+table holds the day's four DISCARDED and three VOID runs at their places.
+The runs and the words, copied by script from run_status.py:
+
+    reactive-20261001-133232-0a4f19  DISCARDED: named as "sixteen     rep1  OK     16 turns", declared as "are DISCARDED"
+        in "2026-10-01 — PASS 1 VOID (3 runs). The cause is a VAD split, and the invariant was wrong"
+    reactive-20261001-133522-28b694  DISCARDED: named as "short_digit rep1  OK     20 turns", declared as "are DISCARDED"
+        in "2026-10-01 — PASS 1 VOID (3 runs). The cause is a VAD split, and the invariant was wrong"
+    reactive-20261001-134429-3347a9  DISCARDED: named as "sixteen     rep2  OK", declared as "are DISCARDED"
+        in "2026-10-01 — PASS 1 VOID (3 runs). The cause is a VAD split, and the invariant was wrong"
+    reactive-20261001-134642-6b7c5d  DISCARDED: named as "short_digit rep2  OK", declared as "are DISCARDED"
+        in "2026-10-01 — PASS 1 VOID (3 runs). The cause is a VAD split, and the invariant was wrong"
+    reactive-20261007-184113-660b26  SMOKE: named as "660b26", declared as "SMOKES, MECHANICS ONLY"
+        in "2026-10-07 — P9b final attempt: BUILD GREEN. Awaiting the A2 decision before the run"
+    reactive-20261007-184248-33b737  SMOKE: named as "33b737", declared as "SMOKES, MECHANICS ONLY"
+        in "2026-10-07 — P9b final attempt: BUILD GREEN. Awaiting the A2 decision before the run"
+    reactive-20261007-184410-4c830a  SMOKE: named as "4c830a", declared as "SMOKES, MECHANICS ONLY"
+        in "2026-10-07 — P9b final attempt: BUILD GREEN. Awaiting the A2 decision before the run"
+    reactive-20261013-124828-eecf2d  VOID: named as "run U1 (eecf2d, pass 1r) is VOID", declared as "is VOID"
+        in "2026-12-04 — DECISIONS on 6259b4c (Ali): item 9 by option..."
+
+NOT MARKED, for Ali's call: two runs of 2026-10-07 in the same table that
+no NOTES entry names, reactive-20261007-184012-8db855 (0 turns) and
+reactive-20261007-185947-4f614e (6 turns, the smoke runs' shape). Marking
+a run needs words in NOTES that declare it; these have none. The other
+unmarked runs stand as "DECISION 3 (a) APPLIED" (3eda419) lists them under
+NOT MARKED, among them pass 1's hand-halted multi_step rep2, ce0937, to
+which the declaring entry gives no status.
+
+A test now pins the entries of the two other headings as well:
+P9B_SMOKES's are exactly the three smokes, SMOKE, and the DECISIONS
+entry's exactly eecf2d, VOID (round 148 found that removing a smoke's
+entry passed every test).
+
+make_tables' legend now reads "A run that NOTES declares VOID, TEST,
+DISCARDED or SMOKE carries it after its id". The registry was re-run
+(paper_results.py, exit 0); retractions.tex gains the decisions entry,
+whose heading carries VOID.
+
+Reviewed before commit (round 148: 7 findings, 7 resolved; round 149:
+0 findings).

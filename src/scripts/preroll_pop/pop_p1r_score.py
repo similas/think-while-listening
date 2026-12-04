@@ -12,12 +12,13 @@ same pattern): p1r_score.py:102-104 -> p2k.item_medians(runs) then p2k.paired(me
   arms (p2k_score.py:178-189). Key = scored turns, both arms, whose item is paired.
   No warmup/washout test (no run here has either flag set).
 
-residency_memory (source p1r_full, pattern r"^RUN-LEVEL agent RSS delta"):
+residency_memory (source p1r since Ali's decision 4 (b) on 6259b4c, U1 VOID; p1r_full
+before; pattern r"^RUN-LEVEL agent RSS delta"):
   p1r_score.py:81-100. A WHOLE-RUN quantity: per run, the median of rss_before_mb over
   EVERY turn_record with a numeric rss_before_mb (no validity / item filter, and no
   "> 0" test here, unlike :69), kept if the run also has >= 1 numeric mem_available_mb;
   then median of run medians per arm, n = runs per arm. Key = every turn_record of the
-  six runs with a numeric rss_before_mb; the unit is the run.
+  five runs with a numeric rss_before_mb; the unit is the run.
 """
 
 from __future__ import annotations
@@ -86,12 +87,12 @@ def population() -> dict[str, set[tuple[str, int]]]:
     return {
         "residency": _paired("p1r")[0],
         "residency_full": _paired("p1r_full")[0],
-        "residency_memory": _memory("p1r_full")[0],
+        "residency_memory": _memory("p1r")[0],
     }
 
 
 def units() -> dict[str, str]:
-    mem = _memory("p1r_full")[1]
+    mem = _memory("p1r")[1]
     return {
         "residency": f"n={len(_paired('p1r')[1])} paired items",
         "residency_full": f"n={len(_paired('p1r_full')[1])} paired items",
@@ -103,7 +104,7 @@ def verify() -> None:
     for source, pat in (
         ("p1r", r"^PAIRED TTFA"),
         ("p1r_full", r"^PAIRED TTFA"),
-        ("p1r_full", r"^RUN-LEVEL agent RSS delta"),
+        ("p1r", r"^RUN-LEVEL agent RSS delta"),
     ):
         src = ps.SOURCES[source]
         out = subprocess.run(

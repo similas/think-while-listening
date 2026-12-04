@@ -15,7 +15,7 @@ cold step-0 prefills: n=60, median 115.5 ms
 
 ## REACTIVE runs
 
-A run that NOTES declares VOID or TEST carries it after its id (src/twl/run_status.py names the entry).
+A run that NOTES declares VOID, TEST, DISCARDED or SMOKE carries it after its id (src/twl/run_status.py names the entry).
 
 | run | turns | invalid | vad user stopped med ms | stt final med ms | llm first token med ms | llm done med ms | tts first audio med ms | audio out first med ms | TTFA med ms | TTFA p95 ms |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -224,12 +224,12 @@ A run that NOTES declares VOID or TEST carries it after its id (src/twl/run_stat
 | reactive-20260922-121855-5cd956 (VOID) | 94 | 8 (unfinished_turn x8) | 11912 | 3085 | 3427 | 4419 | 4373 | 4376 | 5405 [3939,6283] | 7361 |
 | reactive-20260922-130314-6a8b26 (VOID) | 16 | 1 (turn_timeout x1) | 12821 | 4281 | 4603 | 5557 | 5776 | 5777 | 5576 [4533,6249] | 6732 |
 | reactive-20260923-155717-5fa1a8 | 32 | 0 | 1820 | 3733 | 3962 | 4803 | 4630 | 4630 | 3646 [3478,3925] | 4225 |
-| reactive-20261001-133232-0a4f19 | 16 | 0 | 1832 | 3890 | 4133 | 5038 | 4750 | 4752 | 3718 [3600,3949] | 4177 |
-| reactive-20261001-133522-28b694 | 20 | 0 | 3829 | 5603 | 5852 | 6462 | 6717 | 6718 | 3807 [3730,3900] | 4041 |
+| reactive-20261001-133232-0a4f19 (DISCARDED) | 16 | 0 | 1832 | 3890 | 4133 | 5038 | 4750 | 4752 | 3718 [3600,3949] | 4177 |
+| reactive-20261001-133522-28b694 (DISCARDED) | 20 | 0 | 3829 | 5603 | 5852 | 6462 | 6717 | 6718 | 3807 [3730,3900] | 4041 |
 | reactive-20261001-133850-60eec5 (VOID) | 3 | 1 (unfinished_turn x1) | 3851 | 4278 | 4573 | 5211 | 5797 | 5798 | 2747 [1367,4127] | 3989 |
 | reactive-20261001-133918-c86109 (VOID) | 16 | 1 (unfinished_turn x1) | 13569 | 15224 | 15435 | 16467 | 16021 | 16022 | 4248 [3974,4577] | 5737 |
-| reactive-20261001-134429-3347a9 | 16 | 0 | 1832 | 4068 | 4261 | 5163 | 4883 | 4883 | 3737 [3415,3954] | 4383 |
-| reactive-20261001-134642-6b7c5d | 20 | 0 | 3831 | 5566 | 5798 | 6411 | 6729 | 6730 | 3699 [3340,3824] | 3957 |
+| reactive-20261001-134429-3347a9 (DISCARDED) | 16 | 0 | 1832 | 4068 | 4261 | 5163 | 4883 | 4883 | 3737 [3415,3954] | 4383 |
+| reactive-20261001-134642-6b7c5d (DISCARDED) | 20 | 0 | 3831 | 5566 | 5798 | 6411 | 6729 | 6730 | 3699 [3340,3824] | 3957 |
 | reactive-20261001-135008-775fb9 (VOID) | 3 | 1 (unfinished_turn x1) | 3850 | 4234 | 4488 | 5323 | 5736 | 5743 | 2693 [1390,3995] | 3865 |
 | reactive-20261001-135037-ce0937 | 6 | 0 | 12601 | 15127 | 15327 | 15724 | 15887 | 15888 | 4153 [4002,4350] | 4419 |
 | reactive-20261001-135856-4c8175 | 16 | 0 | 1831 | 3779 | 3971 | 4866 | 4671 | 4672 | 3595 [3527,3721] | 3992 |
@@ -298,9 +298,9 @@ A run that NOTES declares VOID or TEST carries it after its id (src/twl/run_stat
 | reactive-20261006-154048-40cce7 (VOID) | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10022 | 11914 | 12240 | 12808 | 12669 | 12670 | 3116 [3040,3316] | 3636 |
 | reactive-20261006-154601-b5e948 | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x3) | 10021 | 12394 | 12550 | 13133 | 12903 | 12903 | 3620 [3360,3951] | 4260 |
 | reactive-20261007-184012-8db855 | 0 | 0 | — | — | — | — | — | — | — | — |
-| reactive-20261007-184113-660b26 | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12234 | 14200 | 14422 | 14920 | 14873 | 14873 | 3439 [3299,3580] | 3566 |
-| reactive-20261007-184248-33b737 | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12232 | 14226 | 14408 | 14917 | 14880 | 14881 | 3449 [3401,3496] | 3491 |
-| reactive-20261007-184410-4c830a | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12233 | 14377 | 14562 | 15057 | 15002 | 15002 | 3569 [3395,3744] | 3726 |
+| reactive-20261007-184113-660b26 (SMOKE) | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12234 | 14200 | 14422 | 14920 | 14873 | 14873 | 3439 [3299,3580] | 3566 |
+| reactive-20261007-184248-33b737 (SMOKE) | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12232 | 14226 | 14408 | 14917 | 14880 | 14881 | 3449 [3401,3496] | 3491 |
+| reactive-20261007-184410-4c830a (SMOKE) | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12233 | 14377 | 14562 | 15057 | 15002 | 15002 | 3569 [3395,3744] | 3726 |
 | reactive-20261007-185947-4f614e | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12232 | 14143 | 14291 | 14786 | 14722 | 14722 | 3290 [3165,3415] | 3402 |
 | reactive-20261007-190211-8058b3 | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10021 | 11899 | 12183 | 12652 | 12621 | 12622 | 3208 [3026,3319] | 3526 |
 | reactive-20261007-190807-fdf53c | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10021 | 12164 | 12345 | 12905 | 12726 | 12727 | 3603 [3349,3885] | 4188 |
@@ -328,7 +328,7 @@ A run that NOTES declares VOID or TEST carries it after its id (src/twl/run_stat
 | reactive-20261009-112837-d4ef5e | 94 | 23 (endpoint_after_final x1, unfinished_turn;vad_split x11, unfinished_turn;vad_split;endpoint_after_final x1, vad_split x8, vad_split;endpoint_after_final x2) | 14773 | 18574 | 18707 | 19521 | 19379 | 19380 | 4813 [4352,5245] | 7399 |
 | reactive-20261009-120309-a4f48d | 94 | 22 (endpoint_after_final x1, unfinished_turn;vad_split x11, vad_split x6, vad_split;endpoint_after_final x4) | 14771 | 16627 | 16801 | 17898 | 17237 | 17237 | 3416 [3368,3499] | 4249 |
 | reactive-20261009-141221-943340 | 240 | 61 (endpoint_after_final x3, unfinished_turn;vad_split x27, unfinished_turn;vad_split;endpoint_after_final x3, vad_split x22, vad_split;endpoint_after_final x6) | 15020 | 17032 | 17264 | 18347 | 17837 | 17862 | 3826 [3766,3867] | 5334 |
-| reactive-20261013-124828-eecf2d | 16 | 0 | 1830 | 3334 | 3451 | 4064 | 3916 | 3916 | 2899 [2806,2971] | 3151 |
+| reactive-20261013-124828-eecf2d (VOID) | 16 | 0 | 1830 | 3334 | 3451 | 4064 | 3916 | 3916 | 2899 [2806,2971] | 3151 |
 | reactive-20261013-125053-6884cf | 16 | 0 | 1831 | 3338 | 3457 | 4153 | 3898 | 3899 | 2898 [2772,3033] | 3199 |
 | reactive-20261013-125318-3e3ca7 | 16 | 0 | 1830 | 3308 | 3456 | 4197 | 3916 | 3916 | 2934 [2824,3030] | 3210 |
 | reactive-20261013-125544-291019 | 16 | 0 | 1831 | 3365 | 3499 | 4198 | 3941 | 3941 | 2968 [2867,3081] | 3170 |

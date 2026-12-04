@@ -300,7 +300,9 @@ SOURCES: dict[str, Source] = {
     "fstar": Source("fstar_score.py", (*PASS8, "--p8", *PASS6, *P2K_MULTI_NOP)),
     "p7": Source("p7_score.py", (*_runs("20261009-141221-943340"), MULTI)),
     # 1r: the fence-compliant headline drops rep U1 (eecf2d); the full pass is
-    # the sensitivity and carries the run-level memory figure the CORRECTION cites.
+    # the sensitivity. The run-level memory figure the CORRECTION cites came from
+    # the full pass; since Ali's decision 4 (b) on 6259b4c (U1 VOID) it is taken on
+    # the five compliant runs (NOTES "2026-12-04 — DECISIONS on 6259b4c (Ali)").
     "p1r": Source(
         "p1r_score.py",
         (
@@ -918,10 +920,13 @@ CLAIMS: tuple[Claim, ...] = (
     ),
     Claim(
         "residency_memory",
-        "Memory of the resident, never-decoding tiny engine, run level (pass 1r, full pass)",
-        "p1r_full",
+        "Memory of the resident, never-decoding tiny engine, run level (pass 1r, U1 dropped)",
+        "p1r",
         r"^RUN-LEVEL agent RSS delta",
-        '2026-10-13 — CORRECTION to "PASS 1r SCORED" (reviewer, 4 findings)',
+        # Ali's decision 4 (b): U1 VOID, the memory recomputed on the five compliant runs
+        "2026-12-04 — DECISIONS on 6259b4c (Ali): item 9 by option (e), Fig. 1's n named, "
+        "the committer's arc as written, U1 VOID, the DISCARDED and SMOKE runs marked, the "
+        "llama-server stopped until v3; ITEM 9 APPLIED, the page is the CI compile's to measure",
     ),
     Claim(
         "stages_dev",

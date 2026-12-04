@@ -698,8 +698,9 @@
       ($n=\PgBlockedN$ turns, blocked re-measurement).
     \item Listener energy: \EnergyListenerr{} ($n=\EnergyListenerN$ items). An idle second
       recognizer costs +\ResidencyMem\,MB RSS (range \ResidencyMemRange\,MB
-      over run pairs, $n=\ResidencyMemRuns$ runs per arm) and no detectable TTFA, \ResidencyTTFA{}
-      ($n=\ResidencyN$ items; full pass \ResidencyFull, $n=\ResidencyFullN$).
+      over run pairs; \ResidencyMemRunsRes{} runs with the engine resident, \ResidencyMemRunsUnl{}
+      with it unloaded) and no detectable TTFA, \ResidencyTTFA{}
+      ($n=\ResidencyN$ items; full pass with the VOID run \ResidencyFull, $n=\ResidencyFullN$).
     \end{itemize}
   }
 \end{frame}

@@ -89,7 +89,7 @@ def invalidation_summary(turns: list[dict[str, Any]]) -> str:
 
 
 def run_label(run: str) -> str:
-    """The run's id, with the status NOTES declares for it (VOID, TEST), if any."""
+    """The run's id, with the status NOTES declares for it (twl.run_status), if any."""
     status = RUN_STATUS.get(run)
     return f"{run} ({status.status})" if status else run
 
@@ -101,7 +101,7 @@ def table_reactive(raw: Path, out: list[str]) -> None:
         return
     out.append("## REACTIVE runs\n")
     out.append(
-        "A run that NOTES declares VOID or TEST carries it after its id "
+        "A run that NOTES declares VOID, TEST, DISCARDED or SMOKE carries it after its id "
         "(src/twl/run_status.py names the entry).\n"
     )
     out.append(
