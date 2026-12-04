@@ -8,6 +8,11 @@
 %   Interspeech submission   \anonymoustrue   \extendedfalse
 %   Interspeech camera-ready \anonymousfalse  \extendedfalse
 %   arXiv extended           \anonymousfalse  \extendedtrue
+%
+% The short build (\extendedfalse) is the 4-page paper; the extended build
+% keeps every paragraph the paper had before the cut (Ali's item 9, NOTES
+% "2026-12-03 -- DECISIONS on d7b91a4 (Ali)"). Each section is
+% \ifextended <extended text> \else <short text> \fi.
 \documentclass[a4paper,10pt,twocolumn]{article}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb}
@@ -15,13 +20,80 @@
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{xcolor}
+\usepackage{cite}
 \usepackage[hidelinks]{hyperref}
+% Item 9's page check (NOTES "2026-12-03 -- DECISIONS on d7b91a4 (Ali)",
+% reading 2): the compile log carries the page on which Limitations ends and
+% the page of every float of the short build. The target is page 4 or less.
+\usepackage{refcount}
+\AtBeginDocument{\typeout{TWL-LAYOUT columnwidth=\the\columnwidth\space
+  textwidth=\the\textwidth\space textheight=\the\textheight}}
+\AtEndDocument{%
+  \typeout{TWL-PAGES limitations-end=\getpagerefnumber{twl:contentend}\space
+    fig:stages=\getpagerefnumber{fig:stages}\space
+    fig:tax=\getpagerefnumber{fig:tax}\space
+    fig:penalties=\getpagerefnumber{fig:penalties}\space
+    fig:window=\getpagerefnumber{fig:window}\space
+    tab:allocator=\getpagerefnumber{tab:allocator}\space
+    fig:listener=\getpagerefnumber{fig:listener}}}
 \input{generated/numbers.tex}
 \newif\ifextended
 \extendedfalse
 \newif\ifanonymous
 \anonymousfalse
 \graphicspath{{figures/}}
+
+% The figures, each drawn at the width it prints (Ali's decision 7 (a)), defined once
+% and placed where each build's page flow needs it.
+\newcommand{\FigStages}{%
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{paper_fig1_stage_decomposition.pdf}
+  \caption{Median stage durations after the end of speech, reactive pipeline
+  without partial decodes. Above each bar: median TTFA (ms), the final's share
+  of the stage sum and $n$ turns. TTFA: time to first audio; VAD, STT, LLM,
+  TTS: voice-activity detector, recognizer, language model, synthesizer;
+  dev.: development set.}
+  \label{fig:stages}
+\end{figure}}
+\newcommand{\FigTax}{%
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{paper_fig2_occupancy_tax.pdf}
+  \caption{Residency alone taxes the recognizer: final decode, huge pages held
+  and huge-page fault fallbacks per decode, for the recognizer alone and under
+  five co-resident conditions; one instrumented session, one run of 32 turns
+  per condition.}
+  \label{fig:tax}
+\end{figure*}}
+\newcommand{\FigPenalties}{%
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{paper_fig3_overlap_penalties.pdf}
+  \caption{What speculation adds to TTFA, against the same pipeline without
+  it, with 95\% intervals. The listener's bar is from the development set.}
+  \label{fig:penalties}
+\end{figure}}
+\newcommand{\FigWindow}{%
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{paper_fig4_usable_vs_window.pdf}
+  \caption{Draft usability rises with the fraction heard while the window to
+  finish a draft falls. $f^\ast$: the last fraction at which a 10-token draft
+  fits, as predicted and as measured.}
+  \label{fig:window}
+\end{figure}}
+\newcommand{\FigListener}{%
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{paper_fig5_pass2k.pdf}
+  \caption{The gated listener with the orphan frozen, and the same mechanism
+  ungated and not frozen, each against the pipeline without partial decodes:
+  treatment minus baseline, with 95\% intervals. Energy is raw; the text gives
+  it net of the idle floor. Dotted: the registered 300\,ms saving. Under each
+  set: $n$ items for the gated and the ungated bar.}
+  \label{fig:listener}
+\end{figure*}}
 
 % Release pointers, filled at submission. \repourl and \releasedoi print only in
 % the named builds; \anonmirror prints only in the anonymous one.
@@ -91,7 +163,10 @@ utterances. Predictions were pre-registered.
 
 \section{Introduction}
 \label{sec:intro}
+\FigStages
+\ifextended\else\FigTax\fi
 
+\ifextended
 People take turns with short gaps between them~\cite{stivers2009universals}.
 A cascaded voice agent (recognizer, language model, synthesizer) on an edge
 device answers much later. On our device, a reactive pipeline answering spoken
@@ -156,19 +231,43 @@ Contributions:
   and with the cases where a scorer or a registration was written late
   (Table~\ref{tab:ledger}\ifextended\else; the full ledger \fullledgerwhere\fi).
 \end{enumerate}
+\else
+People take turns with short gaps between them~\cite{stivers2009universals}.
+A cascaded voice agent (recognizer, language model, synthesizer) on an edge
+device answers much later: on our device, a reactive pipeline answering spoken
+multi-step math problems starts speaking a median of \TTFAMulti\,ms after the
+user stops (Fig.~\ref{fig:stages}). A prominent remedy, \emph{thinking while
+listening}, starts the language model before the user has finished
+\cite{predgen2025,ltsvoiceagent2026,epa2026,livemind2024,shanks2025,shih2025thinklisten}.
+It assumes compute is idle while the user speaks. On a unified-memory
+system-on-chip, the recognizer, the language model and the synthesizer share
+one memory system and one set of cores, so speculation is paid for by
+whatever runs beside it. And the recognizer's final decode, not the language
+model, is the largest stage at every length we test: \SttShareMulti\% of the
+stage sum on multi-step problems, against \LlmShareMulti\% for the first
+token. Speculating the reply attacks a small stage; speculating the
+\emph{transcript} attacks the largest.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{paper_fig1_stage_decomposition.pdf}
-  \caption{What the silence is made of: median stage durations after the end
-  of speech, reactive pipeline without partial decodes, five sets. Under each
-  set, its median speech length as the voice-activity detector measured it.}
-  \label{fig:stages}
-\end{figure}
+We contribute (1)~\textbf{the costs, measured}: a co-resident process that
+only holds memory slows the recognizer (the occupancy tax), and a reply draft
+or a hypothesis costs time when it overruns the endpoint; (2)~\textbf{a gated
+listener}, which issues a hypothesis only if its words can be committed before
+the expected endpoint and freezes any still running there, changing the median
+time to first audio (TTFA) on multi-step problems by \PthreeDiff{} against the
+pipeline without partial decodes ($n=\PthreeN$ items); (3)~\textbf{a gate with
+logged rationale}: the thinker's gate logs every decision with its inputs and
+reason, and in one logged run never drafted (Table~\ref{tab:allocator}); for
+the listener's gate, a simulated planner changes median TTFA by only
+\PlannerDPDiff, so the simple rule is near-optimal at the median (Sec.~\ref{sec:planner}\ifanonymous\else;
+\theauthors{} thesis\fi); (4)~\textbf{the record}: every prediction with its
+registration commit and verdict, failures included; the full ledger
+\fullledgerwhere.
+\fi
 
 \section{Related work}
 \label{sec:related}
 
+\ifextended
 \textbf{Speculating the reply.} Cascaded systems start the language model
 before the user has finished, through input-time speculation, semantic
 triggering, endpoint anticipation or simultaneous inference
@@ -197,10 +296,26 @@ interfere on heterogeneous systems-on-chip and on shared accelerators
 and in the datacenter \cite{prophet2017,igniter2022}. The tax we report
 involves a co-resident process that does not run at all. Its mechanism is
 huge-page fallback in the decoder's own allocations.
+\else
+Cascaded systems and spoken language models speculate the reply while the
+user speaks
+\cite{predgen2025,ltsvoiceagent2026,epa2026,livemind2024,ddtsr2026,shanks2025,stitch2026,miniomnireasoner2025,chronothink2026,shih2025thinklisten,moshi2024,lws2026};
+benchmarks measure turn-taking and voice agents, and low-latency designs
+build them \cite{fullduplexbench2025,fullduplexbenchv3_2026,voicebench2026,voiceagentbench2025,evabench2026,provoicebench2026,sid2026,ilava2025,chipchat2025,kame2026,streamrag2025,moshirag2026}.
+Local agreement commits the prefix that consecutive streaming hypotheses agree
+on \cite{machacek2023whisperstreaming}, over Whisper \cite{radford2023whisper};
+other streaming policies decide when to emit
+\cite{wang2024simulwhisper,x2streaming2026}.
+We use it, not claim it: we measure it against reply speculation on hardware
+the two share. Co-running models interfere on systems-on-chip and servers
+\cite{haxconn2024,aliyun2018bwlock,kim2024interference,kang2026emcgovernor,sgdrc2025,quilt2026,prophet2017,igniter2022};
+our tax comes from a process that does not run.
+\fi
 
 \section{Problem}
 \label{sec:problem}
 
+\ifextended
 A turn ends when the voice-activity detector declares the endpoint, a settle
 time after the last speech. Let $D$ be the audio the recognizer holds at the
 endpoint. Time to first audio (TTFA), from the true end of speech, is
@@ -247,10 +362,42 @@ the endpoint. For the thinker it must also judge whether the work is
 \emph{valuable}: whether $p_{\mathrm{usable}}(\hat f) \ge p^\ast$ at the
 estimated fraction $\hat f$. Our rule estimates both from a point prior on
 utterance length and from in-pipeline timings.
+\else
+A turn ends when the voice-activity detector declares the endpoint, a settle
+time after the last speech. With $D$ the audio the recognizer holds at the
+endpoint, the time to first audio from the true end of speech is
+\begin{equation}
+\mathrm{TTFA} = s + F(D - C) + L + S + O,
+\end{equation}
+with $s$ the settle time, $C$ the audio committed before the endpoint, $F$ the
+final decode of the uncommitted tail, $L$ the language model's first token,
+$S$ the synthesizer's first chunk and $O$ the audio output. The final is close
+to affine, $F(a) = \phi_0 + \phi_1 a$, and $\phi_0$ is paid on every call:
+Whisper's encoder always runs on a padded 30\,s window. On our multi-step
+runs, Whisper \texttt{base}, which decodes the final, has $\phi_0 =
+\PhiZeroBase$ and $\phi_1 = \PhiOneBase$ ($n=\PhiBaseN$ finals, slope within
+item), and \texttt{tiny}, which decodes the hypotheses, has $\phi_0 =
+\PhiZeroTiny$ and $\phi_1 = \PhiOneTiny$ ($n=\PhiTinyN$ decodes); the intervals
+resample \PhiItems{} items and leave out the choice of fit. Committing removes
+only the $\phi_1$ term: under this fit, committing all of the median
+\EndpointBuffer\,s held at the endpoint saves at most \ListenerCeiling{} of
+final decode.
+
+\textbf{The listener} decodes the uncommitted buffer with a small model and
+commits what consecutive hypotheses agree on, reducing $D - C$; a hypothesis
+still decoding at the endpoint adds $c$\,ms of final decode per second of
+overlap. \textbf{The thinker} drafts the reply at fraction $f$ of the
+utterance; a draft is usable with probability $p_{\mathrm{usable}}(f)$, worth
+its cost above a break-even $p^\ast$, and must finish within the window $w(f)
+= D(1-f) - d(fD)$, the speech left after the decode $d$ of what was heard.
+Neither $D$ nor the endpoint is known in advance, so a rule must judge whether
+work issued now is feasible and, for the thinker, valuable.
+\fi
 
 \section{System}
 \label{sec:system}
 
+\ifextended
 \textbf{Pipeline.}
 \begin{itemize}
 \item Silero voice-activity detection inside a Pipecat pipeline.
@@ -307,10 +454,32 @@ $p_{\mathrm{usable}}(\hat f) \ge p^\ast$ and $B$ tokens fit in $w(\hat f)$ at
 the measured decode rate. The listener's gate runs independently of it.
 Every decision is logged with its inputs and its reason
 (Table~\ref{tab:allocator}).
+\else
+Silero voice-activity detection runs in a Pipecat pipeline. Whisper
+\texttt{tiny} and \texttt{base} (faster-whisper, int8) share three CPU cores;
+a 4-bit Gemma~4~E2B under llama.cpp, all layers on the GPU, one slot, uses the
+other three; Piper synthesizes. Every turn logs its stage times, decodes and
+power rails.
+
+\textbf{The listener.} A worker process decodes the audio after the committed
+point, resting two thirds of each decode's length after it (duty 0.6), and a
+LocalAgreement-2 committer
+\cite{machacek2023whisperstreaming} commits the agreed prefix, never inside
+the last 0.3\,s. A \emph{feasibility gate} issues a hypothesis only if the
+decodes needed to commit its words fit in the expected remaining speech: a
+point prior, the set's median file duration, minus the audio heard. A
+hypothesis still running at the endpoint, the orphan, is frozen
+(\texttt{SIGSTOP}) instead of racing the final, then resumed after the reply
+and discarded; killing and respawning the worker failed its
+test. \textbf{The thinker's gate} (the allocator) estimates $\hat f$ from the
+prior and admits a draft of $B$ tokens only if $p_{\mathrm{usable}}(\hat f)
+\ge p^\ast$, on a curve measured offline, and $B$ tokens fit in $w(\hat f)$.
+\fi
 
 \section{Experimental setup}
 \label{sec:setup}
 
+\ifextended
 \textbf{Device.} NVIDIA Jetson Orin Nano Super, 8\,GB of unified memory, in
 power mode MAXN\_SUPER with clocks pinned. Whether the desktop session was
 running is recorded per run and held equal across the arms of a comparison.
@@ -360,11 +529,27 @@ never edited in. The full ledger\ifextended\else, which \fullledgerwhere,\fi{}
 lists every prediction with its registration commit and its verdict. Where a
 prediction was stated informally, a bar moved before its data, or a scorer was
 written after the data, the ledger says so.
+\else
+The device is a Jetson Orin Nano Super (8\,GB unified memory, MAXN\_SUPER,
+clocks pinned). The sets are 16 short spoken queries for development and
+splits of Spoken-MQA \cite{wei2025towards}: two digit splits, 80 multi-step problems drawn with a
+fixed seed (from SVAMP \cite{patel2021svamp} and GSM8K \cite{cobbe2021gsm8k}),
+and their 20 longest. Audio enters through the microphone's delivery path at
+real time, one file per turn, turns never overlapping; TTFA runs from the true
+end of speech to the first reply audio. Arms are compared on the same items,
+each item's value its median over three runs. Differences are treatment minus
+baseline (negative is a saving), with 95\% percentile-bootstrap intervals over
+items unless stated. Split turns, turns whose endpoint fired after the final,
+and runs failing a registered validity check are excluded. Predictions, bars
+and scorers were committed before the runs that test them; the ledger marks
+every scorer written after its data.
+\fi
 
 
 \section{Results}
 \label{sec:results}
 
+\ifextended
 \subsection{Where the silence goes}
 The final decode is the largest stage on every set (Fig.~\ref{fig:stages}).
 It takes \SttShareDev\%, \SttShareShort\%, \SttShareLong\% and \SttShareMulti\%
@@ -376,15 +561,7 @@ two sets, so that prediction is falsified (Table~\ref{tab:ledger}). What stands 
 single stage at every length.
 
 \subsection{The occupancy tax}
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.9\textwidth]{paper_fig2_occupancy_tax.pdf}
-  \caption{Residency alone taxes the recognizer. Final decode, huge pages kept
-  and huge-page fault fallbacks per decode, for the recognizer alone and under
-  five co-resident conditions: six runs from one instrumented attribution
-  session, one per condition, 32 turns each.}
-  \label{fig:tax}
-\end{figure*}
+\FigTax
 With the recognizer alone, a final decode takes \AloneSTT{} and suffers
 \AloneFallback{} huge-page fault fallbacks; the process keeps \AloneHuge\,MB of
 huge pages (Fig.~\ref{fig:tax}). A co-resident process of the language model's
@@ -398,16 +575,7 @@ Every interval excludes zero.
 
 \subsection{Two overlap penalties}
 \label{sec:penalties}
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{paper_fig3_overlap_penalties.pdf}
-  \caption{What speculation adds to TTFA, with 95\% intervals. Thinker: a
-  reply draft that finished before the endpoint, and one
-  still decoding at it, against the same item's reactive turns. Listener:
-  ungated partial decodes in the reactive pipeline, against the same pipeline
-  without them, on the development set.}
-  \label{fig:penalties}
-\end{figure}
+\FigPenalties
 \textbf{Thinker.} A reply draft still decoding at the endpoint delays the
 first audio by \ThinkerOverlap{} ($n=\ThinkerOverlapN$ turns), against the same
 item's reactive turns in the same run. A draft that finished first shows no
@@ -433,14 +601,7 @@ would not be testable. It also depends on a 3\,s quiet period after each
 reply.
 
 \subsection{When a draft still fits}
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{paper_fig4_usable_vs_window.pdf}
-  \caption{Draft usability rises with the fraction heard; the window to
-  finish a draft falls. The last fraction at which a 10-token draft fits, as
-  predicted and as measured.}
-  \label{fig:window}
-\end{figure}
+\FigWindow
 The last fraction of the utterance at which a 10-token draft still fits
 before the endpoint is \Fstar{} ($n=\FstarN$ items in the interquartile range
 of duration). We had
@@ -459,15 +620,7 @@ In one logged multi-step run, the allocator made \AllocDecisions{} decisions
 \AllocSpends{} times. Every record carries the inputs its reason rests on.
 
 \subsection{The gated listener}
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.9\textwidth]{paper_fig5_pass2k.pdf}
-  \caption{The gated listener with the orphan frozen, and the same mechanism
-  ungated and not frozen, each against the reactive pipeline without partial
-  decodes: differences in TTFA, word-error rate and raw energy per turn,
-  treatment minus baseline (the text gives energy net of the idle floor).}
-  \label{fig:listener}
-\end{figure*}
+\FigListener
 Against the reactive pipeline without partial decodes, the gated, freezing
 listener changes the median paired TTFA on multi-step problems by
 \PthreeDiff{} ($n=\PthreeN$ items, Fig.~\ref{fig:listener}). This meets the
@@ -522,7 +675,6 @@ bound the difference is \PlannerNoDutyDiff{}, a gain that comes from decoding
 back to back, not from planning. Under the measured costs the gate is close to
 the planner's optimum at the median. The planner's remaining gain sits in
 items longer than the gate's prior. The planner was not run live.
-\ifextended
 
 \textbf{Formulation.} State is the buffered audio $t$ and the buffer ends of
 the last two completed hypotheses; under LocalAgreement-2 these fix what is
@@ -554,9 +706,83 @@ simulated interval. This is a weak check: the final's slope was fitted largely
 from the
 same contrast, and the fill rate was chosen to match the committed fractions.
 Richer fills and a steeper final slope both raise the planner's median gain.
+
+\else
+\FigPenalties
+\FigWindow
+\input{generated/table2.tex}
+\FigListener
+\textbf{Where the silence goes.} The final decode is the largest stage on
+every set (Fig.~\ref{fig:stages}): \SttShareDev\%, \SttShareShort\%,
+\SttShareLong\% and \SttShareMulti\% of the stage sum on the development,
+short-digit, long-digit and multi-step sets. We had predicted that its share
+would rise with length and stay above half; it does neither, so that
+prediction is falsified.
+
+\textbf{The occupancy tax.} Alone, the final decode takes \AloneSTT{}, with
+\AloneFallback{} huge-page fault fallbacks per decode (faults the kernel could
+not back with a transparent huge page) and \AloneHuge\,MB of
+huge pages kept (Fig.~\ref{fig:tax}). A co-resident process of the language
+model's size that only holds pages brings \BallastFallback{} fallbacks and
+leaves \BallastHuge\,MB; paired per turn, it adds \TaxBallastA{} and
+\TaxBallastB{} to the final in two runs, and the full pipeline adds
+\TaxFullA{} and \TaxFullB. Each condition is one run, and the runs disagree on
+the size.
+
+\textbf{Two overlap penalties.} A reply draft still decoding at the endpoint
+delays the first audio by \ThinkerOverlap{} ($n=\ThinkerOverlapN$ turns); one
+that finished first shows no detectable penalty in these runs
+(\ThinkerFinished, $n=\ThinkerFinishedN$; Fig.~\ref{fig:penalties}), though an
+earlier onset test found one contended condition where it did. A hypothesis
+still decoding there adds \ListenerC\,ms of final decode per second of
+overlap, \ListenerCCI{} over runs (\PtwoaPop). That is below the 500 to
+1500\,ms/s we registered; its scorer was written after the data, and a coding
+of the arms chosen afterwards gives a higher value. Ungated partial decodes
+add \PartialsDev{} to TTFA on the development set
+($n=\PartialsDevN$). Freezing the orphan instead of racing it changes TTFA by
+\PnineDiff{} ($n=\PnineN$); the interval includes savings smaller than the
+registered 150\,ms, and the result holds under a pre-run amendment.
+
+\textbf{When a draft still fits.} A 10-token draft fits before the endpoint up
+to the fraction \Fstar{} of the utterance ($n=\FstarN$ items in the
+interquartile range of length), against 0.858 predicted (Fig.~\ref{fig:window}). There a greedy draft is usable with
+probability \FstarUsable, within sampling error of the break-even
+\BreakEven: where a draft fits it is rarely worth issuing, and where it would
+be, it no longer fits. In one logged multi-step run the allocator made
+\AllocDecisions{} decisions and drafted \AllocSpends{} times
+(Table~\ref{tab:allocator}).
+
+\textbf{The gated listener} changes the median paired TTFA on multi-step
+problems by \PthreeDiff{} ($n=\PthreeN$, Fig.~\ref{fig:listener}) against the
+pipeline without partial decodes. That meets the registered prediction,
+although the interval includes savings smaller than the registered 300\,ms;
+on the development set the gate issues no hypothesis, with no detectable TTFA
+difference (\DevTTFADiff). The
+word-error-rate cost is bounded but not shown to be absent (mean \PfourMean{}
+\PfourCI). The listener spends \EnergyListenerr{} more per turn, net of the
+idle floor: at a nominal \NominalCellV\,V, conversion losses aside, that is
+\EnergyListenerMah, so one ampere-hour pays for the listener on about
+\ListenerTurnsPerAh{} turns. We
+read part of it as removable: frozen decodes, resumed and discarded, cost
+\StaleTotal\,J net over \StaleN{} decodes that a decoder able to abandon a call
+would not spend. Ungated and unfrozen, the mechanism changed TTFA by
+\PtwoDiff{} ($n=\PtwoN$), against a baseline run three days earlier; our first
+registered test of the listener failed on it.
+
+\textbf{Is the gate enough?}\label{sec:planner} A finite-horizon dynamic
+program calibrated from the logs changes the simulated median TTFA by
+\PlannerDPDiff{} against the gate at its duty bound, and by
+\PlannerNoDutyDiff{} without the bound, a gain from decoding back to back.
+Under the measured costs the gate is close to the planner's optimum at the
+median; the planner was not run live, and its own interval for the gate's
+saving misses the value measured on the same items.
 \fi
 
+\ifextended
 \subsection{Live speech}
+\else
+\textbf{Live speech.}
+\fi
 \pendingpassnine{One descriptive paragraph from pass 9: the speaker read 16
 multi-step items into the microphone, four runs (reactive without partials,
 gated listener, gated listener, reactive without partials), half-duplex
@@ -565,31 +791,33 @@ splits per run, stage shares, TTFA and the committed fraction per arm, masked
 turns by the registered overlap rule, and whether the stage shares of
 Fig.~\ref{fig:stages} hold on a person. No claim.}
 
+\ifextended
 \subsection{The record}
 \input{generated/table3_summary.tex}
-\ifextended
 Table~\ref{tab:ledger} gives six predictions with their verdicts and one
 qualifier each. Appendix~\ref{app:ledger} lists every entry of the ledger with
 its registration and scoring commits, its verdict as it stands, and its
 corrections; Appendix~\ref{app:retractions} lists every correction.
-\else
-Table~\ref{tab:ledger} gives six predictions with their verdicts and one
-qualifier each. The full ledger, with every registration and scoring commit,
-\fullledgerwhere.
 \fi
 
 \section{Limitations}
 \label{sec:limitations}
 
+\ifextended
 \textbf{One device, one model of each kind.} We measure one board class with
 CPU-bound recognition. A GPU recognizer would move the stage shares. The
 language model is one small 4-bit model, and synthesis is one Piper voice.
 
 \textbf{Audio.} The benchmark audio is synthesized speech, played in at real
 time through the capture path.
+\else
+We measure one board with CPU-bound recognition, one small 4-bit language
+model and one voice, on synthesized speech played in at real time.
+\fi
 \pendingpassnine{One line: live speech is one speaker in one descriptive pass
 with half-duplex input; what it showed, and that it supports no claim.}
 
+\ifextended
 \textbf{The gate's prior is the set's own median.} The feasibility gate uses a
 point prior, the median file duration of the set it runs on. A deployment
 would have to learn that prior. On items longer than the prior the gate stops
@@ -636,6 +864,17 @@ before its treatment; it is read with that caveat.
 
 \textbf{The committer.} A learned committer, evaluated on-policy, is reported
 \ifanonymous separately\else in \theauthors{} thesis\fi.
+\else
+The gate's prior is the set's own median, which a deployment must learn. The
+tax rests on one run per condition, which confounds time order with
+condition. Frozen decodes still cost energy, freezing needs a 3\,s quiet period
+after each reply, and a turn that opens while the worker is frozen gets no
+hypotheses. Draft usability comes from an offline
+probe without an interval. The ungated pass lacks a same-day baseline. A
+learned committer, evaluated on-policy, is reported
+\ifanonymous separately\else in \theauthors{} thesis\fi.
+\fi
+\label{twl:contentend}
 
 \ifanonymous\else
 \section*{Acknowledgments}

@@ -43,6 +43,28 @@ RAW = REPO / "results/raw/reactive"
 SPOKEN = REPO / "results/raw/spoken_mqa"
 OKABE = ["#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "#000000"]
 
+# Print sizes (Ali's decision 7 (a), NOTES "2026-12-03 -- DECISIONS on d7b91a4"). The
+# paper's class (article, a4paper, 10pt, twocolumn) has 221 pt columns and a 452 pt
+# text width (LaTeX's classes.dtx; main.tex types both into the compile log). Each
+# figure is drawn at the width it prints, so its 7-8 pt text prints at that size.
+COLUMN_IN = 221 / 72.27
+TEXT_IN = 452 / 72.27
+plt.rcParams.update(
+    {
+        "font.size": 7.5,
+        "axes.titlesize": 7.5,
+        "axes.labelsize": 7.5,
+        "xtick.labelsize": 7,
+        "ytick.labelsize": 7,
+        "legend.fontsize": 7,
+        "axes.linewidth": 0.6,
+        "xtick.major.width": 0.6,
+        "ytick.major.width": 0.6,
+        "lines.linewidth": 1.0,
+        "lines.markersize": 4,
+    }
+)
+
 
 def _script(name: str) -> Any:
     spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f"{name}.py"))
@@ -141,16 +163,16 @@ STAGES = (
 
 # The sets as the paper names them; the keys stay as the claim registry quotes them.
 FIG1_DISPLAY = {
-    "dev (16)": "development (16)",
-    "short_digit (20)": "short digit (20)",
-    "long_digit (20)": "long digit (20)",
-    "multi_step (80)": "multi-step (80)",
-    "20 longest (20)": "20 longest (20)",
+    "dev (16)": "dev.\n(16)",
+    "short_digit (20)": "short\ndigit (20)",
+    "long_digit (20)": "long\ndigit (20)",
+    "multi_step (80)": "multi-\nstep (80)",
+    "20 longest (20)": "20\nlongest",
 }
 
 
 def fig1(out: Path) -> None:
-    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.3))
     labels, bottoms = [], None
     rows = []
     for name, runs in FIG1_SETS.items():
@@ -189,19 +211,28 @@ def fig1(out: Path) -> None:
         ax.text(
             i,
             bottoms[i] + 60,
-            f"TTFA {r[2]:.0f}\nSTT {stt_share:.0f}%\nn={r[3]}",
+            f"{r[2]:.0f}\n{stt_share:.0f}%\nn={r[3]}",
             ha="center",
             fontsize=7,
+            linespacing=1.0,
         )
         # The median of speech_end_est: the speech length the voice-activity detector
         # measured, shorter than the files, which carry leading and trailing silence.
-        labels.append(f"{FIG1_DISPLAY[r[0]]}\nVAD speech {r[4]:.1f} s")
-    ax.set_xticks(list(x), labels, fontsize=7)
-    ax.set_ylabel("median stage duration after end of speech (ms)")
+        labels.append(f"{FIG1_DISPLAY[r[0]]}\n{r[4]:.1f} s")
+    ax.set_xticks(list(x), labels, fontsize=7, linespacing=1.0)
+    ax.set_xlabel("set (items) and its median VAD speech length")
+    ax.set_ylabel("median after end of speech (ms)")
     ax.set_ylim(0, max(bottoms) * 1.3)
-    ax.legend(fontsize=7, ncol=3, loc="upper left", frameon=False)
-    ax.set_title("Fig 1. What the silence is made of (reactive, no partial decodes)", fontsize=9)
-    fig.tight_layout()
+    ax.legend(
+        ncol=3,
+        loc="lower left",
+        bbox_to_anchor=(-0.02, 1.0),
+        frameon=False,
+        handlelength=1.0,
+        columnspacing=0.8,
+        borderaxespad=0.1,
+    )
+    fig.tight_layout(pad=0.3)
     save(fig, out, "paper_fig1_stage_decomposition")
 
 
@@ -259,31 +290,25 @@ def fig2(out: Path) -> None:
             f"  Fig2 {label}: STT final {r[1]:.0f} ms [{r[2][0]:.0f}, {r[2][1]:.0f}] n={r[5]}; "
             f"thp_fault_fallback {r[3]:.0f}/decode; AnonHugePages {r[4]:.0f} MB; run {run}"
         )
-    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.4))
-    x = list(range(len(rows)))
+    fig, axes = plt.subplots(1, 3, figsize=(TEXT_IN, 1.75), sharey=True)
+    y = list(range(len(rows)))[::-1]  # the recognizer alone on top
     colors = [OKABE[2]] + [OKABE[5]] * (len(rows) - 1)
     meds = [r[1] for r in rows]
     err = [[r[1] - r[2][0] for r in rows], [r[2][1] - r[1] for r in rows]]
-    axes[0].bar(x, meds, yerr=err, color=colors, capsize=3)
-    axes[0].set_ylim(min(meds) * 0.85, max(r[2][1] for r in rows) * 1.05)
-    axes[0].set_ylabel("final decode, median ms (95% CI)")
-    axes[0].set_title("(a) the occupancy tax", fontsize=9)
-    axes[1].bar(x, [r[4] for r in rows], color=colors)
-    axes[1].set_ylabel("huge pages held (MB)")
-    axes[1].set_title("(b) huge pages lost", fontsize=9)
-    axes[2].bar(x, [r[3] for r in rows], color=colors)
-    axes[2].set_ylabel("fallbacks per decode")
-    axes[2].set_title("(c) THP fault fallback", fontsize=9)
-    for ax in axes:
-        ax.set_xticks(x, [FIG2_DISPLAY[r[0]] for r in rows], rotation=40, ha="right", fontsize=7)
-    for i, r in enumerate(rows):
-        axes[0].text(i, r[2][1], f"n={r[5]}", ha="center", va="bottom", fontsize=6)
-    fig.suptitle(
-        "Fig 2. Residency alone taxes the recognizer: a co-resident footprint "
-        "costs it its huge pages",
-        fontsize=9,
-    )
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    axes[0].barh(y, meds, xerr=err, color=colors, capsize=2, height=0.7)
+    axes[0].set_xlim(min(meds) * 0.85, max(r[2][1] for r in rows) * 1.12)
+    axes[0].set_xlabel("final decode, median ms (95% CI)")
+    axes[0].set_title("(a) final decode")
+    axes[1].barh(y, [r[4] for r in rows], color=colors, height=0.7)
+    axes[1].set_xlabel("huge pages held (MB)")
+    axes[1].set_title("(b) huge pages held")
+    axes[2].barh(y, [r[3] for r in rows], color=colors, height=0.7)
+    axes[2].set_xlabel("fallbacks per decode")
+    axes[2].set_title("(c) fault fallbacks")
+    axes[0].set_yticks(y, [FIG2_DISPLAY[r[0]] for r in rows])
+    for yy, r in zip(y, rows, strict=True):
+        axes[0].text(r[2][1], yy, f" n={r[5]}", ha="left", va="center", fontsize=7)
+    fig.tight_layout(pad=0.3, w_pad=0.8)
     save(fig, out, "paper_fig2_occupancy_tax")
 
 
@@ -300,7 +325,7 @@ def fig3(out: Path) -> None:
     interv = [can[i] - nop[i] for i in sorted(set(can) & set(nop))]
     bars = [
         (
-            "thinker: draft finished\nbefore the endpoint",
+            "thinker: draft\nfinished before\nthe endpoint",
             statistics.median(th["finished"]),
             boot(th["finished"]),
             len(th["finished"]),
@@ -308,7 +333,7 @@ def fig3(out: Path) -> None:
             OKABE[1],
         ),
         (
-            "thinker: draft still\nrunning at the endpoint",
+            "thinker: draft\nstill running at\nthe endpoint",
             statistics.median(th["still running"]),
             boot(th["still running"]),
             len(th["still running"]),
@@ -316,7 +341,7 @@ def fig3(out: Path) -> None:
             OKABE[4],
         ),
         (
-            "listener: ungated partial\ndecodes (development set)",
+            "listener: ungated\npartial decodes\n(development)",
             statistics.median(interv),
             boot(interv),
             len(interv),
@@ -324,7 +349,7 @@ def fig3(out: Path) -> None:
             OKABE[5],
         ),
     ]
-    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 1.95))
     x = list(range(len(bars)))
     ax.bar(
         x,
@@ -335,12 +360,18 @@ def fig3(out: Path) -> None:
     )
     ax.axhline(0, color="black", lw=0.6)
     for i, b_ in enumerate(bars):
-        ax.text(i, b_[2][1] + 15, f"{b_[1]:+.0f} ms\nn={b_[3]}", ha="center", fontsize=7)
-    ax.set_xticks(x, [b_[0] for b_ in bars], fontsize=7)
-    ax.set_ylabel("TTFA difference, with minus without (ms, 95% CI)")
+        ax.text(
+            i,
+            b_[2][1] + 15,
+            f"{b_[1]:+.0f} ms\nn={b_[3]}",
+            ha="center",
+            fontsize=7,
+            linespacing=1.0,
+        )
+    ax.set_xticks(x, [b_[0] for b_ in bars], fontsize=7, linespacing=1.0)
+    ax.set_ylabel("TTFA, with minus without\n(ms, 95% CI)")
     ax.set_ylim(min(0, min(b_[2][0] for b_ in bars)) - 50, max(b_[2][1] for b_ in bars) * 1.35)
-    ax.set_title("Fig 3. What speculation adds to TTFA", fontsize=9)
-    fig.tight_layout()
+    fig.tight_layout(pad=0.3)
     save(fig, out, "paper_fig3_overlap_penalties")
 
 
@@ -385,22 +416,18 @@ def fig4(out: Path) -> None:
         if 0 <= f <= 1.05:
             bins[round(f * 20) / 20].append(w)
     bx = sorted(k for k, v in bins.items() if len(v) >= 5)
-    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.75))
     ax2 = ax.twinx()
     fx = [p[0] for p in MULTI_STEP_GREEDY_P_USABLE]
     fy = [p[1] for p in MULTI_STEP_GREEDY_P_USABLE]
     ax.plot(
-        fx,
-        fy,
-        "o-",
-        color=OKABE[4],
-        label=r"greedy draft usable, $p_{\mathrm{usable}}$ (offline probe)",
+        fx, fy, "o-", color=OKABE[4], label=r"$p_{\mathrm{usable}}$, greedy draft (offline probe)"
     )
     ax.axhline(BREAK_EVEN_P_USABLE, color=OKABE[4], ls=":", lw=1)
     ax.text(
-        0.21,
-        BREAK_EVEN_P_USABLE + 0.004,
-        f"break-even p* = {BREAK_EVEN_P_USABLE:.3f}",
+        0.20,
+        BREAK_EVEN_P_USABLE + 0.005,
+        f"break-even {BREAK_EVEN_P_USABLE:.3f}",
         color=OKABE[4],
         fontsize=7,
     )
@@ -410,47 +437,42 @@ def fig4(out: Path) -> None:
         [window_model_ms(f, 15.4) for f in grid],
         color=OKABE[5],
         lw=1.2,
-        label="window(f), registered model (D=15.4 s)",
+        label="window, registered model (D=15.4 s)",
     )
     ax2.plot(
         bx,
         [statistics.median(bins[k]) for k in bx],
         "s",
         color=OKABE[5],
-        ms=4,
-        label=f"window(f), measured, median per 0.05 bin ({len(pts)} partials, two runs)",
+        ms=3,
+        label=f"window, measured ({len(pts)} partials)",
     )
     ax2.axhline(590, color=OKABE[5], ls=":", lw=1)
-    ax2.text(0.21, 640, "590 ms: one 10-token draft", color=OKABE[5], fontsize=7)
-    ax.axvline(FSTAR_PREDICTED, color="black", ls="--", lw=1)
+    ax2.text(0.20, 480, "590 ms: one 10-token draft", color=OKABE[5], fontsize=7, va="top")
+    ax.axvline(
+        FSTAR_PREDICTED, color="black", ls="--", lw=1, label=f"f* predicted {FSTAR_PREDICTED}"
+    )
     ax.axvspan(mlo, mhi, color="grey", alpha=0.25)
-    ax.axvline(m, color="black", lw=1)
-    ax.text(
-        FSTAR_PREDICTED - 0.008,
-        0.012,
-        f"f* predicted {FSTAR_PREDICTED}",
-        rotation=90,
-        ha="right",
-        fontsize=7,
-    )
-    ax.text(
-        m + 0.008, 0.012, f"f* measured {m:.3f} [{mlo:.3f}, {mhi:.3f}]", rotation=90, fontsize=7
-    )
+    ax.axvline(m, color="black", lw=1, label=f"f* measured {m:.3f} [{mlo:.3f}, {mhi:.3f}]")
     ax.set_xlim(0.18, 1.0)  # the first measured bin, f 0.20, sits off the spine
-    ax.set_ylim(0, 0.25)
     ax2.set_ylim(-1500, 11000)
-    ax.set_xlabel("fraction f of the utterance heard (audio position at issue / speech length)")
-    ax.set_ylabel(r"$p_{\mathrm{usable}}$ (draft usable as the answer)", color=OKABE[4])
-    ax2.set_ylabel("window: speech left after the partial lands (ms)", color=OKABE[5])
+    ax.set_xlabel("fraction f of the utterance heard")
+    ax.set_ylabel(r"$p_{\mathrm{usable}}$", color=OKABE[4])
+    ax2.set_ylabel("window (ms)", color=OKABE[5])
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
     # Below the axes: inside, it covers the measured points or the f* lines.
-    fig.legend(h1 + h2, l1 + l2, fontsize=6.5, loc="lower center", ncol=2, frameon=False)
-    ax.set_ylim(0, 0.30)
-    fig.suptitle(
-        "Fig 4. Usability rises with f, the window falls; they meet where no draft fits", fontsize=9
+    fig.legend(
+        h1[:1] + h2 + h1[1:],
+        l1[:1] + l2 + l1[1:],
+        loc="lower center",
+        ncol=1,
+        frameon=False,
+        handlelength=1.6,
+        borderaxespad=0.2,
     )
-    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    ax.set_ylim(0, 0.30)
+    fig.tight_layout(pad=0.3, rect=(0, 0.31, 1, 1))
     save(fig, out, "paper_fig4_usable_vs_window")
 
 
@@ -536,14 +558,15 @@ def fig5(out: Path) -> None:
             lo, hi = boot(d)
             out_s[name] = mean_ci(d) if name == "wer" else (statistics.median(d), lo, hi, len(d))
         res["pass 2"][s] = out_s
-    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.4))
+    fig, axes = plt.subplots(1, 3, figsize=(TEXT_IN, 1.95))
     titles = {
-        "ttfa": "(a) TTFA difference (ms, median)",
-        "wer": "(b) WER difference (mean)",
-        "j": "(c) energy per turn difference (J, raw)",
+        "ttfa": "(a) TTFA (ms, median)",
+        "wer": "(b) word-error rate (mean)",
+        "j": "(c) energy per turn (J, raw)",
     }
     for ax, metric in zip(axes, ("ttfa", "wer", "j"), strict=True):
         xs, labels = [], []
+        ns: dict[str, list[int]] = defaultdict(list)
         for k, (passname, color) in enumerate((("pass 2k", OKABE[2]), ("pass 2", OKABE[6]))):
             shown = FIG5_DISPLAY[passname]
             for j, s in enumerate(("multi_step", "dev")):
@@ -557,7 +580,7 @@ def fig5(out: Path) -> None:
                     capsize=3,
                     label=shown if j == 0 else None,
                 )
-                ax.text(xpos, hi, f"n={n}", ha="center", va="bottom", fontsize=6)
+                ns[s].append(n)
                 xs.append(xpos)
                 labels.append(s)
         ax.axhline(0, color="black", lw=0.6)
@@ -566,21 +589,26 @@ def fig5(out: Path) -> None:
             ax.text(
                 3.7,
                 -320,
-                "registered: 300 ms saved",
-                fontsize=6,
+                "registered bar",
+                fontsize=7,
                 color="grey",
                 ha="right",
                 va="top",
             )
-        ax.set_xticks([0.5, 3.1], ["multi-step", "development"], fontsize=8)
-        ax.set_title(titles[metric], fontsize=8)
-    axes[1].legend(fontsize=7, frameon=False, loc="upper right")
-    fig.suptitle(
-        "Fig 5. Ungated, no saving is detected; gated, with the orphan frozen, a "
-        f"{-res['pass 2k']['multi_step']['ttfa'][0]:.0f} ms saving",
-        fontsize=9,
-    )
-    fig.tight_layout()
+        ax.set_xticks(
+            [0.5, 3.1],
+            [
+                f"{name}\nn={', '.join(str(v) for v in ns[s])}"
+                for name, s in (("multi-step", "multi_step"), ("development", "dev"))
+            ],
+            fontsize=7,
+            linespacing=1.0,
+        )
+        ax.set_title(titles[metric])
+        ax.margins(y=0.08)
+    h, lab = axes[0].get_legend_handles_labels()
+    fig.legend(h, lab, loc="upper center", ncol=2, frameon=False, handlelength=1.0)
+    fig.tight_layout(pad=0.3, w_pad=0.8, rect=(0, 0, 1, 0.9))
     save(fig, out, "paper_fig5_pass2k")
 
 

@@ -16168,3 +16168,86 @@ READINGS (each applied as stated; say if one is wrong):
 
 Reviewed before commit (round 129: 7 findings, 7 resolved; round 130: 2
 findings, 2 resolved).
+
+## 2026-12-03 — PAPER ITEM 9, FIRST CUT: the short build rewritten toward four pages of content, "where to speculate" and the ledger summary to the extended build, the figures redrawn at the size they print; the page is the CI compile's to measure
+
+Ali's item 9 and his target of 2026-12-03 ("DECISIONS on d7b91a4 (Ali)",
+readings 1, 2 and 7). This commit is the first cut; its page is read from the
+CI compile's log (the TWL-PAGES line this commit adds), and a second commit
+trims or restores to the measurement.
+
+THE STRUCTURE. paper/main.tex keeps one source for both builds: each section
+is \ifextended <its text as of d7b91a4> \else <a short text> \fi. The
+extended build's text is unchanged; a script resolving \ifextended on both
+versions (scratch, not committed) shows the only differences are the figure
+environments, now macros with new captions, Fig. 1 declared at the top of
+the Introduction, the preamble's additions below, \label{twl:contentend}
+at the end of Limitations, and two inner \ifextended pairs (the planner's
+formulation, the record's paragraph) dropped because the outer branch is
+already extended. The two
+\pendingpassnine boxes, Ali's, are shared by both builds and unchanged.
+
+THE SHORT BUILD (\extendedfalse):
+- Item 9's named cuts: "where to speculate" (generated/table1.tex) and the
+  ledger summary (generated/table3_summary.tex) print only in the extended
+  build; the tax, the overlap penalties (the thinker's penalty, the
+  listener's c and the freeze), Fig. 4 (with the allocator's decisions) and
+  the gated listener (accuracy, item 6's energy sentence, the ungated
+  comparison) are one paragraph each; the planner is two sentences.
+- Beyond the named cuts, as reading 2 states: the Introduction (the
+  contributions inline, one sentence each), Related work (one paragraph, every
+  citation kept), Problem (the window equation inline; item 4's φ values,
+  their n and the ceiling kept, the clause that each hypothesis pays its own
+  φ0 extended-only), System, Setup and Limitations are shortened. Results uses
+  run-in bold heads, not subsections.
+- Printed only in the extended build now: the live comparison of continuing
+  reply drafts (pass 7; item 7's label stays with it there), the allocator's
+  counts by reason (Table 1 in the short build gives them), the items worse
+  and better under the listener, the final's ratio to its solo model under
+  the listener and under freezing, energy per ms saved, the mean energy of a
+  stale decode, the residency cost and the worker's memory, the committed
+  fraction of words, and Limitations' paragraph on the planner (its
+  validation miss moved into the short Results' planner sentences).
+- Kept as qualifiers in the short build: the registered bars the intervals
+  cross, the post-hoc scorer of c and the higher value of a coding chosen
+  afterwards, the pre-run amendment and the 3 s quiet period freezing needs,
+  the earlier onset test that found a penalty for a finished draft, the
+  interquartile-range selection of f*, the planner's validation miss, the
+  ungated pass's cross-date baseline and that the first registered test of
+  the listener failed on it, the one-run-per-condition tax.
+- Defined for a cold reader of the short build: the orphan and racing,
+  the duty bound, a huge-page fault fallback, and Fig. 1's TTFA, VAD, STT,
+  LLM and TTS (its caption).
+- The length, estimated before any compile: about 10,500 characters of body
+  text with the macros expanded, against about 22,500 at d7b91a4 (a scratch
+  script, scratchpad item9/count.py, expands the numbers.tex macros and
+  counts); at the roughly 3,630 characters per page that d7b91a4's text and
+  its logged page suggest (read by hand), the content would end near page
+  4.5. An estimate, not a measurement.
+
+THE FIGURES (decision 7 (a); paper_figures.py COLUMN_IN, TEXT_IN): drawn at
+3.06 in (Figs. 1, 3, 4) and 6.25 in (Figs. 2, 5), placed at \columnwidth and
+\textwidth, text 7-8 pt. The in-figure titles are gone (proposed with 7 (a),
+reading 7). Layout changes, each read from 300 dpi renders of the PDFs by
+hand: Fig. 1's bars carry median TTFA, the final's share and n without words
+(the caption names them), its set names are short and the x label names the
+VAD speech length; Fig. 2's bars are horizontal, so the condition names read
+without rotation; Fig. 4's f* values are legend entries (round 126's
+collision is gone); Fig. 5's n values are in its tick labels and its legend
+above the panels. The plotted values are unchanged (the --print-only lines
+the registry quotes do not change).
+
+ALSO: \usepackage{cite} compresses citation lists; \usepackage{refcount} and
+an \AtEndDocument \typeout write "TWL-PAGES" (the page on which Limitations
+ends and of each float of the short build), and an \AtBeginDocument one
+"TWL-LAYOUT" (column width, text width, text height), into the log.
+INTERSPEECH_KIT_NOTES.md items 2, 8, 9 and 10 say so. The thesis includes the
+redrawn files at its own widths (reading 7 of the decisions entry). OWED TO
+THE THESIS REWRITE, its captions of these files: ch4_cost.tex's Fig. 1
+caption does not name the bar annotations, now bare numbers (new here);
+ch4_cost.tex's Fig. 3 caption still describes the modelled listener bar
+removed at d7b91a4; ch6_allocator.tex's Fig. 5 caption says "TTFA reduction"
+where the figure shows differences (since d7b91a4).
+
+Reviewed before commit (round 131: 11 findings, 11 resolved; round 132: 2
+findings, 2 resolved).

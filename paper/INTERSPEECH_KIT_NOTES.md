@@ -19,9 +19,15 @@ in the kit. Nothing here is a claim about the 2027 kit; it is a checklist.
    sets the paper size, fonts, margins, column layout and section styling.
    Delete the options and check that nothing below relies on them.
 2. `inputenc`, `amsmath`, `amssymb`, `graphicx`, `booktabs`, `longtable`,
-   `xcolor`, `hyperref`: check which the kit loads itself, which it forbids
-   (hyperref is the usual one), and with what options. `longtable` is used only
-   in the extended build's one-column appendix.
+   `xcolor`, `cite`, `hyperref`, `refcount`: check which the kit loads itself,
+   which it forbids (hyperref is the usual one), and with what options.
+   `longtable` is used only in the extended build's one-column appendix.
+   `cite` compresses citation lists ([3]-[7]). `refcount` serves the page
+   check only: `\AtEndDocument` types the page on which Limitations ends and
+   the page of every float of the short build into the log ("TWL-PAGES"),
+   with the layout's widths ("TWL-LAYOUT", typed at `\begin{document}`,
+   before the extended build's `\onecolumn` appendix); drop it with the kit
+   if the kit gives the page count another way.
 3. `\hypersetup{pdfauthor=...}`: if the kit forbids hyperref, drop both
    branches. Check that the anonymous PDF's metadata carries no author (also
    check the kit's own metadata macros).
@@ -42,14 +48,22 @@ in the kit. Nothing here is a claim about the 2027 kit; it is a checklist.
 
 ## Body
 
-8. Figures 2 and 5 are `figure*` (full width), 1, 3 and 4 are `figure`.
-   Tables 1 and 2 are generated as `table*`; the six-row ledger summary is
-   generated as `table*`. Check the kit's float placement rules and caption
-   style (caption above or below tables).
-9. Section numbering and `\subsection` depth: the Results section has ten
+8. Figures 2 and 5 are `figure*` (full width), 1, 3 and 4 are `figure`. Each
+   is drawn at the width it prints in the current class (columns of 221 pt,
+   text width 452 pt; paper_figures.py COLUMN_IN and TEXT_IN): redraw them at
+   the kit's widths, which the TWL-LAYOUT log line gives once the class is
+   switched. The figures are macros (`\FigStages` ... `\FigListener`) so each
+   build places them where its page flow needs them. The tables are generated
+   as `table*`; the short build has one, the allocator's decisions
+   (generated/table2.tex), and the extended build adds "where to speculate"
+   and the six-row ledger summary. Check the kit's float placement rules and
+   caption style (caption above or below tables).
+9. Section numbering and `\subsection` depth: the extended build's Results
+   section has ten subsections; the short build uses run-in bold heads and no
    subsections. Check whether the kit numbers subsections and how deep.
 10. The two `\pendingpassnine` boxes, in Results ("Live speech") and in
-    Limitations ("Audio"), must be replaced before submission.
+    Limitations (after "Audio" in the extended build, after the first
+    sentence in the short one), must be replaced before submission.
 
 ## The +2 pages
 
