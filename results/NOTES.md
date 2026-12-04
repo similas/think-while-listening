@@ -16872,3 +16872,51 @@ whose heading carries VOID.
 
 Reviewed before commit (round 148: 7 findings, 7 resolved; round 149:
 0 findings).
+
+## 2026-12-04 — CORRECTION: TTFA is measured from the endpoint minus the settle time, not from the file's end of speech; the thesis follows with Chapter 2, the paper's sentences are Ali's call
+
+Found while writing Chapter 2's definition of TTFA. The thesis (Chapter 3,
+Chapter 7's construct threat, the List of Abbreviations), the paper (lines
+330 and 377 of paper/main.tex, and 511 in the extended build) and the
+slides (presentation/main.tex line 97) say that TTFA runs from the TRUE end
+of speech; Chapter 3 adds that it is "known to the audio source, not
+inferred by the pipeline", the paper's line 511 "known to the file source".
+The code does not do that:
+- src/twl/observer.py (line 208) marks speech_end_est at the endpoint minus
+  the VAD's stop_secs: 0.8 s in all 16 configurations that set it, and the
+  default in src/twl/config.py. Its comment says "This estimate is replaced
+  by file-harness ground truth where one exists"; nothing in src/twl
+  replaces it (a search for speech_end_est in src/twl finds only that line).
+- Every TTFA scorer takes audio_out_first - speech_end_est (score_run.py,
+  p1_score.py, p2k_score.py among them), so the settle stage is 0.8 s on
+  every turn and a detector that hears the speech end late SHORTENS the
+  measured TTFA by as much; it does not count as latency.
+- The file's own end of speech is used only by the endpoint-drift check
+  (turns.py, ENDPOINT_DRIFT_MS 1500). No turn record under results/raw
+  carries endpoint_drift_ms (0 of 319 turns.jsonl files contain the key),
+  so how far speech_end_est lies from the files' ends is not in the logs. A
+  rough read with p5_score.endpoint_delays' method is confounded by the
+  files' leading and trailing silence and is not reported.
+WHAT IT DOES TO THE RESULTS: every paired difference compares arms on the
+same files under the same detector, so an offset that is the same in both
+arms cancels; whether it is the same is not measured. Absolute TTFAs carry
+the offset. No number changes here.
+
+THE THESIS (a draft, not yet submitted) is corrected in the next commit,
+with Chapter 2, whose Section 2.2 defines the settle time:
+- Chapter 3: "TTFA is the time from the end of speech to the first reply
+  audio. The logs place the end of speech at the endpoint minus the settle
+  time (Section 2.2), so every TTFA counts the whole settle time. The audio
+  source knows each file's own end of speech; the pipeline uses it for the
+  validity checks below, not for the TTFA."
+- Chapter 7, the construct threat: measured from the end of speech as the
+  detector places it; how far that mark lies from each file's own end is
+  not measured; a late detector shortens the measured TTFA; every
+  comparison pairs arms on the same files under the same detector.
+- The List of Abbreviations: "TTFA, time to first audio, from the end of
+  speech".
+NOT CHANGED, for Ali's decision: the paper's three sentences and the
+slide's note. They are the public text.
+
+Reviewed before commit (rounds 150 and 151, with Chapter 2: 0 findings on
+this entry).
