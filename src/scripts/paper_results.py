@@ -565,12 +565,19 @@ NUMBERS: tuple[tuple[str, str, str], ...] = (
     ("PthreeRed", "p3", r"(\+\d+ ms \[[^\]]+\])"),
     ("PthreeN", "p3", r"n=(\d+)"),
     ("DevTTFA", "p3_dev", r"(\+?-?\d+ ms \[[^\]]+\])"),
-    ("SttShareMulti", "stages_multi_step", r"= (\d+)% of the stage"),
-    ("LlmShareMulti", "stages_multi_step", r"LLM first token \d+ ms = (\d+)%"),
     ("TTFAMulti", "stages_multi_step", r"TTFA median (\d+) ms"),
-    ("SttShareDev", "stages_dev", r"= (\d+)% of the stage"),
-    ("SttShareShort", "stages_short_digit", r"= (\d+)% of the stage"),
-    ("SttShareLong", "stages_long_digit", r"= (\d+)% of the stage"),
+    # The thesis's Chapter 1 states the multi-step wait and shares with n and interval.
+    ("TTFAMultiCI", "stages_multi_step", r"TTFA median \d+ ms (\[[^\]]+\])"),
+    ("SttShareMultiCI", "stages_multi_step", r"= [0-9.]+% (\[[^\]]+\]) of the stage"),
+    ("LlmShareMultiCI", "stages_multi_step", r"LLM first token \d+ ms = [0-9.]+% (\[[^\]]+\])"),
+    ("TTFAMultiN", "stages_multi_step", r"TTFA median \d+ ms \[[^\]]+\] over (\d+) turns"),
+    (
+        "TTFAMultiItems",
+        "stages_multi_step",
+        r"TTFA median \d+ ms \[[^\]]+\] over \d+ turns on (\d+) items",
+    ),
+    ("StagesMultiN", "stages_multi_step", r", n=(\d+) turns on"),
+    ("StagesMultiItems", "stages_multi_step", r", n=\d+ turns on (\d+) items"),
     ("ThinkerOverlap", "thinker_overlap", r"endpoint: (\+[0-9.]+ ms \[[^\]]+\])"),
     ("ThinkerOverlapN", "thinker_overlap", r"n=(\d+)"),
     ("ListenerC", "listener_c", r"c (\d+) ms/s"),
@@ -578,6 +585,8 @@ NUMBERS: tuple[tuple[str, str, str], ...] = (
     ("PartialsDev", "listener_intervention", r"(\+[0-9.]+ ms \[[^\]]+\])"),
     ("TaxBallastA", "tax_ballast_7dc19e", r"(\+\d+ ms \[[^\]]+\])"),
     ("TaxBallastB", "tax_ballast_ace562", r"(\+\d+ ms \[[^\]]+\])"),
+    ("TaxBallastAN", "tax_ballast_7dc19e", r"\] n=(\d+);"),
+    ("TaxBallastBN", "tax_ballast_ace562", r"\] n=(\d+);"),
     ("TaxFullA", "tax_full_37443c", r"(\+\d+ ms \[[^\]]+\])"),
     ("WordsCommitted", "p8_listener", r"median (\S+ \[[^\]]+\])"),
     ("EnergyListener", "energy_listener", r"j_net: (\+[0-9.]+ J \[[^\]]+\])"),
@@ -734,6 +743,13 @@ NUMBERS: tuple[tuple[str, str, str], ...] = (
 
 # Numbers that need rounding: the groups are floats, formatted as given.
 FORMATTED: tuple[tuple[str, str, str, str], ...] = (
+    # Fig 1's shares print to one decimal beside their intervals; the paper states
+    # them as whole percents.
+    ("SttShareMulti", "stages_multi_step", r"= ([0-9.]+)% \[[^\]]+\] of the stage", "{0:.0f}"),
+    ("LlmShareMulti", "stages_multi_step", r"LLM first token \d+ ms = ([0-9.]+)%", "{0:.0f}"),
+    ("SttShareDev", "stages_dev", r"= ([0-9.]+)% \[[^\]]+\] of the stage", "{0:.0f}"),
+    ("SttShareShort", "stages_short_digit", r"= ([0-9.]+)% \[[^\]]+\] of the stage", "{0:.0f}"),
+    ("SttShareLong", "stages_long_digit", r"= ([0-9.]+)% \[[^\]]+\] of the stage", "{0:.0f}"),
     (
         "AttrPaired",
         "attr_paired",

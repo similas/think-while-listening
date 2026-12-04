@@ -171,34 +171,76 @@ FIG1_DISPLAY = {
 }
 
 
+def fig1_stats(ts: list[dict]) -> tuple[float, list[float]]:
+    """The median TTFA of the turns, and the median of each stage over the turns that
+    carry both its stamps."""
+    stage_meds = []
+    for _lab, a, b in STAGES:
+        v = [
+            t["stages_ms"][b] - t["stages_ms"][a]
+            for t in ts
+            if a in t["stages_ms"] and b in t["stages_ms"]
+        ]
+        stage_meds.append(statistics.median(v) if v else 0.0)
+    ttfa = [
+        t["stages_ms"]["audio_out_first"] - t["stages_ms"]["speech_end_est"]
+        for t in ts
+        if has_ttfa(t)
+    ]
+    return statistics.median(ttfa), stage_meds
+
+
+FIG1_BOOT = 4000  # p1_score's BOOT, seed 0
+
+
+def has_ttfa(t: dict) -> bool:
+    return "audio_out_first" in t["stages_ms"] and "speech_end_est" in t["stages_ms"]
+
+
+def fig1_item_ci(ts: list[dict]) -> tuple[list[tuple[float, float]], int]:
+    """95% percentile-bootstrap intervals over items for the median TTFA and for the STT
+    final's and the LLM first token's shares (%) of the stage-median sum, with the
+    number of items. An item is a turn index, resampled whole with all its reps: the
+    runs of a set play the same files and split them alike, so a turn index is the
+    same file in every rep (p1_score's item_files locates and checks most indices;
+    thesis_figures.py prints a check of the multi-step set's)."""
+    items: dict[int, list[dict]] = defaultdict(list)
+    for t in ts:
+        items[int(t["turn"])].append(t)
+    groups = list(items.values())
+    rng = random.Random(0)
+    draws = []
+    for _ in range(FIG1_BOOT):
+        pool = [t for _ in groups for t in groups[rng.randrange(len(groups))]]
+        ttfa, meds = fig1_stats(pool)
+        draws.append((ttfa, meds[1] / sum(meds) * 100, meds[2] / sum(meds) * 100))
+    cis = []
+    for k in range(3):
+        d = sorted(x[k] for x in draws)
+        cis.append((d[int(0.025 * FIG1_BOOT)], d[int(0.975 * FIG1_BOOT) - 1]))
+    return cis, len(groups)
+
+
 def fig1(out: Path) -> None:
     fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.05))
     labels, bottoms = [], None
     rows = []
     for name, runs in FIG1_SETS.items():
         ts = [t for r in runs for t in scored(turns_of(r))]
-        stage_meds = []
-        for _lab, a, b in STAGES:
-            v = [
-                t["stages_ms"][b] - t["stages_ms"][a]
-                for t in ts
-                if a in t["stages_ms"] and b in t["stages_ms"]
-            ]
-            stage_meds.append(statistics.median(v) if v else 0.0)
-        ttfa = [
-            t["stages_ms"]["audio_out_first"] - t["stages_ms"]["speech_end_est"]
-            for t in ts
-            if "audio_out_first" in t["stages_ms"] and "speech_end_est" in t["stages_ms"]
-        ]
+        ttfa, stage_meds = fig1_stats(ts)
         speech = statistics.median(
             t["stages_ms"]["speech_end_est"] for t in ts if "speech_end_est" in t["stages_ms"]
         )
-        rows.append((name, stage_meds, statistics.median(ttfa), len(ts), speech / 1000))
+        rows.append((name, stage_meds, ttfa, len(ts), speech / 1000))
+        (t_lo, t_hi), (s_lo, s_hi), (l_lo, l_hi) = (cis := fig1_item_ci(ts))[0]
+        with_ttfa = [t for t in ts if has_ttfa(t)]
         print(
-            f"  Fig1 {name}: TTFA median {statistics.median(ttfa):.0f} ms, STT final "
-            f"{stage_meds[1]:.0f} ms = {stage_meds[1] / sum(stage_meds) * 100:.0f}% of the stage "
-            f"sum, LLM first token {stage_meds[2]:.0f} ms = "
-            f"{stage_meds[2] / sum(stage_meds) * 100:.0f}%, n={len(ts)} turns, {len(runs)} runs"
+            f"  Fig1 {name}: TTFA median {ttfa:.0f} ms [{t_lo:.0f}, {t_hi:.0f}] over "
+            f"{len(with_ttfa)} turns on {len({t['turn'] for t in with_ttfa})} items, STT final "
+            f"{stage_meds[1]:.0f} ms = {stage_meds[1] / sum(stage_meds) * 100:.1f}% "
+            f"[{s_lo:.1f}, {s_hi:.1f}] of the stage sum, LLM first token {stage_meds[2]:.0f} "
+            f"ms = {stage_meds[2] / sum(stage_meds) * 100:.1f}% [{l_lo:.1f}, {l_hi:.1f}], "
+            f"n={len(ts)} turns on {cis[1]} items, {len(runs)} runs (95% CI: bootstrap over items)"
         )
     x = range(len(rows))
     bottoms = [0.0] * len(rows)

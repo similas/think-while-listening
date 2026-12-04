@@ -43,6 +43,7 @@ results:
 figures:
 	PYTHONPATH=src $(BIN)/python src/scripts/make_figures.py
 	PYTHONPATH=src $(BIN)/python src/scripts/paper_figures.py
+	PYTHONPATH=src $(BIN)/python src/scripts/thesis_figures.py
 
 # LaTeX targets run on LATEX_HOST only. Each builds from its own directory, so
 # the generated/ inputs and the figures symlink resolve.

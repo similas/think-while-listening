@@ -16445,3 +16445,157 @@ U1 stands, are Ali's calls.
 
 Reviewed before commit (round 137: 4 findings, 4 resolved; round 138: 1
 finding, 1 resolved).
+
+## 2026-12-04 — THESIS CHAPTER 1 REWRITTEN FOR A READER; THE MULTI-STEP WAIT AND ITS SHARES GAIN ITEM INTERVALS
+
+Ali's order, part (2), as quoted in "2026-12-03 — DECISIONS on e0393bb
+(Ali)" (copied from there by script):
+"Chapter 1 is readable by any CS graduate — the problem (an agent that
+answers four seconds late), why it matters, what this thesis found, in plain
+words with one figure"
+The rest of that standard applies: every number with n and CI from a
+macro; failures in the text as what was predicted, what happened, what it
+taught, what changed; every "first" claim scoped.
+
+THE CHAPTER (thesis/chapters/ch1_intro.tex), in order: the problem, by
+example; the convention (brackets are 95% intervals, n says what a value
+rests on, a difference is new minus old); why the wait matters; where it
+goes, with one figure; the premise and its measurement; the listener; the
+learned committer; then the thesis statement, research questions,
+contributions, method and outline. The sign convention is the paper's
+(\PthreeDiff and the other FLIPPED macros), which paper_results.py kept the
+reduction macros for "until its rewrite"; Chapters 2-8 still use the
+reduction macros until each is rewritten.
+
+THE STORY'S SHAPE, AS READ (say if a reading is wrong):
+- "a premise measured and found false": the field's premise that compute
+  spent while the user speaks is idle. Measured by the occupancy tax
+  (\TaxBallastA, \TaxBallastB, one run per condition, the runs disagreeing)
+  and the thinker's overlap penalty (\ThinkerOverlap).
+- "a mechanism that failed twice and then worked": the listener. First,
+  pass 2 (ungated, unfrozen; \PtwoDiff; P3 as first registered failed);
+  second, P9's kill and respawn (falsified as run; final at \PnineKill of the
+  solo model; the kill worked, and the respawn at every endpoint, a bug of
+  the implementation, cost the time BY ELIMINATION, per item 4 of
+  "2026-10-06 — CORRECTION to the P9 entry above": no timestamp places the
+  respawn against the final), with the hot spare untestable after it; then
+  the freeze (P9c, \PnineDiff, with its three qualifications) and the gate
+  (pass 2k, P3 met, \PthreeDiff, the interval reaching below the 300 ms
+  bar).
+- "a model that failed twice and then beat the rule": the learned
+  committer. First, step 2 (the first model's loop and the retrained model's
+  registered verdict, not met on precision, counted as one); second, the
+  segment-rule loop (precision met, falsified). v2 is falsified on its own
+  bar (g_cl >= 0.5) too, a third failure, and beats LA-2 only in the
+  unregistered reading of thesis Chapter 6, stated with its four
+  qualifications and the seed that does not show it. Chapter 1 tells it so:
+  "The model failed twice. Its third version failed its own registered bar
+  too, but in a reading not registered as a test it beat the rule."
+  Contribution 6 counts three registered predictions that failed (step 2's
+  head is NOT MET ON PRECISION, the other two FALSIFIED). Whether Ali's arc
+  phrase is meant to be told this way is put to Ali (round 139, finding 3).
+
+NEW NUMBERS. Chapter 1 opens on the multi-step wait, which had no interval
+or n macro. paper_figures.py's Fig 1 line now prints a 95% percentile
+bootstrap over items (4000 resamples, seed 0, p1_score's BOOT) for the median
+TTFA and the STT and LLM shares of the stage-median sum, the TTFA's own n
+(turns carrying both marks) and the set's. An item is a turn index,
+resampled with all its reps. The shares print to one decimal, and no point
+now sits on its interval's edge; the paper's whole-percent
+macros (\SttShareMulti, \LlmShareMulti, \SttShareDev, \SttShareShort,
+\SttShareLong) are those values rounded, in paper_results.py's FORMATTED,
+and none changes. Rounding a one-decimal print can differ from rounding the
+full value only when the print ends in .5; a test fails if one of the five
+does. The line, copied from results/RESULTS.md by
+script:
+
+    Fig1 multi_step (80): TTFA median 4353 ms [4251, 4444] over 210 turns on 70
+    items, STT final 2639 ms = 61.6% [60.8, 62.4] of the stage sum, LLM first
+    token 215 ms = 5.0% [4.9, 5.2], n=216 turns on 72 items, 3 runs (95% CI:
+    bootstrap over items)
+
+The point values the paper prints are unchanged. A check run from scratch
+(not committed), comparing numbers.tex's macro name/value pairs with
+HEAD's, printed for the paper's copy (the thesis's reads the same):
+
+    paper/generated/numbers.tex against HEAD: 9 added, 0 changed, 0 removed;
+    added: LlmShareMultiCI, StagesMultiItems, StagesMultiN, SttShareMultiCI,
+    TTFAMultiCI, TTFAMultiItems, TTFAMultiN, TaxBallastAN, TaxBallastBN
+
+The TTFA rests on fewer turns than the set: a turn without speech_end_est
+or audio_out_first has no TTFA. The paper's Fig. 1 prints the set's n above
+each bar beside the TTFA ("$n$ turns"), so on the multi-step and long-digit
+bars the TTFA's own n is smaller than the n shown; the Fig 1 lines now give
+both. The paper is not changed here: the report puts it to Ali.
+
+THE ITEM CHECK. The bootstrap needs a turn index to be the same file in
+every rep. The multi-step runs play 80 files as 94 turns each (the detector
+splits some files the same way in every rep; split turns are not scored).
+p1_score's item_files located 70 indices of its own multi-step population,
+each one file in every rep (run_logs/20261123_p1/p1_score.log). For Fig 1's
+population, src/scripts/thesis_figures.py prints, copied by script:
+
+    Ch1 items: 72 turn indices, 72 scored in all 3 reps; decoded audio length
+    differs across reps by at most 0.26 s; transcripts identical across reps in
+    71 of 72
+
+RESULTS.md changes in the five Fig 1 lines and in the two pre-roll
+sensitivity lines that quote them (SENS stages_multi_step and
+stages_longest, recomputed by paper_results.py on its shadow); their point
+values are unchanged. On the 20 longest items (one run, 14 items with a
+TTFA) the LLM share's interval is about as wide as its value. Chapter 1
+cites none of the other sets' intervals.
+paper/generated/numbers.tex gains the nine macros, and the five share
+macros move to the FORMATTED block; no value changes;
+retractions.tex gains decision 3's entry (3eda419), which the last commit
+did not regenerate.
+
+MACROS ADDED (paper_results.py NUMBERS, from the Fig 1 line):
+\TTFAMultiCI, \SttShareMultiCI, \LlmShareMultiCI, \TTFAMultiN,
+\TTFAMultiItems, \StagesMultiN, \StagesMultiItems; and from the tax lines
+\TaxBallastAN and \TaxBallastBN (n=32 each, already in their quotes).
+
+THE FIGURE. src/scripts/thesis_figures.py (run by `make figures`) draws
+thesis_fig_ch1_one_turn: one median multi-step turn after the end of speech,
+each step in plain words, at the 6.5 in the thesis prints. Its line, copied
+by script:
+
+    Ch1 multi_step: speech 14.0 s; VAD settle 800 ms, STT final 2639 ms, LLM
+    first token 215 ms, TTS first chunk 631 ms, audio out 1 ms; stage sum 4286
+    ms; TTFA median 4353 ms; n=216 turns, 3 runs
+
+The fifth stage (audio out) is under 5 ms and not drawn; the caption says
+so. The figure carries no number the prose relies on.
+
+TESTS: src/tests/test_fig1_item_ci.py (5): a stage's median is taken over
+the turns that carry it and a turn without speech_end_est has no TTFA; the
+bootstrap counts items and brackets its point; each resample takes items
+whole (a spy on fig1_stats); the item check reads each index across reps;
+no share a whole-percent macro rounds prints ending in .5 (a fifth test).
+Resampling turns instead of items fails the third (mutation in the working
+tree, restored from a copy).
+
+TWO SLIPS DURING REVIEW, NEITHER CHANGING A TRACKED FILE:
+- The reviewer's (round 140, its report): checking freshness, it called
+  paper_results.numbers_tex() in memory, which reruns scorers. Before it
+  stopped, the run rewrote results/tables/planner_policy_table.csv
+  (tracked; byte-identical to HEAD) and the prefix-probe scorer's two
+  gitignored match logs (results/raw/spoken_mqa/prefix_probe_seedA_ and
+  _seedB_matches.json), which every scoring run rewrites.
+- Mine: a shell heredoc I left unquoted ran the words make results, written
+  in backquotes in this entry's draft, as a command at 01:23. It ran
+  make_tables (phase1.md, reactive_runs.csv and capture_hazards.md
+  rewritten, byte-identical) and the scorers up to paper_results.py, where I
+  stopped it before it wrote anything; prefix_probe_matches.json
+  (gitignored) was rewritten. The probe's inputs keep their 2026-09-22
+  times, so neither run called the server's tokenizer.
+
+ALSO: .claude/skills/overleaf/SKILL.md gains section 4, the thesis bundle
+for project 6b11a638efdc2df451aff338 (from audit's draft).
+
+NOT DONE: the glossary and notation table go into the front matter with
+Chapter 2, which builds the terms. Four thesis captions remain owed (ch4
+Figs. 1 and 3, ch6 Fig. 5, ch5 Fig. 4's grey band), with their chapters.
+
+Reviewed before commit (round 139: 10 findings, 10 resolved; round 140: 7
+findings, 7 resolved; round 141: 0 findings).

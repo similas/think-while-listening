@@ -1,6 +1,6 @@
 ---
 name: overleaf
-description: "Use only when Ali asks to push the paper to Overleaf or to bring Ali's Overleaf edits back into the repository. Covers the bundle, the pull-before-push rule, the commit and the token's handling. LaTeX is never compiled on the box."
+description: "Use only when Ali asks to push the paper or the thesis to Overleaf or to bring Ali's Overleaf edits back into the repository. Covers the bundle, the pull-before-push rule, the commit and the token's handling. LaTeX is never compiled on the box."
 disable-model-invocation: true
 ---
 
@@ -131,9 +131,46 @@ with (a) now; NOTES "2026-12-03 — DECISIONS on 71f5031 (Ali)"):
 - OVERLEAF, for b0b762b (Ali's (a), 2026-12-03): Ali compiles it there and
   sends the page count and the warnings; they are compared with the CI's
   count for the same sources.
-- THE THESIS has no Overleaf project yet. Ali creates one and sends its id;
-  then a thesis bundle is added to this skill (its `\bibliography` reads
-  `../paper/refs`, which the bundle must resolve).
+- THE THESIS compiles in CI as above, and on its own Overleaf project
+  (section 4).
 
 Until a report exists for a change, say that its compile is owed, and never
 claim one happened.
+
+## 4. The thesis (project 6b11a638efdc2df451aff338)
+
+Ali's order of 2026-12-03 (audit/ali_msg_20261203b.txt): push the thesis to
+this project after each chapter is rewritten and reviewed.
+
+| | |
+|---|---|
+| project | `https://www.overleaf.com/project/6b11a638efdc2df451aff338` |
+| git remote | `https://git.overleaf.com/6b11a638efdc2df451aff338`, user `git`, the same credential helper |
+| local clone | `~/.cache/twl-overleaf/thesis`; then `make hooks OVERLEAF_CLONE=~/.cache/twl-overleaf/thesis` |
+| bundle | `dist/overleaf/thesis/` (gitignored) |
+
+Pull first, as for the paper, with `T=~/.cache/twl-overleaf/thesis` and the
+last push found by `--grep='^Thesis: .* from [0-9a-f]\{7,\}'`. Ali's edits to
+`main.tex` or `chapters/*.tex` come back with `--directory=thesis`, after
+main.tex's hunk has its bibliography line put back to `../paper/refs`; an
+edit to `refs.bib` goes to `paper/refs.bib`. Before the first push there is
+no such commit: whatever the project holds is Overleaf's template or Ali's,
+and it is listed and shown to Ali, never overwritten unread.
+
+Bundle (real files; main.tex's `\bibliography{../paper/refs}` cannot reach out
+of an Overleaf project, so the bundle carries refs.bib and points at it):
+
+```bash
+rm -rf dist/overleaf/thesis && mkdir -p dist/overleaf/thesis/{chapters,generated,figures}
+sed 's#\\bibliography{../paper/refs}#\\bibliography{refs}#' thesis/main.tex > dist/overleaf/thesis/main.tex
+grep -q '\\bibliography{refs}' dist/overleaf/thesis/main.tex   # the rewrite happened
+cp thesis/main.xmpdata paper/refs.bib dist/overleaf/thesis/
+cp thesis/chapters/*.tex dist/overleaf/thesis/chapters/
+cp thesis/generated/*.tex dist/overleaf/thesis/generated/
+# every figure a chapter includes, and no other
+grep -ho 'includegraphics\(\[[^]]*\]\)\?{[^}]*}' thesis/chapters/*.tex thesis/main.tex \
+  | sed 's/.*{\(.*\)}/\1/' | sort -u | while read f; do cp "results/figures/$f" dist/overleaf/thesis/figures/; done
+```
+
+Commit and push as in section 3, with the bundle and clone above and the
+message "Thesis: <chapter or what>, from <repository sha>".

@@ -21,7 +21,7 @@ under their registrations.
 ### Stage decomposition, REACTIVE-NOPARTIAL, dev (16)
 
 ```
-Fig1 dev (16): TTFA median 3356 ms, STT final 1724 ms = 52% of the stage sum, LLM first token 218 ms = 7%, n=48 turns, 3 runs
+Fig1 dev (16): TTFA median 3356 ms [3260, 3417] over 48 turns on 16 items, STT final 1724 ms = 52.1% [50.8, 53.1] of the stage sum, LLM first token 218 ms = 6.6% [6.1, 7.0], n=48 turns on 16 items, 3 runs (95% CI: bootstrap over items)
 ```
 
 - command: `src/scripts/paper_figures.py --only 1,2 --print-only`
@@ -32,7 +32,7 @@ Fig1 dev (16): TTFA median 3356 ms, STT final 1724 ms = 52% of the stage sum, LL
 ### Stage decomposition, REACTIVE-NOPARTIAL, short_digit (20)
 
 ```
-Fig1 short_digit (20): TTFA median 3779 ms, STT final 1779 ms = 47% of the stage sum, LLM first token 237 ms = 6%, n=60 turns, 3 runs
+Fig1 short_digit (20): TTFA median 3779 ms [3690, 3848] over 59 turns on 20 items, STT final 1779 ms = 47.2% [46.2, 48.1] of the stage sum, LLM first token 237 ms = 6.3% [6.1, 6.4], n=60 turns on 20 items, 3 runs (95% CI: bootstrap over items)
 ```
 
 - command: `src/scripts/paper_figures.py --only 1,2 --print-only`
@@ -42,7 +42,7 @@ Fig1 short_digit (20): TTFA median 3779 ms, STT final 1779 ms = 47% of the stage
 ### Stage decomposition, REACTIVE-NOPARTIAL, long_digit (20)
 
 ```
-Fig1 long_digit (20): TTFA median 3892 ms, STT final 1793 ms = 46% of the stage sum, LLM first token 235 ms = 6%, n=57 turns, 3 runs
+Fig1 long_digit (20): TTFA median 3892 ms [3757, 4048] over 53 turns on 18 items, STT final 1793 ms = 45.9% [44.7, 47.2] of the stage sum, LLM first token 235 ms = 6.0% [5.4, 6.3], n=57 turns on 19 items, 3 runs (95% CI: bootstrap over items)
 ```
 
 - command: `src/scripts/paper_figures.py --only 1,2 --print-only`
@@ -52,7 +52,7 @@ Fig1 long_digit (20): TTFA median 3892 ms, STT final 1793 ms = 46% of the stage 
 ### Stage decomposition, REACTIVE-NOPARTIAL, multi_step (80)
 
 ```
-Fig1 multi_step (80): TTFA median 4353 ms, STT final 2639 ms = 62% of the stage sum, LLM first token 215 ms = 5%, n=216 turns, 3 runs
+Fig1 multi_step (80): TTFA median 4353 ms [4251, 4444] over 210 turns on 70 items, STT final 2639 ms = 61.6% [60.8, 62.4] of the stage sum, LLM first token 215 ms = 5.0% [4.9, 5.2], n=216 turns on 72 items, 3 runs (95% CI: bootstrap over items)
 ```
 
 - command: `src/scripts/paper_figures.py --only 1,2 --print-only`
@@ -62,7 +62,7 @@ Fig1 multi_step (80): TTFA median 4353 ms, STT final 2639 ms = 62% of the stage 
 ### Stage decomposition, REACTIVE-NOPARTIAL, 20 longest (20)
 
 ```
-Fig1 20 longest (20): TTFA median 4305 ms, STT final 2700 ms = 64% of the stage sum, LLM first token 148 ms = 4%, n=15 turns, 1 runs
+Fig1 20 longest (20): TTFA median 4305 ms [4108, 4629] over 14 turns on 14 items, STT final 2700 ms = 64.3% [62.8, 67.4] of the stage sum, LLM first token 148 ms = 3.5% [2.9, 5.2], n=15 turns on 15 items, 1 runs (95% CI: bootstrap over items)
 ```
 
 - command: `src/scripts/paper_figures.py --only 1,2 --print-only`
@@ -916,7 +916,7 @@ SENS listener_c (invalid): final_ms = a + b*audio_s + c*overlap_s + arm (REACTIV
 ### Stage decomposition, multi_step, without the flagged turns (post-hoc sensitivity)
 
 ```
-SENS stages_multi_step (invalid): Fig1 multi_step (80): TTFA median 4353 ms, STT final 2639 ms = 62% of the stage sum, LLM first token 214 ms = 5%, n=210 turns, 3 runs
+SENS stages_multi_step (invalid): Fig1 multi_step (80): TTFA median 4353 ms [4248, 4444] over 210 turns on 70 items, STT final 2639 ms = 61.6% [60.8, 62.4] of the stage sum, LLM first token 214 ms = 5.0% [4.9, 5.1], n=210 turns on 70 items, 3 runs (95% CI: bootstrap over items)
 ```
 
 - command: `src/scripts/preroll_sensitivity.py --audit results/raw/run_logs/20261122_preroll_audit/turns.jsonl`
@@ -926,7 +926,7 @@ SENS stages_multi_step (invalid): Fig1 multi_step (80): TTFA median 4353 ms, STT
 ### Stage decomposition, 20 longest, without the flagged turns (post-hoc sensitivity)
 
 ```
-SENS stages_longest (invalid): Fig1 20 longest (20): TTFA median 4305 ms, STT final 2700 ms = 64% of the stage sum, LLM first token 138 ms = 3%, n=14 turns, 1 runs
+SENS stages_longest (invalid): Fig1 20 longest (20): TTFA median 4305 ms [4108, 4629] over 14 turns on 14 items, STT final 2700 ms = 64.4% [62.7, 67.1] of the stage sum, LLM first token 138 ms = 3.3% [3.0, 5.2], n=14 turns on 14 items, 1 runs (95% CI: bootstrap over items)
 ```
 
 - command: `src/scripts/preroll_sensitivity.py --audit results/raw/run_logs/20261122_preroll_audit/turns.jsonl`

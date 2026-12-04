@@ -1,49 +1,231 @@
-% Chapter 1. Every number is a macro (generated/numbers.tex).
+% Chapter 1. Every number is a macro (generated/numbers.tex). Written for any
+% computer-science graduate: no term is used before it is explained here or in
+% Chapter 2, and every number carries its n and its 95% interval.
 \chapter{Introduction}
 \label{ch:intro}
 
-\section{The silence after the user stops}
+\section{An agent that answers four seconds late}
+\label{sec:intro-problem}
 
-People taking turns in conversation leave short gaps between them
-\cite{stivers2009universals}. A voice agent built as a cascade, with a speech
-recognizer, a language model and a speech synthesizer, answers much later,
-and later still when the whole cascade runs on a small device. On the device
-studied here, a reactive pipeline answering spoken multi-step math problems
-starts speaking a median of \TTFAMulti\,ms after the user stops.
+Read a math word problem aloud to a voice assistant that runs on a small
+board, and then stop. In the median turn, the assistant says nothing for
+more than four seconds. On the board this thesis studies, an NVIDIA Jetson
+Orin Nano Super, an assistant built in the usual way starts to answer a spoken
+multi-step math problem a median of \TTFAMulti\,ms \TTFAMultiCI{} after the
+user stops speaking ($n=\TTFAMultiN$ turns over \TTFAMultiItems{}
+problems).
 
-The field's best-known remedy is to \emph{think while listening}: start the
-language model before the user has finished, so that part of the reply is
-ready when the endpoint arrives
-\cite{predgen2025,ltsvoiceagent2026,epa2026,livemind2024}. Spoken language
+Throughout this thesis, a pair of numbers in brackets after a value is its
+95\% confidence interval, and $n$ counts what the value rests on: turns,
+items or files. A difference is the new design minus the old one, so a
+negative difference in waiting time is a saving. Before each experiment that
+carries a verdict, we wrote down what we expected, the bar the result had to
+meet and the result that would prove us wrong, and committed that to version
+control before the data existed. This is pre-registration, which
+Chapter~\ref{ch:background} explains. A prediction written down this way is
+\emph{registered}, and a result past the line we set for proving it wrong
+\emph{falsifies} it.
+
+The wait matters because conversation runs on short gaps. People answer each
+other within a fraction of a second, across languages
+\cite{stivers2009universals}. A silence of four seconds is many times
+longer. The user cannot tell
+whether the assistant heard them, and may repeat themselves or talk over the
+answer when it comes. Running the whole assistant on the device keeps the
+user's audio on the device and needs no network. It also means that every
+part of the assistant shares one small computer. This thesis is about what
+that sharing does to the wait.
+
+\section{Where the four seconds go}
+\label{sec:intro-where}
+
+The assistant is a chain of three models with a detector in front. When the
+user stops:
+\begin{enumerate}
+\item a voice-activity detector waits until it is sure the user has stopped,
+  and that moment is the \emph{endpoint};
+\item a speech recognizer transcribes the whole utterance;
+\item a language model writes the first word of the reply;
+\item a speech synthesizer turns the reply's first words into sound, which
+  goes to the speaker.
+\end{enumerate}
+Each step waits for the one before it, so the silence is their sum.
+Figure~\ref{fig:ch1-turn} draws one median turn on the multi-step problems.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{thesis_fig_ch1_one_turn.pdf}
+  \caption{One turn of the assistant on spoken multi-step math problems,
+  after the user stops speaking. Each coloured segment is the median of one
+  step, over the turns that carry both of the step's time stamps. The step
+  that sends the first audio to the speaker is too short to draw. The step
+  medians need not add up to the median wait. Chapter~\ref{ch:cost} gives
+  each step with its $n$ and its interval.}
+  \label{fig:ch1-turn}
+\end{figure}
+
+The largest step is not the language model. It is the recognizer's
+transcription of the whole utterance: \SttShareMulti\% \SttShareMultiCI{} of
+the summed step medians, against \LlmShareMulti\% \LlmShareMultiCI{} for the
+language model's first word ($n=\StagesMultiN$ turns over
+\StagesMultiItems{} problems).\footnote{Each step's median is taken over the
+turns that carry both of its time stamps. A turn without the mark for the
+end of speech has no measured wait, so the wait itself rests on
+\TTFAMultiN{} turns over \TTFAMultiItems{} problems.} We had predicted that
+the recognizer's share would grow with the length of the utterance and stay
+above half on every set we tested. It did neither, and that prediction is
+falsified (Chapter~\ref{ch:cost}). What holds is that the recognizer's
+transcription is the largest step on every set.
+
+\section{The usual remedy, and a premise that is false here}
+\label{sec:intro-premise}
+
+One remedy, studied in several recent systems, is to \emph{think while
+listening}: start the language model on the words heard so far, before the
+user has finished, so that part of the reply is ready when they stop
+\cite{predgen2025,ltsvoiceagent2026,epa2026,livemind2024}. Speech language
 models pursue the same idea inside one model
-\cite{shanks2025,stitch2026,shih2025thinklisten}. Whatever the design, the
-benefit depends on the compute spent while the user speaks being otherwise
-idle.
+\cite{shanks2025,stitch2026,shih2025thinklisten}. The remedy rests on a
+premise: the computer would otherwise sit idle while the user speaks, so work
+done then is free.
 
-\section{A device that pays for it}
+On this board the premise is false. Its processor cores and its graphics
+processor share one memory, and the three models share all of it. We
+measured the premise in two ways.
+\begin{itemize}
+\item \textbf{Holding memory costs time.} A process the size of the language
+  model that computes nothing, and only holds its memory, slows the
+  recognizer's transcription by \TaxBallastA{} ($n=\TaxBallastAN$ turns) and
+  by \TaxBallastB{} ($n=\TaxBallastBN$ turns) in two runs. When the
+  recognizer runs alone, the operating system backs its memory with huge
+  pages, the large memory pages Chapter~\ref{ch:background} describes;
+  beside the idle process, it often fails to. The two runs disagree on the
+  size of the slowdown. Each condition ran once, after its baseline, so the
+  order in time is confounded with the condition, and only the second run
+  counted huge pages (Chapter~\ref{ch:cost}).
+\item \textbf{A draft that runs late costs time.} A reply draft still being
+  written when the user stops delays the answer by \ThinkerOverlap{}
+  ($n=\ThinkerOverlapN$ turns).
+\end{itemize}
+The remedy also aims at a small step, and on these problems a draft seldom
+pays. In an offline measurement, where a draft still fits before the user
+stops it is rarely worth starting, and where it would be worth starting it
+no longer fits (Chapter~\ref{ch:value}).
 
-On an edge system-on-chip with unified memory, the recognizer, the reasoner
-and the synthesizer share one memory system and one set of cores. Nothing
-waits for free. A speculative decode competes with whatever runs next to it,
-and co-residence alone can slow a neighbour before any decode runs. Whether
-thinking while listening helps on such a device is an empirical question, and
-the answer depends on what the silence is made of.
+\section{Spending the listening time on the recognizer}
+\label{sec:intro-listener}
 
-On our device, the silence is mostly the recognizer's. Its final decode is the
-largest stage after speech on every utterance length we measure:
-\SttShareMulti\% of the stage sum on multi-step problems, against
-\LlmShareMulti\% for the language model's first token. Speculating the reply
-attacks a small stage. Speculating the \emph{transcript}, by committing what
-the recognizer has already agreed on while the user is still speaking, attacks
-the largest.
+If the recognizer is the largest step, the listening time can go to it
+instead. While the user talks, the recognizer can transcribe what it has
+heard so far, again and again. When two successive transcripts agree on
+their opening words, those words are unlikely to change, and the assistant
+\emph{commits} them \cite{machacek2023whisperstreaming}. When the user
+stops, only the audio after the committed words is left to transcribe. This
+mechanism failed twice before it worked.
+\begin{itemize}
+\item \textbf{First failure.} We predicted that it would cut the median wait
+  on multi-step problems by at least 300\,ms. Run on every turn, against the
+  assistant that does not transcribe while listening, it changed the wait by
+  \PtwoDiff{} ($n=\PtwoN$ problems): longer, with an interval that includes
+  zero, against a baseline run three days earlier. The prediction failed.
+  Two causes were proposed: a transcript still running when the user stopped
+  competed with the final transcription, and short utterances had nothing to
+  gain. Only the first was tested directly. They led to the two changes
+  below: stop the running transcript at the endpoint, and start transcripts
+  only where they can pay.
+\item \textbf{Second failure.} We predicted that killing the running
+  transcript at the endpoint would let the final transcription run about as
+  fast as it does when the recognizer runs alone. On single-step problems, a
+  second and shorter set of spoken math problems, it took \PnineKill{} as long
+  as a model fitted to solo runs predicts for that much audio ($n=\PnineKillN$
+  problems), and the prediction failed. The kill itself worked. Our
+  implementation, though, restarted the transcript's worker at every endpoint,
+  even when nothing had been killed. Killing and restarting were the only
+  differences from the design it was compared with, so by elimination the
+  restart cost the time; no time stamp shows it overlapping the final
+  transcription. The next design kept a spare worker ready instead. It could
+  not be tested: its validity check, which voided any run in which starting a
+  worker overlapped a final transcription, failed in every attempt. The design
+  after it stopped killing altogether.
+\item \textbf{What worked.} That design freezes the running transcript when
+  the user stops and resumes it after the reply. Against letting it run, the
+  freeze changes the wait by \PnineDiff{} ($n=\PnineN$ single-step problems).
+  The interval includes savings smaller than the 150\,ms we registered, the
+  result holds only under an amendment to the validity rule, committed before
+  the run, and it depends on a 3\,s quiet period after each reply. A gate,
+  the second change, starts a transcript only if its words can be committed
+  before the user is expected to stop. With the freeze and the gate, against
+  the assistant that does not transcribe while listening, the wait on
+  multi-step problems changes by \PthreeDiff{} ($n=\PthreeN$ problems). That
+  meets the prediction, registered again for this design, although the
+  interval includes savings smaller than the 300\,ms bar. On short spoken
+  queries the gate starts nothing, and the wait does not change detectably:
+  \DevTTFADiff{} ($n=\DevTTFAN$ queries).
+\end{itemize}
+The listener is not free. It spends \EnergyListenerr{} more energy per turn,
+net of the board's idle power ($n=\EnergyListenerN$ problems), and its effect
+on transcription accuracy is small but not shown to be zero.
+
+Is so simple a gate enough? A planner that reasons about when the user is
+likely to stop changes the median wait by \PlannerDPDiff{} against the gate,
+in simulation ($n=\PlannerN$ problems). Under the measured costs, the gate is
+close to the planner's best at the median. The planner was never run live.
+Run on the gate, the simulator does not quite reproduce the measured saving,
+which lies just outside the simulated interval, and that check is weak in
+any case, because the simulator was fitted largely to the same contrast
+(Chapter~\ref{ch:allocator}).
+
+\section{Could a learned model commit sooner?}
+\label{sec:intro-committer}
+
+The agreement rule waits for a second transcript before it commits a word. A
+model could instead read one transcript and predict which of its words will
+survive into the final one. We scored each model by the share of the gap
+between the rule and a perfect committer that it closes: zero is as good as
+the rule, one is perfect, and below zero is worse than the rule. The model
+failed twice. Its third version failed its own registered bar too, but in a
+reading not registered as a test it beat the rule.
+\begin{itemize}
+\item \textbf{First failure.} We predicted that the model would close at
+  least half the gap. Scored on transcripts the rule had produced, the model,
+  retrained once as registered, closed \StepTwoOfflineG{} of it
+  ($n=\SelFiles$ files). Committing on its own, it changed the transcripts it
+  saw next, and it fell below the rule: \StepTwoGcl{}. Its registered verdict
+  failed on the share of its commits that were wrong. A score on the rule's
+  transcripts had not carried over to the model's own. The excess wrong
+  commits came from words committed at the very end of the audio heard so
+  far, and a rule fixed in advance chose the next design from that.
+\item \textbf{Second failure.} That design committed only at the ends of
+  the recognizer's segments, the phrase-sized pieces its transcripts come
+  in. It made few enough wrong commits, but committed
+  fewer correct words than the rule, and its prediction failed too. Records
+  of where the model stopped committing shaped the third version.
+\item \textbf{The third version} was retrained on transcripts it had produced
+  itself, and stopped committing words at the very end of the audio heard so
+  far. We registered that it would close at least half the gap. It closed
+  \VtwoGcl{} ($n=\SelFiles$ files), entirely below the 0.25 that falsifies
+  that prediction, and the prediction is falsified. Beside the verdict, its
+  interval lies entirely above zero.
+  It commits \VtwoModelCc{} correct words against the rule's \LaTwoCc{}, and
+  its share of wrong commits passes the registered bar. It is the first
+  learned committer in this thesis to beat the rule.
+\end{itemize}
+That reading was not registered as a test, and four limits go with it
+wherever it is cited (Chapter~\ref{ch:allocator}). It compares the model on
+its own transcripts with the rule on the rule's. It is in-sample: earlier
+looks at the same files shaped the third version. It is one verdict on two
+changes made together, and which change did what is not shown. And it is a
+replay on a simulated clock, not a live wait, with the sealed test set still
+unread. One of three training seeds does not show it.
 
 \section{Thesis statement}
 
 \begin{quote}
-On a unified-memory edge device the silence after the user stops belongs
-mostly to the recognizer, not the language model. A rule that allocates the
-listening window from measured costs spends it on the listener, and the gain
-is measured.
+On a unified-memory edge device, the silence after the user stops belongs to
+the recognizer more than to the language model, and compute spent while the
+user speaks is not free. Spending the listening time on the recognizer, only
+where it can pay and with a freeze when the user stops, shortens the wait,
+and the gain is measured.
 \end{quote}
 
 \section{Research questions}
@@ -51,64 +233,66 @@ is measured.
 \begin{description}
 \item[RQ1] Where does the time between the end of speech and the first reply
   audio go on a unified-memory edge device? (Chapter~\ref{ch:cost})
-\item[RQ2] What does speculation cost on shared silicon, for each consumer of
-  the listening window? (Chapter~\ref{ch:cost})
-\item[RQ3] What is reply speculation worth on a realistic spoken task, and
-  could the pipeline tell when it would be? (Chapter~\ref{ch:value})
-\item[RQ4] Can a per-turn rule allocate the window, what does it gain, and how
-  close is it to a planner that reasons about the endpoint?
-  (Chapter~\ref{ch:allocator})
+\item[RQ2] What does speculation cost on shared hardware, for the reply
+  drafter and for the recognizer? (Chapter~\ref{ch:cost})
+\item[RQ3] What is a reply draft worth on a realistic spoken task, and could
+  the assistant tell when it would be? (Chapter~\ref{ch:value})
+\item[RQ4] Can a per-turn rule allocate the listening time, what does it
+  gain, how close is it to a planner, and can a learned committer replace the
+  agreement rule? (Chapter~\ref{ch:allocator})
 \end{description}
 
 \section{Contributions}
 
 \begin{enumerate}
-\item \textbf{A decomposition of the silence} on a unified-memory device, by
-  stage and utterance length, showing that the recognizer's final decode is
-  the largest stage at every length.
-\item \textbf{The costs of speculation, priced on one axis.}
-  \begin{itemize}
-  \item An occupancy tax on the recognizer, through huge-page fallback.
-  \item A reply draft still decoding at the endpoint costs \ThinkerOverlap{}.
-  \item A partial hypothesis still decoding at the endpoint costs the final
-    \ListenerC\,ms per second of overlap.
-  \end{itemize}
-\item \textbf{A precise negative on the thinker's side.} On spoken multi-step
-  problems a reply draft becomes usable only near the end of the utterance,
-  where it no longer fits before the endpoint. The registered test closed the
-  value side.
-\item \textbf{A rule that allocates the window, and its measured gain.} A
-  feasibility gate and a freeze of the orphaned hypothesis let the listener cut
-  the median paired time to first audio on multi-step problems by \PthreeRed{}
-  ($n=\PthreeN$ items). The interval's lower end lies below the bar we
-  registered. On short utterances the gate abstains at no detectable TTFA
-  cost.
-\item \textbf{A formalisation} of the allocation problem as a finite-horizon
-  planner over the endpoint hazard. In simulation, calibrated from the logs,
-  the gate is within \PlannerDP{} of the planner's optimum at the median.
-\item \textbf{A methods record.} Every prediction was registered before its
-  data and every correction is kept in place. Every number is produced by a
-  script from the logs.
+\item \textbf{Where the silence goes}, by step and utterance length, on a
+  unified-memory device: the recognizer's final transcription is the largest
+  step on every set (Section~\ref{sec:intro-where}).
+\item \textbf{The costs of speculation, measured}: memory held by a
+  neighbour slows the recognizer, and a reply draft still running when the
+  user stops delays the answer (Section~\ref{sec:intro-premise}).
+\item \textbf{A negative result on reply drafts}: in an offline measurement
+  on spoken multi-step problems, a draft is worth starting only near the end
+  of the utterance, where it no longer fits.
+\item \textbf{A gated, freezing listener} that shortens the wait on spoken
+  multi-step problems and leaves short queries alone, with the two designs
+  that failed before it (Section~\ref{sec:intro-listener}).
+\item \textbf{A planner} over when the user will stop, in simulation, which
+  shows the simple gate close to its best at the median.
+\item \textbf{A learned committer} judged on its own transcripts, with three
+  registered predictions that failed and one unregistered reading in which
+  the third version beats the rule
+  (Section~\ref{sec:intro-committer}).
+\item \textbf{A record}: every prediction written down before its data, every
+  verdict kept, the failures beside the successes.
 \end{enumerate}
 
-\section{Method in brief}
+\section{How the work was done}
 
-All measurements were made on one Jetson Orin Nano Super, with recorded and
-synthesized speech played into the pipeline in real time. Experiments were
-pre-registered in a lab notebook before they ran, with their predictions,
-bars and scoring rules. Where a pass was descriptive, or a scorer was written
-after the data, the ledger says so. Corrections are appended, never edited in. A
-claim registry ties every number in this thesis to the script and the runs
-that produce it (Chapter~\ref{ch:methods}).
+Every live measurement was made on one NVIDIA Jetson Orin Nano Super, with
+recorded and synthesized speech played into the assistant in real time.
+Three results are not live: the probe behind the result on reply drafts
+(Section~\ref{sec:intro-premise}) ran offline on reference transcripts; the
+planner of Section~\ref{sec:intro-listener} ran in simulation; and the
+learned committer of Section~\ref{sec:intro-committer} ran in a replay of
+audio files on a simulated clock. Every experiment that
+carries a verdict was registered before its data. Where a scorer was written
+after the data, the record says so. Corrections are added, never edited in.
+Every number in this thesis is printed by a script from the logs, and a
+registry ties each number to its script and its runs
+(Chapter~\ref{ch:methods}).
 
 \section{Outline}
 
-Chapter~\ref{ch:background} reviews cascaded voice agents, streaming
-recognition, thinking while listening, and interference on shared hardware.
-Chapter~\ref{ch:methods} describes the testbed and the methodology, including
-the methods results. Chapter~\ref{ch:cost} measures the cost of thinking while
-listening, and Chapter~\ref{ch:value} its value. Chapter~\ref{ch:allocator}
-builds and measures the window allocator. Chapter~\ref{ch:discussion}
-discusses the results and their limitations, and Chapter~\ref{ch:conclusion}
+Chapter~\ref{ch:background} builds the background in order: cascaded voice
+agents, voice-activity detection and endpoints, streaming recognition and
+local agreement, unified-memory systems and huge pages, speculation and its
+costs, and pre-registration. Chapter~\ref{ch:methods} describes the testbed
+and the method. Chapter~\ref{ch:cost} measures where the silence goes and
+what speculation costs. Chapter~\ref{ch:value} measures what a reply draft
+is worth. Chapter~\ref{ch:allocator} builds the rule that allocates the
+listening time, measures it, and reports the planner and the learned
+committer. Chapter~\ref{ch:discussion} discusses the results, their limits
+and the threats to their validity, and Chapter~\ref{ch:conclusion}
 concludes. The appendices hold the capture-path hazards, the retractions log
 and the full pre-registration ledger.
