@@ -16303,3 +16303,80 @@ waits for a compile with Limitations on page 4.
 
 Reviewed before commit (round 133: 4 findings, 4 resolved; round 134: no
 findings).
+
+## 2026-12-03 — PAPER ITEM 9: 4c53723 MEASURES THE OVERRUN; A COMPACTION THAT LOSES NO CLAIM
+
+The CI compile of 4c53723. Lines copied by script (continuations at 8
+spaces):
+
+    BUILD paper: latexmk exit 0, its error lines 0; TeX Live 2026; 8 pages
+        (main.pdf); errors 0; missing files 0; overfull 1; underfull 39;
+        warnings 0 (0 distinct); bibtex warnings 0; absent logs none;
+        max_print_line 4000, lines at that width 0
+    TWL-LAYOUT columnwidth=221.0pt textwidth=452.0pt textheight=598.0pt
+        paperheight=845.04684pt texttop=126.26999pt textleft=72.26999pt
+        baselineskip=12.0pt
+    TWL-PAGES limitations-end=5 fig:stages=1 fig:tax=2 fig:penalties=3
+        fig:window=4 tab:allocator=2 fig:listener=5
+    TWL-POS limitations-end x=4736286sp y=7915232sp
+
+WHERE THE CONTENT ENDS (ARITHMETIC from those lines; 65536 sp to the pt):
+- x = 72.27 pt, the text block's left edge (textleft): the left column.
+- y = 120.78 pt from the page's foot. The text block's foot is paperheight
+  minus texttop minus textheight, 845.05 - 126.27 - 598 = 120.78 pt.
+  The probe is in horizontal mode, after the space that ends the last
+  sentence, and x at the left edge means TeX broke the paragraph at that
+  space: the probe sat alone on page 5's last left-column line, a blank 12 pt
+  line in print, and Limitations' text ends on the line above it. This
+  commit writes \unskip before the probe, which removes the blank line and
+  puts x at the true end of the text.
+- Page 5 also carries Fig. 5 at its top (fig:listener=5): its graphic is
+  140.9 pt high (the log's pdftex line); with a four-line caption and the
+  float spacing, estimated by hand, it takes about 219 pt. The text under it
+  in the left column is then about 379 pt, 31.6 lines of 12 pt. The class
+  stretches a column whose next heading moved on, by up to about 5 lines, so
+  about 27 to 32 lines, the probe's blank line among them.
+- To end on page 4, that text and Fig. 5 (about 18 lines in each column, 36
+  in all) must come off pages 1 to 4: about 63 to 68 column lines of 400.
+  The estimate before the probe was 30 to 80.
+
+THIS COMMIT is a compaction that drops no claim, number or qualifier; what
+moves is named:
+- The figures are drawn shorter at the same widths and text sizes. Printed
+  heights, before from the 4c53723 log and after from pdfinfo scaled to the
+  print width: Fig. 1 166 to 148 pt, Fig. 2 126 to 108, Fig. 3 141 to 123,
+  Fig. 4 199 to 170, Fig. 5 141 to 123. Fig. 4's legend has two columns and
+  shorter labels. Three qualifiers move from its legend to its caption:
+  "greedy" (now "Greedy-draft usability"), "registered" ("line: the
+  registered model") and the measured f*'s interval (the grey band, drawn
+  darker, "grey: its 95% interval"); "858 partials" becomes "n=858". Fig.
+  3's y label is one line
+  ("added TTFA (ms, 95% CI)"), and Fig. 1 has more headroom (1.45 times the
+  tallest bar) so its annotations clear the legend. About 137 column-pt,
+  11 lines (ARITHMETIC: 18 + 2 x 18 + 18 + 29 + 2 x 18; Figs. 2 and 5 span
+  both columns).
+- The captions of Figs. 1, 2 and 5 are shorter, in both builds, and keep
+  every definition, qualifier and n; Fig. 4's takes the three from its
+  legend.
+- The short build: System and Experimental setup under one heading; the
+  TTFA equation inline; Setup no longer repeats TTFA's definition, which
+  Problem gives; the Introduction's first paragraph and the falsified
+  share's sentence say the same in fewer words.
+An estimate of the saving, not a measurement: about 11 lines of figures,
+about 1 of captions (Fig. 5's shrinks by about 2, Fig. 4's grows by 1), 3 of
+the heading, 2 of the equation, 3 of text and the probe's blank line, about
+21. That leaves about 42 to 47 lines over, so Limitations will still end on
+page 5 (estimate); the next compile measures it.
+
+WHAT REMAINS IS ALI'S CALL: no further cut is free. The report gives the
+options: Fig. 3 to the extended build (all three of its bars are in the
+text with n and interval), Fig. 2 to the extended build (the text gives two
+of its five conditions), or about 40 lines (about 2,000 characters) of
+Results text.
+
+ALSO, OWED TO THE THESIS REWRITE (with the three captions listed in "PAPER
+ITEM 9, FIRST CUT"): the thesis inputs the redrawn files, and its Fig. 4
+caption (ch5_value.tex) does not name the grey band.
+
+Reviewed before commit (round 135: 4 findings, 4 resolved; round 136: 1
+finding, 1 resolved).

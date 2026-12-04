@@ -172,7 +172,7 @@ FIG1_DISPLAY = {
 
 
 def fig1(out: Path) -> None:
-    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.3))
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.05))
     labels, bottoms = [], None
     rows = []
     for name, runs in FIG1_SETS.items():
@@ -222,7 +222,7 @@ def fig1(out: Path) -> None:
     ax.set_xticks(list(x), labels, fontsize=7, linespacing=1.0)
     ax.set_xlabel("set (items) and its median VAD speech length")
     ax.set_ylabel("median after end of speech (ms)")
-    ax.set_ylim(0, max(bottoms) * 1.3)
+    ax.set_ylim(0, max(bottoms) * 1.45)
     ax.legend(
         ncol=3,
         loc="lower left",
@@ -290,7 +290,7 @@ def fig2(out: Path) -> None:
             f"  Fig2 {label}: STT final {r[1]:.0f} ms [{r[2][0]:.0f}, {r[2][1]:.0f}] n={r[5]}; "
             f"thp_fault_fallback {r[3]:.0f}/decode; AnonHugePages {r[4]:.0f} MB; run {run}"
         )
-    fig, axes = plt.subplots(1, 3, figsize=(TEXT_IN, 1.75), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(TEXT_IN, 1.5), sharey=True)
     y = list(range(len(rows)))[::-1]  # the recognizer alone on top
     colors = [OKABE[2]] + [OKABE[5]] * (len(rows) - 1)
     meds = [r[1] for r in rows]
@@ -349,7 +349,7 @@ def fig3(out: Path) -> None:
             OKABE[5],
         ),
     ]
-    fig, ax = plt.subplots(figsize=(COLUMN_IN, 1.95))
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 1.7))
     x = list(range(len(bars)))
     ax.bar(
         x,
@@ -369,7 +369,7 @@ def fig3(out: Path) -> None:
             linespacing=1.0,
         )
     ax.set_xticks(x, [b_[0] for b_ in bars], fontsize=7, linespacing=1.0)
-    ax.set_ylabel("TTFA, with minus without\n(ms, 95% CI)")
+    ax.set_ylabel("added TTFA (ms, 95% CI)")
     ax.set_ylim(min(0, min(b_[2][0] for b_ in bars)) - 50, max(b_[2][1] for b_ in bars) * 1.35)
     fig.tight_layout(pad=0.3)
     save(fig, out, "paper_fig3_overlap_penalties")
@@ -416,13 +416,11 @@ def fig4(out: Path) -> None:
         if 0 <= f <= 1.05:
             bins[round(f * 20) / 20].append(w)
     bx = sorted(k for k, v in bins.items() if len(v) >= 5)
-    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.75))
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.35))
     ax2 = ax.twinx()
     fx = [p[0] for p in MULTI_STEP_GREEDY_P_USABLE]
     fy = [p[1] for p in MULTI_STEP_GREEDY_P_USABLE]
-    ax.plot(
-        fx, fy, "o-", color=OKABE[4], label=r"$p_{\mathrm{usable}}$, greedy draft (offline probe)"
-    )
+    ax.plot(fx, fy, "o-", color=OKABE[4], label=r"$p_{\mathrm{usable}}$ (offline probe)")
     ax.axhline(BREAK_EVEN_P_USABLE, color=OKABE[4], ls=":", lw=1)
     ax.text(
         0.20,
@@ -437,7 +435,7 @@ def fig4(out: Path) -> None:
         [window_model_ms(f, 15.4) for f in grid],
         color=OKABE[5],
         lw=1.2,
-        label="window, registered model (D=15.4 s)",
+        label="window, model (D=15.4 s)",
     )
     ax2.plot(
         bx,
@@ -445,15 +443,15 @@ def fig4(out: Path) -> None:
         "s",
         color=OKABE[5],
         ms=3,
-        label=f"window, measured ({len(pts)} partials)",
+        label=f"window, measured (n={len(pts)})",
     )
     ax2.axhline(590, color=OKABE[5], ls=":", lw=1)
     ax2.text(0.20, 480, "590 ms: one 10-token draft", color=OKABE[5], fontsize=7, va="top")
     ax.axvline(
         FSTAR_PREDICTED, color="black", ls="--", lw=1, label=f"f* predicted {FSTAR_PREDICTED}"
     )
-    ax.axvspan(mlo, mhi, color="grey", alpha=0.25)
-    ax.axvline(m, color="black", lw=1, label=f"f* measured {m:.3f} [{mlo:.3f}, {mhi:.3f}]")
+    ax.axvspan(mlo, mhi, color="grey", alpha=0.5)
+    ax.axvline(m, color="black", lw=1, label=f"f* measured {m:.3f}")
     ax.set_xlim(0.18, 1.0)  # the first measured bin, f 0.20, sits off the spine
     ax2.set_ylim(-1500, 11000)
     ax.set_xlabel("fraction f of the utterance heard")
@@ -466,13 +464,14 @@ def fig4(out: Path) -> None:
         h1[:1] + h2 + h1[1:],
         l1[:1] + l2 + l1[1:],
         loc="lower center",
-        ncol=1,
+        ncol=2,
         frameon=False,
         handlelength=1.6,
+        columnspacing=1.0,
         borderaxespad=0.2,
     )
     ax.set_ylim(0, 0.30)
-    fig.tight_layout(pad=0.3, rect=(0, 0.31, 1, 1))
+    fig.tight_layout(pad=0.3, rect=(0, 0.2, 1, 1))
     save(fig, out, "paper_fig4_usable_vs_window")
 
 
@@ -558,7 +557,7 @@ def fig5(out: Path) -> None:
             lo, hi = boot(d)
             out_s[name] = mean_ci(d) if name == "wer" else (statistics.median(d), lo, hi, len(d))
         res["pass 2"][s] = out_s
-    fig, axes = plt.subplots(1, 3, figsize=(TEXT_IN, 1.95))
+    fig, axes = plt.subplots(1, 3, figsize=(TEXT_IN, 1.7))
     titles = {
         "ttfa": "(a) TTFA (ms, median)",
         "wer": "(b) word-error rate (mean)",

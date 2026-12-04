@@ -67,7 +67,8 @@ in the kit. Nothing here is a claim about the 2027 kit; it is a checklist.
    placement rules and caption style (caption above or below tables).
 9. Section numbering and `\subsection` depth: the extended build's Results
    section has ten subsections; the short build uses run-in bold heads and no
-   subsections. Check whether the kit numbers subsections and how deep.
+   subsections, and puts System and Experimental setup under one heading.
+   Check whether the kit numbers subsections and how deep.
 10. The two `\pendingpassnine` boxes, in Results ("Live speech") and in
     Limitations (after "Audio" in the extended build, after the first
     sentence in the short one), must be replaced before submission.
