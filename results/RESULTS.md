@@ -752,6 +752,28 @@ PAIRED TTFA, NOPARTIAL - UNLOADED: +12.1 ms [-31.1, +39.1] n=16
 - runs: reactive-20261013-124828-eecf2d, reactive-20261013-125053-6884cf, reactive-20261013-125318-3e3ca7, reactive-20261013-125544-291019, reactive-20261013-125815-414699, reactive-20261013-130040-def96a
 - NOTES: "2026-10-13 — CORRECTION to "PASS 1r SCORED" (reviewer, 4 findings)" (57489b6 2026-10-13)
 
+## The decode fits F(a) = phi0 + phi1 a, the paper's phi0 and phi1 (NOTES 2026-12-03)
+
+### Planner calibration, multi_step: the endpoint buffer's median and both decode fits (tiny's partial, base's final within item)
+
+```
+items 70; E median 15.39 s; partial decode 754 + 45.0 ms/s; final 1284 + 68.2 ms/s (within-item); boundaries per item median 4.0, last boundary at median 0.87 of E
+```
+
+- command: `src/scripts/planner_sim.py --reps 40 --fill --fill-p 0.1`
+- runs: see the scorer's run list
+- NOTES: "2026-10-13 — CORRECTION to "LEVEL-2 PLANNER, SIMULATED" (reviewer, 6 findings)" (8b6bbca 2026-10-13)
+
+### The decode fits F(a) = phi0 + phi1 a with 95% CIs over items: tiny's partial and base's final (the paper's phi0 and phi1)
+
+```
+[report] decode fits, 95% CI over items (2000 resamples, seed 0): partial (tiny) 754 ms [744, 763] + 45.0 ms/s [42.1, 48.0], n=2105 decodes; final (base) 1284 ms [1119, 1407] + 68.2 ms/s [57.0, 81.8] within item, n=421 turns; 71 items
+```
+
+- command: `src/scripts/planner_sim.py --reps 40 --fill --fill-p 0.1`
+- runs: see the scorer's run list
+- NOTES: "2026-12-03 — THE DECODE FITS WITH INTERVALS, for the paper's φ0 and φ1: tiny 754 + 45.0 ms/s, base 1284 + 68.2 ms/s within item (planner_sim.py's calibration, CIs over items); the simulation unchanged" (aefefb4 2026-12-03)
+
 ## The Level-2 planner, simulated (no measured run)
 
 ### Planner simulator, validation: simulated STOP+gate vs NOPARTIAL (measured +351 on these items)

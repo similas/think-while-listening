@@ -15953,3 +15953,143 @@ F(a) = φ0 + φ1·a. No committed log gave both engines' fits with intervals.
   per-call cost and the pad as its mechanism, not as a measurement.
 
 Reviewed before commit (round 123: 8 findings, 8 resolved).
+
+## 2026-12-03 — PAPER ITEMS 1-8 APPLIED (Ali's review fixes of 2026-11-18/19): the title and abstract scoped to a Jetson-class unified-memory device, one sign convention, φ0 and φ1 stated, Fig. 1's quantity named, Fig. 3 measured only, the thinker's case on Fig. 4, the energy regime, contribution 3 a gate
+
+Ali's items, quoted in "2026-12-03 — DECISIONS on e0393bb (Ali)". Each
+item's reading and what changed; the paper's numbers come from
+paper/generated/numbers.tex, written by `make results` on this commit's tree
+(values below copied from it by script). Item 9 waits for his answer on
+which tables it moves (that entry's reading 5).
+
+1. FIG. 1 (the speech-length labels). Read as: name the quantity. Each label
+   is the median of speech_end_est over the set's scored turns, the speech
+   length the voice-activity detector measured (fstar_score.py: "D =
+   speech_end_est, the VAD's speech length"). The set table
+   (PRE-REGISTRATION 2026-09-23g) gives the files' durations, silences
+   included, so the two differ by design and matching one to the other
+   would mislabel the stages, which run from the detector's end of speech.
+   The labels now read "VAD speech <s>", the caption says what it is, and
+   Setup's "Lengths are in Fig. 1" now says the lengths are the detector's
+   and leave out the files' silences. The set names print as words
+   (FIG1_DISPLAY); the print lines the registry quotes are unchanged.
+2. FIG. 3 (the modelled listener bar). The bar "partial in flight (model: c
+   x median overlap)" was c times the median overlap, in ms of final
+   decode, with an interval printed nowhere and no claim behind it; it is
+   removed. Pass 1n's measured bar was already in the figure: ungated
+   partial decodes in the reactive pipeline against the same pipeline
+   without them, dev, the one set with a committed scorer
+   (overlap_penalties.py; \PartialsDev). The three bars are measured TTFA,
+   with minus without. c stays in the text: contribution 1, the overlap
+   section and Limitations, and Table 1.
+3. CONTRIBUTION 3 is "A gate with logged rationale". Its one sentence on
+   near-optimality cites the planner's simulated gain over the listener's
+   gate (\PlannerDPDiff) with Sec. "Is the gate enough?" and, outside the
+   anonymous build, the thesis (ch6_allocator.tex, sec:planner). The
+   System paragraph "The allocator." is "The thinker's gate." (the
+   allocator, as Table 2's label and the thesis name it).
+4. φ0 AND φ1, from the decode fits of aefefb4 ("2026-12-03 — THE DECODE
+   FITS WITH INTERVALS, …"), stated in the Problem section with the padded
+   encoder as φ0's mechanism (not as a measurement). The listener's ceiling
+   is φ1 of base times the median buffer at the endpoint (planner_sim's "E
+   median"): paper_results.py's listener_ceiling multiplies them, the
+   interval the slope's scaled by the buffer, which enters as a point. The
+   text says it holds "under this fit" and that the intervals leave out the
+   choice of fit: the record's other slopes, 60.0 ms/s (STOP only, within
+   item) and 95.6 ms/s (NOPARTIAL, across items), are the reasons.
+5. THE ABSTRACT is rewritten to be read cold: what a cascaded agent is, the
+   assumption, the device, the stage shares, the thinker's penalty, the
+   listener in words, its result with the registered bar, and no planner,
+   pass id, arm code or file name. ONE SIGN CONVENTION: every difference the
+   paper prints is treatment minus baseline, so a negative TTFA difference
+   is a saving; Setup says so once. A registered bar the interval crosses
+   is said one way throughout: "the interval includes savings smaller than
+   the registered 300 ms" (the abstract, contribution 2, Results,
+   Limitations, Table 3), and so for the freezing paragraph's 150 ms and
+   the planner's check against the gate. Seven macros restate reduction
+   lines the other way (paper_results.py FLIPPED: PthreeDiff, DevTTFADiff,
+   PtwoDiff, PnineDiff, PlannerDPDiff, PlannerNoDutyDiff, PlannerValDiff),
+   and the reduction macros stay for the thesis until its rewrite. Fig. 5's
+   TTFA panel is now treatment minus baseline, as its other two panels
+   were; Fig. 3's axis says "with minus without"; Table 1's value row is a
+   difference. INTERNAL NAMES are out of the paper's prose, captions,
+   figure labels and its Tables 1-3: pass ids, P-ids, arm codes
+   (REACTIVE-NOPARTIAL, COMMIT-WL-STOP, SPEC-CONTINUE), condition codes
+   (Fig. 2's B, C', C''a), code identifiers (f_hat, p_usable, thp_fault_
+   fallback, AnonHugePages, MemAvailable, --parallel) and file names
+   (RESULTS.md). Left as they are: "pass 9" inside \pendingpassnine, Ali's.
+6. THE ENERGY REGIME: the listener's net energy per turn as charge at a
+   nominal 3.7 V lithium-ion cell, conversion losses aside (the energy is
+   integrated at the board's input rail; both assumptions are in the
+   sentence; paper_results.py NOMINAL_CELL_V), and the turns one ampere-hour
+   pays the listener for. The stale decodes are named as removable, worded
+   as a reading ("We read part of it as removable"): a decoder able to
+   abandon a frozen call would not spend them. Nothing measures that.
+   Whether to keep 3.7 V and "per ampere-hour", or to state a battery, is
+   asked of Ali.
+7. THE THINKER'S CASE rests on Fig. 4 (where a draft fits it is rarely worth
+   issuing, and where it would be, it no longer fits). The live comparison
+   of continuing a reply draft (pass 7) is labelled descriptive and specific
+   to this implementation, whose drafts share the reply model's single slot,
+   in Results, Limitations and Table 1.
+8. THE SCOPE: the title ends "on a Jetson-Class Unified-Memory Device", and
+   the abstract names the device class before the device.
+
+THE NUMBERS the paper now prints (paper/generated/numbers.tex, copied by
+script; the derived ones are paper_results.py's arithmetic on claim lines):
+- φ, base's final: φ0 1284 ms [1119, 1407], φ1 68.2 ms/s [57.0, 81.8], n=421
+  finals; tiny's hypotheses: φ0 754 ms [744, 763], φ1 45.0 ms/s [42.1, 48.0],
+  n=2105 decodes; intervals over 71 items.
+- The median buffer at the endpoint 15.39 s; the listener's
+  ceiling 1050 ms [877, 1259] of final decode.
+- The listener's energy per turn 1.34 mAh [1.29, 1.39] at 3.7 V;
+  747 turns per ampere-hour.
+- Treatment minus baseline: gated listener -357 ms [-412, -294]; dev
+  -2 ms [-15, +15]; ungated +155 ms [-59, +487]; freezing the orphan
+  -462 ms [-737, -57]; the planner against the gate -12 ms [-30, 0],
+  without the duty bound -46 ms [-71, -25]; the simulated gate
+  -399 ms [-477, -362].
+- Fig. 1's labels (pdftotext, copied by script): VAD speech 1.0 s; VAD
+  speech 3.0 s; VAD speech 3.4 s; VAD speech 14.0 s; VAD speech 21.8 s.
+- The abstract: 993 characters as rendered (paper_results.py's check; limit
+  1000).
+
+ALSO IN THIS COMMIT:
+- RESULTS.md gains a section for the two new claims (planner_calibration,
+  decode_fits; paper_sources.py).
+- Table 2's tex: the columns that are 0 on every row (budget spent, drafts
+  issued) are said once in the caption, the column gap is 4 pt, the inputs
+  print as $\hat f$ and $\hat p_{\mathrm{usable}}$, the reason as words
+  ("below break-even"), and the two long column heads on two rows. It ran
+  191 pt past the margin in the paper (the CI compile of e8c3f9c); whether
+  it still does is the next CI compile's to show.
+- Table 3's summary names its rows in words; the extended build adds each
+  row's whole ledger key in brackets ("[P3 (pass 2k)]"), as its full ledger
+  lists rows.
+- Fig. 3's title and caption read "What speculation adds to TTFA": one bar
+  is a draft that finished before the endpoint. Fig. 4's legend moved off
+  the measured points, and its x axis starts at 0.18 so the first measured
+  bin (f 0.20) sits off the spine.
+- Tests: src/tests/test_paper_derived.py (flipped, listener_ceiling,
+  listener_charge; values checked by hand).
+- Fig. 2's and Fig. 5's labels moved where the longer words collided (read
+  from the rendered PNGs by hand).
+- retractions.tex gains row 44, the 2026-12-03 CORRECTION of 71f5031, which
+  no `make results` had written since.
+- The thesis inputs table1.tex and table2.tex and numbers.tex: its Table 1
+  now prints differences, which its prose adopts in the rewrite; no macro it
+  uses was removed.
+- `make results` also rewrites results/tables/phase1.md and
+  reactive_runs.csv with pass 9's VOID run 1 and its TEST 1 and 2 as rows;
+  both are reverted again, as in "2026-12-03 — DECISIONS on e0393bb (Ali)".
+
+NOT IN THIS COMMIT: the figures' text prints too small. Figs. 1, 3 and 4
+are drawn 7.2-7.6 in wide and placed at column width, a scale of about 0.4,
+and Figs. 2 and 5 scale by about 0.59 (the reviewer's estimate, round 125;
+no compile measures it). Fig. 4's rotated f* labels also touch a measured
+square and the model's line (round 126). The item 9 commit, which sets the
+layout, redraws the figures at the size they print.
+
+Reviewed before commit (round 124: 10 findings, 10 resolved; round 125:
+7 findings, 6 resolved, the figures' text size deferred as above; round
+126: 2 findings, 1 resolved, Fig. 4's labels deferred with the figures).

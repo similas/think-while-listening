@@ -390,6 +390,11 @@ H_ATTR = "2026-10-13 — THE OCCUPANCY TAX, PAIRED: intervals for the 2026-09-16
 H_THP = H_ATTR
 H_THP0 = "2026-09-16 — The sub-mechanism: THP fallback, not reclaim"
 H_PLANNER = 'CORRECTION to "LEVEL-2 PLANNER, SIMULATED" (reviewer, 6 findings)'
+H_DECODE_FITS = (
+    "2026-12-03 — THE DECODE FITS WITH INTERVALS, for the paper's φ0 and φ1: tiny 754 + "
+    "45.0 ms/s, base 1284 + 68.2 ms/s within item (planner_sim.py's calibration, CIs over "
+    "items); the simulation unchanged"
+)
 H_REVIEW = "2026-10-13 — PAPER TABLES REVIEWED: corrections to the tables and the tax entry"
 TAX_BALLAST = (
     "Occupancy tax: STT final decode with an inert process that only holds pages "
@@ -692,6 +697,22 @@ CLAIMS: tuple[Claim, ...] = (
         "figs",
         r"Fig2 C': inert ballast",
         H_THP0,
+    ),
+    Claim(
+        "planner_calibration",
+        "Planner calibration, multi_step: the endpoint buffer's median and both decode fits "
+        "(tiny's partial, base's final within item)",
+        "planner",
+        r"^items \d+; E median",
+        "2026-10-13 — " + H_PLANNER,
+    ),
+    Claim(
+        "decode_fits",
+        "The decode fits F(a) = phi0 + phi1 a with 95% CIs over items: tiny's partial and "
+        "base's final (the paper's phi0 and phi1)",
+        "planner",
+        r"^\s*\[report\] decode fits",
+        H_DECODE_FITS,
     ),
     Claim(
         "planner_validation",

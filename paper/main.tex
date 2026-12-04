@@ -59,7 +59,7 @@
 \fi
 
 \title{The Window Belongs to the Listener: Allocating Think-While-Listening
-Compute on a Device That Pays for It}
+Compute on a Jetson-Class Unified-Memory Device}
 \ifanonymous
   \author{Anonymous submission}
 \else
@@ -73,20 +73,20 @@ Compute on a Device That Pays for It}
 \begin{abstract}
 % Interspeech 2027: at most 1,000 characters including spaces, as rendered.
 % paper_results.py checks it on every `make results`.
-Cascaded voice agents on edge devices answer seconds after the user stops.
-Starting the language model on partial transcripts assumes idle compute, but
-on a unified-memory system-on-chip the recognizer and the reasoner share memory
-and cores. On a Jetson Orin Nano the recognizer's final decode is the largest
-stage after speech: \SttShareMulti\% on spoken math problems, against
-\LlmShareMulti\% for the language model's first token. Reply drafts
-become usable only late, and one still decoding at the endpoint costs
-\ThinkerOverlap. Committing agreed recognizer hypotheses while the user
-speaks, with a feasibility gate and the orphaned hypothesis frozen at the
-endpoint, cuts median paired time to first audio by \PthreeRed{}
-($n=\PthreeN$; lower end below the registered 300\,ms bar) and abstains on
-short utterances. At the gate's duty bound, a simulated planner over the
-endpoint hazard beats the gate by \PlannerDP{} at the median. Predictions were
-pre-registered.
+Cascaded voice agents (recognizer, language model, synthesizer) on edge
+devices answer seconds after the user stops. Starting the language model on
+partial transcripts assumes compute is idle while the user speaks. On a
+Jetson-class unified-memory device, recognizer and language model share memory
+and cores, and on a Jetson Orin Nano the recognizer's final decode is the
+largest part of the wait: \SttShareMulti\% on spoken math problems, against
+\LlmShareMulti\% for the language model's first token. A reply draft still
+running when speech ends delays the answer by \ThinkerOverlap. We spend the
+listening time on the recognizer: it commits the words its successive
+hypotheses agree on, issues a hypothesis only if it can finish in time, and
+freezes any still running when speech ends. This changes the median time to
+first audio by \PthreeDiff{} ($n=\PthreeN$; the interval includes savings
+smaller than the registered 300\,ms), with no detectable change on short
+utterances. Predictions were pre-registered.
 \end{abstract}
 
 \section{Introduction}
@@ -133,20 +133,24 @@ Contributions:
   \end{itemize}
 \item \textbf{A gated listener.} Hypotheses are issued only if their words can
   be committed before the expected endpoint. An orphaned hypothesis is frozen
-  at the endpoint. Against a baseline that never decodes partials, this cuts
-  the median paired time to first audio on multi-step problems by \PthreeRed{}
-  ($n=\PthreeN$ items). That meets the prediction we registered, although the
-  CI's lower end lies below the registered 300\,ms bar. On short utterances the
-  gate abstains, with no detectable TTFA cost (\DevTTFA). The same mechanism
-  \emph{without} the gate and the freeze was slower than the baseline
-  (\PtwoTTFA\,ms, a reduction CI that includes zero), and our first
-  registration of this prediction failed on it.
-\item \textbf{An allocator for both consumers.} The allocator logs every
-  decision with its inputs. In one logged run on multi-step problems it never
-  spent the window on the reply drafter (Table~\ref{tab:allocator}). Wherever a
-  draft would have fit, its measured usability was below break-even. Wherever
-  usability passed break-even, the registered window model left no room for a
-  draft.
+  at the endpoint. Against a baseline that never decodes partials, this changes
+  the median paired time to first audio (TTFA) on multi-step problems by
+  \PthreeDiff{} ($n=\PthreeN$ items). That meets the prediction we registered,
+  although the interval includes savings smaller than the registered
+  300\,ms. On short utterances the gate abstains, with no detectable TTFA
+  difference (\DevTTFADiff). The same mechanism \emph{without} the gate and
+  the freeze was
+  slower than the baseline (\PtwoDiff, an interval that includes zero), and our
+  first registration of this prediction failed on it.
+\item \textbf{A gate with logged rationale.} The thinker's gate logs every
+  decision with its inputs and its reason. In one logged run on multi-step
+  problems it never spent the window on the reply drafter
+  (Table~\ref{tab:allocator}). Wherever a draft would have fit, its measured
+  usability was below break-even. Wherever usability passed break-even, the
+  registered window model left no room for a draft. For the listener's gate, a
+  simulated planner over the endpoint hazard changes median TTFA by only
+  \PlannerDPDiff{}: under the measured costs the simple rule is near-optimal at
+  the median (Sec.~\ref{sec:planner}\ifanonymous\else; \theauthors{} thesis\fi).
 \item \textbf{The record.} A ledger lists every prediction with its
   registration commit and its verdict, the failed and the untestable included,
   and with the cases where a scorer or a registration was written late
@@ -157,8 +161,8 @@ Contributions:
   \centering
   \includegraphics[width=\columnwidth]{paper_fig1_stage_decomposition.pdf}
   \caption{What the silence is made of: median stage durations after the end
-  of speech, reactive pipeline without partial decodes, five utterance
-  lengths.}
+  of speech, reactive pipeline without partial decodes, five sets. Under each
+  set, its median speech length as the voice-activity detector measured it.}
   \label{fig:stages}
 \end{figure}
 
@@ -206,8 +210,18 @@ endpoint. Time to first audio (TTFA), from the true end of speech, is
 where $s$ is the settle time, $C$ the audio committed before the endpoint, $F$
 the final decode of the uncommitted tail, $L$ the language model's time to
 first token, $S$ the synthesizer's first chunk and $O$ the audio output. The
-final is close to affine in its audio, $F(a) = \phi_0 + \phi_1 a$. Two
-consumers can spend the listening window.
+final is close to affine in its audio, $F(a) = \phi_0 + \phi_1 a$. $\phi_0$ is
+paid on every call: Whisper's encoder always runs on a 30\,s window, padded
+whatever the audio's length. On our multi-step runs, Whisper \texttt{base},
+which decodes the final, has $\phi_0 = \PhiZeroBase$ and $\phi_1 = \PhiOneBase$
+($n=\PhiBaseN$ finals, slope within item); Whisper \texttt{tiny}, which decodes
+the hypotheses, has $\phi_0 = \PhiZeroTiny$ and $\phi_1 = \PhiOneTiny$
+($n=\PhiTinyN$ decodes); the intervals of both resample \PhiItems{} items and
+leave out the choice of fit. Committing audio removes only the $\phi_1$ term.
+Under this fit, a listener that committed all of the median
+\EndpointBuffer\,s held at the endpoint would save at most \ListenerCeiling{}
+of final decode, and each hypothesis pays its own $\phi_0$. Two consumers can
+spend the listening window.
 
 \textbf{The listener} decodes the uncommitted buffer with a small model and
 commits what consecutive hypotheses agree on. It reduces $D - C$. A hypothesis
@@ -285,8 +299,9 @@ Two earlier designs failed:
 The freeze passed its registered test, with caveats we report with the result
 (Table~\ref{tab:ledger}).
 
-\textbf{The allocator.} For the thinker, at every partial transcript the
-allocator estimates $\hat f$ from the prior, looks up $p_{\mathrm{usable}}(\hat f)$
+\textbf{The thinker's gate.} At every partial transcript the thinker's gate
+(the allocator) estimates $\hat f$ from the prior, looks up
+$p_{\mathrm{usable}}(\hat f)$
 on a curve measured offline, and admits a draft of budget $B$ only if
 $p_{\mathrm{usable}}(\hat f) \ge p^\ast$ and $B$ tokens fit in $w(\hat f)$ at
 the measured decode rate. The listener's gate runs independently of it.
@@ -309,7 +324,9 @@ splits of Spoken-MQA \cite{wei2025towards}:
   items drawn with a fixed seed and, as a fifth length, the 20 longest of
   them.
 \end{itemize}
-Lengths are in Fig.~\ref{fig:stages}. Spoken-MQA's single-step split served
+Fig.~\ref{fig:stages} gives each set's median speech length as the
+voice-activity detector measured it, which leaves out the silence at the
+files' ends. Spoken-MQA's single-step split served
 to select the listener's configuration and to test preemption
 (Sec.~\ref{sec:penalties}); it is not in Fig.~\ref{fig:stages}.
 
@@ -323,6 +340,8 @@ to select the listener's configuration and to test preemption
 \item In the main comparisons, arms are compared on the same items. Each
   item's value is its median over three runs, the difference is taken per
   item, and the 95\% confidence interval is a percentile bootstrap over items.
+  Every difference is treatment minus baseline: a negative TTFA difference is
+  a saving.
   Analyses that depart from this, such as the occupancy tax with one run per
   condition and the overlap fit with intervals over runs, state their design
   with their result.
@@ -382,9 +401,11 @@ Every interval excludes zero.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{paper_fig3_overlap_penalties.pdf}
-  \caption{Both consumers' overlap penalties on one axis. Thinker bars and the
-  partials-removed bar are TTFA; the listener's in-flight bar is final-decode
-  time, the fitted cost per second of overlap times the median overlap.}
+  \caption{What speculation adds to TTFA, with 95\% intervals. Thinker: a
+  reply draft that finished before the endpoint, and one
+  still decoding at it, against the same item's reactive turns. Listener:
+  ungated partial decodes in the reactive pipeline, against the same pipeline
+  without them, on the development set.}
   \label{fig:penalties}
 \end{figure}
 \textbf{Thinker.} A reply draft still decoding at the endpoint delays the
@@ -396,17 +417,17 @@ An earlier onset test found one contended condition where it did.
 \textbf{Listener.} Across the arms that let a partial decode run past the
 endpoint (not the freezing arm), a hypothesis still decoding at the endpoint
 adds \ListenerC\,ms of final decode per second of overlap, \ListenerCCI{} with
-the interval taken over runs (Fig.~\ref{fig:penalties}). That is below the
-band we registered, 500 to 1500\,ms/s, and not falsified. Its scorer was written after the data,
-and a coding of the arms chosen afterwards gives a higher value. Removing
-partial decodes from the reactive pipeline cuts TTFA on the development set by
-\PartialsDev{} ($n=\PartialsDevN$ items).
+the interval taken over runs. That is below the band we registered, 500 to
+1500\,ms/s, and not falsified. Its scorer was written after the data, and a
+coding of the arms chosen afterwards gives a higher value. Measured directly,
+ungated partial decodes in the reactive pipeline add \PartialsDev{} to TTFA on
+the development set ($n=\PartialsDevN$ items, Fig.~\ref{fig:penalties}).
 
 \textbf{Freezing the orphan.} Freezing a hypothesis still running at the
-endpoint, against racing it, cuts paired TTFA by \PnineTTFA{} ($n=\PnineN$
+endpoint, against racing it, changes paired TTFA by \PnineDiff{} ($n=\PnineN$
 items). The final runs at \PnineRatio{} of the solo model of its tail
 ($n=\PnineRatioN$ items). The
-interval's lower end lies below the registered 150\,ms bar. The result holds
+interval includes savings smaller than the registered 150\,ms. The result holds
 under an amendment made before the run; under the original validity rule it
 would not be testable. It also depends on a 3\,s quiet period after each
 reply.
@@ -441,18 +462,19 @@ In one logged multi-step run, the allocator made \AllocDecisions{} decisions
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.9\textwidth]{paper_fig5_pass2k.pdf}
-  \caption{The gated, freezing listener (pass 2k) and the same mechanism
-  ungated and unfrozen (pass 2), each against the reactive pipeline without
-  partial decodes: TTFA reduction, word-error-rate difference and raw energy
-  per turn (the text gives energy net of the idle floor).}
+  \caption{The gated listener with the orphan frozen, and the same mechanism
+  ungated and not frozen, each against the reactive pipeline without partial
+  decodes: differences in TTFA, word-error rate and raw energy per turn,
+  treatment minus baseline (the text gives energy net of the idle floor).}
   \label{fig:listener}
 \end{figure*}
 Against the reactive pipeline without partial decodes, the gated, freezing
-listener cuts the median paired TTFA on multi-step problems by \PthreeRed{}
-($n=\PthreeN$ items, Fig.~\ref{fig:listener}). This meets the prediction we
-registered, although the interval's lower end lies below the registered
-300\,ms bar. On the development set the gate issues no hypothesis, at no
-detectable TTFA cost (\DevTTFA). On multi-step problems:
+listener changes the median paired TTFA on multi-step problems by
+\PthreeDiff{} ($n=\PthreeN$ items, Fig.~\ref{fig:listener}). This meets the
+prediction we registered, although the interval includes savings smaller
+than the registered 300\,ms. On the development set the gate issues no
+hypothesis, with
+no detectable TTFA difference (\DevTTFADiff). On multi-step problems:
 \begin{itemize}
 \item \textbf{Accuracy.} The word-error-rate cost is bounded but not shown to
   be absent: mean \PfourMean{} \PfourCI, with \PfourWorse{} items worse and
@@ -460,36 +482,46 @@ detectable TTFA cost (\DevTTFA). On multi-step problems:
 \item \textbf{The final decode} runs at \PsixRatio{} of the solo model of its
   tail.
 \item \textbf{Energy.} The listener spends \EnergyListenerr{} more per turn,
-  net of the idle floor, which is \SevenJms{} of time saved. Frozen decodes
-  resumed and discarded after the reply account for \StaleTotal\,J net over
-  \StaleN{} decodes.
+  net of the idle floor, which is \SevenJms{} of time saved. On a battery
+  that is \EnergyListenerMah{} per turn at a nominal \NominalCellV\,V,
+  conversion losses aside: one ampere-hour pays for the listener on about
+  \ListenerTurnsPerAh{} turns. We read part of it as removable: frozen
+  decodes, resumed and discarded after the reply, cost \StaleTotal\,J net over
+  \StaleN{} decodes, which a decoder able to abandon a frozen call would not
+  spend.
 \end{itemize}
-The same mechanism without the gate and the freeze changed TTFA by \PtwoCI{}
-($n=\PtwoN$, as a reduction): slower, with an interval that includes zero.
+The same mechanism without the gate and the freeze changed TTFA by \PtwoDiff{}
+($n=\PtwoN$): slower, with an interval that includes zero.
 That earlier pass ran its baseline three days before its treatment, so it
 carries the cross-date caveat in Limitations.
 
 \subsection{Where to speculate}
 \input{generated/table1.tex}
-Table~\ref{tab:where} puts the two consumers side by side. Interleaved with
-the reactive pipeline on multi-step problems, continuing a reply draft changed
-TTFA by \SpecTTFAr{} ($n=\SpecN$ items; positive is slower) and cost
-\SpecEnergyr{} per turn. The per-item median share of draft tokens accepted
-was \SpecAccepted{} ($n=\SpecItems$ items). This comparison is descriptive:
-its interleaved design broke at the first voice-activity split, and its scorer
-was written after the run. Keeping the second recognizer resident costs no
+Table~\ref{tab:where} puts the two consumers side by side. The case against
+spending the window on the thinker rests on Fig.~\ref{fig:window}: where a
+draft fits, it is rarely worth issuing, and where it would be worth issuing,
+it no longer fits. A live comparison points the same way but carries no
+claim. Interleaved with the reactive pipeline on multi-step problems,
+continuing a reply draft changed TTFA by \SpecTTFAr{} ($n=\SpecN$ items) and
+cost \SpecEnergyr{} per turn; the per-item median share of draft tokens
+accepted was \SpecAccepted{} ($n=\SpecItems$ items). That comparison is
+descriptive and specific to our implementation, in which drafts share the
+reply model's single slot. Its interleaved design broke at the first
+voice-activity split, and its scorer was written after the run. Keeping the
+second recognizer resident costs no
 detectable TTFA (\ResidencyTTFA); the decoding hypothesis worker holds
 \WorkerPSS\,MB at spawn.
 
 \subsection{Is the gate enough?}
+\label{sec:planner}
 A finite-horizon dynamic program over elapsed time was calibrated from the
 logs: decode times, commit boundaries, the final's cost and the endpoint
-hazard. In simulation, at the gate's duty bound, the median paired per-item
-TTFA reduction of the planner over the gate is \PlannerDP. Without the bound
-it is \PlannerNoDuty{}, a gain that comes from decoding back to back, not from
-planning. Under the measured costs, the gate is within \PlannerDP{} of the
-planner's optimum at the median. Its remaining gain sits in items longer than
-the gate's prior. The planner was not run live.
+hazard. In simulation, at the gate's duty bound, the planner changes the
+median paired per-item TTFA by \PlannerDPDiff{} against the gate. Without the
+bound the difference is \PlannerNoDutyDiff{}, a gain that comes from decoding
+back to back, not from planning. Under the measured costs the gate is close to
+the planner's optimum at the median. The planner's remaining gain sits in
+items longer than the gate's prior. The planner was not run live.
 \ifextended
 
 \textbf{Formulation.} State is the buffered audio $t$ and the buffer ends of
@@ -515,9 +547,11 @@ logs:
 \end{itemize}
 Boundaries no logged run reached are filled synthetically, at the one rate
 that matches the measured committed fractions with and without the gate. Run
-through the simulator, the gate's saving is \PlannerVal, against \PthreeRed{}
-measured (whose interval's lower end lies below the registered 300\,ms bar). The value measured on the same items lies just outside the simulated
-interval. This is a weak check: the final's slope was fitted largely from the
+through the simulator, the gate changes TTFA by \PlannerValDiff, against
+\PthreeDiff{} measured (whose interval includes savings smaller than the
+registered 300\,ms). The value measured on the same items lies just outside the
+simulated interval. This is a weak check: the final's slope was fitted largely
+from the
 same contrast, and the fill rate was chosen to match the committed fractions.
 Richer fills and a steeper final slope both raise the planner's median gain.
 \fi
@@ -562,9 +596,9 @@ would have to learn that prior. On items longer than the prior the gate stops
 early. That is where a simulated planner's gain sits, and a prior that adapts
 to elapsed speech is an untested hypothesis.
 
-\textbf{The headline's interval.} The gated listener's TTFA reduction met its
-pre-registered prediction, but its interval's lower end lies below the
-registered bar. The same mechanism without the gate and the freeze did not
+\textbf{The headline's interval.} The gated listener's TTFA saving met its
+pre-registered prediction, but its interval includes savings smaller than
+the registered bar. The same mechanism without the gate and the freeze did not
 reduce TTFA, and our first test of this prediction failed. The listener's
 overlap cost per second (\ListenerC\,ms/s, \ListenerCCI) lies below the band
 we registered (500 to 1500\,ms/s), and its scorer was written after the data. The share of TTFA
@@ -585,7 +619,8 @@ instrumentation.
 \textbf{The thinker side.} Draft usability comes from an offline probe of
 the 80 seeded items, with no interval carried on the curve. The live comparison of reply speculation is
 descriptive: its interleaved design broke at the first voice-activity split,
-and its scorer was written after the run.
+and its scorer was written after the run. It is also specific to our
+implementation, in which drafts share the reply model's single slot.
 
 \textbf{The planner is simulated.} It is calibrated from logs and validated
 on the committed fraction. In the calibrated setting, its own interval for the

@@ -71,22 +71,22 @@ def table1_rows() -> list[tuple[str, str, str]]:
             "Survival: how much of the speculation is kept",
             "words committed before the endpoint: "
             + grab("p8_listener", r"median (\S+ \[[^\]]+\] n=\d+)")
-            + " items (STOP + gate, pass 6; P8)",
+            + " items (gated listener)",
             grab("spec_survival", r"per turn median (\d+)")
-            + " draft tokens per turn; per-item median of accepted / produced "
-            + grab("spec_survival", r"accepted/produced median (\S+ \(n=\d+ items\))")
-            + " (pass 7)",
+            + " draft tokens per turn; per-item median share accepted "
+            + grab("spec_survival", r"accepted/produced median (\S+ \(n=\d+ items\))"),
         ),
         (
-            "Value: TTFA, paired per item, multi_step",
-            "reduction vs REACTIVE-NOPARTIAL "
-            + grab("p3", r"(\+\d+ ms \[[^\]]+\] n=\d+)")
-            + " (pass 2k)",
-            "difference SPEC-CONTINUE - REACTIVE "
+            "Value: TTFA, paired per item, multi-step",
+            "difference vs the reactive pipeline without partial decodes "
+            + flipped(grab("p3", r"(\+\d+ ms \[[^\]]+\])"))
+            + " n="
+            + grab("p3", r"n=(\d+)"),
+            "difference vs the reactive pipeline "
             + formatted("SpecTTFAr")
             + " n="
             + grab("spec_ttfa", r"n=(\d+)")
-            + ", positive = slower: no saving detected (pass 7, descriptive)",
+            + ": no saving detected (descriptive; specific to this implementation)",
         ),
         (
             "Overlap cost: a decode in flight at the endpoint",
@@ -94,48 +94,48 @@ def table1_rows() -> list[tuple[str, str, str]]:
             + grab("listener_c", r"c (\d+ ms/s \[[^\]]+\])")
             + " per s of overlap; "
             + grab("p2a_pop", r"(\d+ turns, \d+ runs)")
-            + ", CI over runs; arms with partial decodes in flight (P2a, not the STOP arm, "
-            "which freezes them). Partials in flight cost canonical REACTIVE "
+            + ", CI over runs; arms whose partial decodes run past the endpoint (not the "
+            "gated arm, which freezes them). Ungated partial decodes in the reactive pipeline "
+            "add "
             + grab("listener_intervention", r"(\+[0-9.]+ ms \[[^\]]+\] n=\d+)")
-            + " of TTFA on dev against NOPARTIAL (pass 1n)",
+            + " to TTFA on the development set",
             "TTFA +"
             + grab("thinker_overlap", r"endpoint: \+([0-9.]+ ms \[[^\]]+\] n=\d+)")
             + " when the draft is still decoding; "
             + grab("thinker_finished", r"endpoint: (\+[0-9.]+ ms \[[^\]]+\] n=\d+)")
-            + " when it finished (blocked policy runs, 2026-09-18/20; the onset test found "
-            "a finished-draft penalty at one contended cell)",
+            + " when it finished (policy runs blocked by item; an onset test found a "
+            "finished-draft penalty in one contended condition)",
         ),
         (
             "Energy per turn, net of the board floor",
-            "vs REACTIVE-NOPARTIAL "
+            "vs the reactive pipeline without partial decodes "
             + grab("energy_listener", r"j_net: (\+[0-9.]+ J \[[^\]]+\] n=\d+)")
-            + " (pass 2k); "
+            + "; "
             + grab("p7_jms", r"medians (\+[0-9.]+ J/ms \[[^\]]+\])")
-            + " per ms saved; resumed-and-discarded stale decodes "
+            + " per ms saved; frozen decodes resumed and discarded "
             + grab("stale_net", r"(mean [0-9.]+ J, total [0-9.]+ J)")
             + " net over "
             + grab("stale", r"(\d+) measured")
             + " decodes",
-            "vs REACTIVE "
+            "vs the reactive pipeline "
             + formatted("SpecEnergyr")
             + " n="
             + grab("spec_energy", r"n=(\d+)")
-            + " (pass 7, descriptive)",
+            + " (descriptive)",
         ),
         (
             "Memory",
-            "the decoding worker process: "
+            "the hypothesis worker process: "
             + grab("worker_memory", r"(PSS median [0-9.]+ MB)")
-            + ", MemAvailable "
+            + ", available memory "
             + grab("worker_memory", r"pool spawn median (-?[0-9.]+ MB)")
-            + " lower (pass 2k, at spawn). Keeping an idle second engine resident: "
+            + " lower (at spawn). Keeping an idle second recognizer resident: "
             + grab("residency_memory", r"medians\): (\+[0-9.]+ MB)")
             + " RSS, "
             + grab("residency_memory", r"(n=\d+/\d+ runs)")
             + ", no detectable TTFA cost "
-            + grab("residency", r"(\+[0-9.]+ ms \[[^\]]+\] n=\d+)")
-            + " (pass 1r)",
-            "no second model: drafts run in the reply LLM's single slot (--parallel 1, "
+            + grab("residency", r"(\+[0-9.]+ ms \[[^\]]+\] n=\d+)"),
+            "no second model: drafts run in the reply model's single slot (one parallel slot, "
             "fixed context); not measured separately",
         ),
     ]
@@ -343,6 +343,10 @@ SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "lead_new",
             "residency_full",
         ),
+    ),
+    (
+        "The decode fits F(a) = phi0 + phi1 a, the paper's phi0 and phi1 (NOTES 2026-12-03)",
+        ("planner_calibration", "decode_fits"),
     ),
     (
         "The Level-2 planner, simulated (no measured run)",
@@ -661,6 +665,19 @@ NUMBERS: tuple[tuple[str, str, str], ...] = (
     ("TriggerUnindexed", "trigger_points", r"no utterance index: (\d+)"),
     ("PlannerVal", "planner_validation", r"(\+\d+ ms \[[^\]]+\])"),
     ("PtwoN", "pass2", r"n=(\d+)"),
+    # The decode fits F(a) = phi0 + phi1 a (paper item 4).
+    ("PhiZeroTiny", "decode_fits", r"partial \(tiny\) (\d+ ms \[[^\]]+\])"),
+    (
+        "PhiOneTiny",
+        "decode_fits",
+        r"partial \(tiny\) \d+ ms \[[^\]]+\] \+ ([0-9.]+ ms/s \[[^\]]+\])",
+    ),
+    ("PhiTinyN", "decode_fits", r"n=(\d+) decodes"),
+    ("PhiZeroBase", "decode_fits", r"final \(base\) (\d+ ms \[[^\]]+\])"),
+    ("PhiOneBase", "decode_fits", r"final \(base\) \d+ ms \[[^\]]+\] \+ ([0-9.]+ ms/s \[[^\]]+\])"),
+    ("PhiBaseN", "decode_fits", r"n=(\d+) turns"),
+    ("PhiItems", "decode_fits", r"(\d+) items$"),
+    ("EndpointBuffer", "planner_calibration", r"E median ([0-9.]+) s"),
     ("ResidencyMemRange", "residency_memory", r"range over run pairs (\+[0-9.]+ to \+[0-9.]+) MB"),
     # The learned committer (thesis chapter 6).
     ("SelFiles", "step2_coverage", r"coverage: (\d+) files"),
@@ -858,6 +875,93 @@ def formatted(macro: str) -> str:
     raise LookupError(macro)
 
 
+# One sign convention (Ali's paper item 5, 2026-12-03): every difference the paper
+# prints is treatment minus baseline, so a negative TTFA difference is a saving. These
+# macros restate scorer lines printed as reductions (baseline minus treatment). The
+# reduction macros stay for the thesis until its rewrite.
+FLIPPED: tuple[tuple[str, str], ...] = (
+    ("PthreeDiff", "PthreeRed"),
+    ("DevTTFADiff", "DevTTFA"),
+    ("PtwoDiff", "PtwoCI"),
+    ("PnineDiff", "PnineTTFA"),
+    ("PlannerDPDiff", "PlannerDP"),
+    ("PlannerNoDutyDiff", "PlannerNoDuty"),
+    ("PlannerValDiff", "PlannerVal"),
+)
+
+
+def flipped(value: str) -> str:
+    """'+357 ms [+294, +412]' -> '-357 ms [-412, -294]': the same interval for the
+    difference taken the other way. A zero prints unsigned."""
+    m = re.fullmatch(r"([+-]?[0-9.]+)( \S+)? \[([+-]?[0-9.]+), ([+-]?[0-9.]+)\]", value)
+    if not m:
+        raise ValueError(f"not a value with an interval: {value!r}")
+    v, unit, lo, hi = m.groups()
+
+    def neg(x: str) -> str:
+        if float(x) == 0:
+            return x.lstrip("+-")
+        return "+" + x[1:] if x.startswith("-") else "-" + x.lstrip("+")
+
+    return f"{neg(v)}{unit or ''} [{neg(hi)}, {neg(lo)}]"
+
+
+def macro_value(macro: str) -> str:
+    """A NUMBERS or FORMATTED macro's value, as numbers.tex writes it."""
+    for name, key, pat in NUMBERS:
+        if name == macro:
+            return grab(key, pat)
+    return formatted(macro)
+
+
+# The paper states battery charge at a lithium-ion cell's nominal 3.7 V. The board's
+# energy is integrated from its input rail in mW, so this conversion is an assumption
+# the paper states with the number, not a measurement.
+NOMINAL_CELL_V = 3.7
+
+
+def derived_numbers() -> dict[str, str]:
+    """Numbers the paper states that are arithmetic on claim lines, done here."""
+    out = {m: flipped(macro_value(src)) for m, src in FLIPPED}
+    out["ListenerCeiling"] = listener_ceiling(
+        claim("decode_fits").quote(), float(grab("planner_calibration", r"E median ([0-9.]+) s"))
+    )
+    out.update(listener_charge(claim("energy_listener").quote()))
+    out["NominalCellV"] = f"{NOMINAL_CELL_V:.1f}"
+    return out
+
+
+def listener_ceiling(decode_fits_line: str, buffer_s: float) -> str:
+    """Base's phi1 times the median buffer at the endpoint: the most of the final that
+    committing all of it removes under this fit, since phi0 is paid whatever is
+    committed. The interval is the slope's, scaled; the buffer enters as a point."""
+    m = re.search(
+        r"final \(base\) \d+ ms \[[^\]]+\] \+ ([0-9.]+) ms/s \[([0-9.]+), ([0-9.]+)\]",
+        decode_fits_line,
+    )
+    if not m:
+        raise LookupError(f"no base slope in {decode_fits_line!r}")
+    b, blo, bhi = map(float, m.groups())
+    return f"{b * buffer_s:.0f} ms [{blo * buffer_s:.0f}, {bhi * buffer_s:.0f}]"
+
+
+def listener_charge(energy_line: str) -> dict[str, str]:
+    """The listener's net energy per turn as charge from a cell at NOMINAL_CELL_V
+    (1 mAh is 3.6 C), and the turns one ampere-hour pays it for."""
+    m = re.search(r"j_net: \+([0-9.]+) J \[\+([0-9.]+), \+([0-9.]+)\]", energy_line)
+    if not m:
+        raise LookupError(f"no net energy in {energy_line!r}")
+    j, jlo, jhi = map(float, m.groups())
+
+    def mah(joules: float) -> float:
+        return joules / NOMINAL_CELL_V / 3.6
+
+    return {
+        "EnergyListenerMah": f"{mah(j):.2f} mAh [{mah(jlo):.2f}, {mah(jhi):.2f}]",
+        "ListenerTurnsPerAh": f"{1000 / mah(j):.0f}",
+    }
+
+
 def pass6_numbers() -> dict[str, str]:
     """Table 2's counts, from the registered alloc_counts claim."""
     return {
@@ -879,6 +983,8 @@ def numbers_tex() -> str:
         out.append(f"\\newcommand{{\\{macro}}}{{{val}}}  % {key}")
     for macro, val in pass6_numbers().items():
         out.append(f"\\newcommand{{\\{macro}}}{{{val}}}  % alloc_counts")
+    for macro, val in derived_numbers().items():
+        out.append(f"\\newcommand{{\\{macro}}}{{{val}}}  % derived in paper_results.py")
     return "\n".join(out) + "\n"
 
 
@@ -914,11 +1020,12 @@ def table1_tex() -> str:
         r"\begin{table*}[t]",
         r"\centering\footnotesize",
         r"\caption{Where to speculate: the listener against the thinker on this device. "
-        r"Every cell is a scorer's output; sources in RESULTS.md.}",
+        r"Every cell is a scorer's output. Differences are treatment minus baseline: "
+        r"negative is faster or cheaper.}",
         r"\label{tab:where}",
         r"\begin{tabular}{p{0.15\textwidth}p{0.42\textwidth}p{0.36\textwidth}}",
         r"\toprule",
-        r" & Listener (COMMIT-WL-STOP + gate) & Thinker (SPEC-CONTINUE) \\",
+        r" & Listener (gated, orphan frozen) & Thinker (draft continued) \\",
         r"\midrule",
     ]
     out += [f"{tex(a_)} & {tex(b_)} & {tex(c_)} \\\\" for a_, b_, c_ in table1_rows()]
@@ -926,24 +1033,48 @@ def table1_tex() -> str:
     return "\n".join(out) + "\n"
 
 
+# Table 2's columns as the paper prints them; the markdown keeps the record's names.
+_TWO_ROWS = r"\begin{tabular}[b]{@{}r@{}}%s\\%s\end{tabular}"
+TABLE2_HEAD = {
+    "reason": "reason",
+    "decisions": "decisions",
+    "turns": "turns",
+    "f_hat": r"$\hat f$",
+    "p_usable_hat": r"$\hat p_{\mathrm{usable}}$",
+    "feasible budget (tokens)": _TWO_ROWS % ("feasible budget", "(tokens)"),
+    "remaining (ms)": _TWO_ROWS % ("remaining", "(ms)"),
+    "budget spent": "budget spent",
+    "drafts issued": "drafts issued",
+}
+
+
+TABLE2_REASON = {"below_break_even": "below break-even"}
+
+
 def table2_tex() -> str:
     md = [ln for ln in table2().splitlines() if ln.startswith("| ") and "---" not in ln]
-    head, body = md[0], md[1:]
-    cols = [c.strip() for c in head.strip("|").split("|")]
+    rows = [[c.strip() for c in ln.strip("|").split("|")] for ln in md]
+    head, body = rows[0], rows[1:]
+    # A column that is 0 on every row is said once, in the caption.
+    zero = [k for k in range(len(head)) if body and all(r[k] == "0" for r in body)]
+    keep = [k for k in range(len(head)) if k not in zero]
+    said = " and ".join(TABLE2_HEAD[head[k]] for k in zero)
+    note = f" {said[0].upper() + said[1:]}: 0 for every reason." if zero else ""
     out = [
         "% Generated by src/scripts/paper_results.py. Do not edit.",
         r"\begin{table*}[t]",
-        r"\centering\footnotesize",
+        r"\centering\footnotesize\setlength{\tabcolsep}{4pt}",
         r"\caption{The allocator's decisions in one multi-step run, by reason: median "
-        r"(min to max) of the inputs each decision logged.}",
+        r"(min to max) of the inputs each decision logged." + tex(note) + "}",
         r"\label{tab:allocator}",
-        r"\begin{tabular}{l" + "r" * (len(cols) - 1) + "}",
+        r"\begin{tabular}{l" + "r" * (len(keep) - 1) + "}",
         r"\toprule",
-        " & ".join(tex(c) for c in cols) + r" \\",
+        " & ".join(TABLE2_HEAD[head[k]] for k in keep) + r" \\",
         r"\midrule",
     ]
-    for ln in body:
-        out.append(" & ".join(tex(c.strip()) for c in ln.strip("|").split("|")) + r" \\")
+    for r in body:
+        cells = [TABLE2_REASON.get(r[k], r[k]) if k == 0 else r[k] for k in keep]
+        out.append(" & ".join(tex(c) for c in cells) + r" \\")
     out += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(out) + "\n"
 
@@ -979,40 +1110,42 @@ def table3_tex() -> str:
 # ledger's verdict head and one qualifier; the full ledger is the extended version.
 SUMMARY: tuple[tuple[str, str, str, str], ...] = (
     (
-        "P1",
+        "final's share",
         "P1",
         "final's share of TTFA >= 50% at every length, rising with length",
         "the final is still the largest stage on every set; its share is not monotone in length",
     ),
     (
-        "P2a",
+        "listener overlap cost",
         "P2a",
         "listener overlap cost 0.5 to 1.5 s of final per s of overlap",
         "scorer written after the data",
     ),
     (
+        "gated listener",
         "P3 (pass 2k)",
-        "P3 (pass 2k)",
-        "gated listener cuts median TTFA by >= 300 ms on multi-step",
-        "CI lower end below the 300 ms bar; the ungated test of pass 2 FAILED",
+        "gated listener saves >= 300 ms of median TTFA on multi-step",
+        "the interval includes savings smaller than the 300 ms bar; the ungated, unfrozen "
+        "test FAILED",
     ),
     (
-        "P4 (pass 2)",
+        "accuracy cost",
         "P4",
-        "dWER <= +0.020 on every set",
-        "the selection-set estimate did not carry; also HOLDS in pass 2k",
+        "WER difference <= +0.020 on every set",
+        "the selection-set estimate did not carry; also holds with the gate",
     ),
     (
-        "P7 (pass 2)",
+        "listener energy",
         "P7",
         "listener energy per turn no higher than reactive",
-        "restated per ms saved in pass 2k",
+        "restated per ms saved, with the gate",
     ),
     (
-        "P9c",
+        "freezing the orphan",
         "P9c",
         "freezing the orphan saves >= 150 ms of TTFA",
-        "CI lower end below the bar; holds under a pre-run amendment; needs the 3 s quiet period",
+        "the interval includes savings smaller than the bar; holds under a pre-run amendment; "
+        "needs the 3 s quiet period",
     ),
 )
 
@@ -1035,7 +1168,9 @@ def table3_summary_tex() -> str:
     ]
     for label, key, pred, q in SUMMARY:
         head = ledger[key]["verdict"].split(":")[0].strip()
-        out.append(f"{tex(label)} & {tex(pred)} & {tex(head)} & {tex(q)} \\\\")
+        # The extended build's full ledger lists rows by id, so its summary shows them.
+        name = f"{tex(label)}\\ifextended{{}} [{tex(key)}]\\fi{{}}"
+        out.append(f"{name} & {tex(pred)} & {tex(head)} & {tex(q)} \\\\")
     out += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(out) + "\n"
 

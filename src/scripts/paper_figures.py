@@ -139,6 +139,16 @@ STAGES = (
 )
 
 
+# The sets as the paper names them; the keys stay as the claim registry quotes them.
+FIG1_DISPLAY = {
+    "dev (16)": "development (16)",
+    "short_digit (20)": "short digit (20)",
+    "long_digit (20)": "long digit (20)",
+    "multi_step (80)": "multi-step (80)",
+    "20 longest (20)": "20 longest (20)",
+}
+
+
 def fig1(out: Path) -> None:
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
     labels, bottoms = [], None
@@ -183,12 +193,14 @@ def fig1(out: Path) -> None:
             ha="center",
             fontsize=7,
         )
-        labels.append(f"{r[0]}\nspeech {r[4]:.1f} s")
+        # The median of speech_end_est: the speech length the voice-activity detector
+        # measured, shorter than the files, which carry leading and trailing silence.
+        labels.append(f"{FIG1_DISPLAY[r[0]]}\nVAD speech {r[4]:.1f} s")
     ax.set_xticks(list(x), labels, fontsize=7)
     ax.set_ylabel("median stage duration after end of speech (ms)")
     ax.set_ylim(0, max(bottoms) * 1.3)
     ax.legend(fontsize=7, ncol=3, loc="upper left", frameon=False)
-    ax.set_title("Fig 1. What the silence is made of (REACTIVE-NOPARTIAL)", fontsize=9)
+    ax.set_title("Fig 1. What the silence is made of (reactive, no partial decodes)", fontsize=9)
     fig.tight_layout()
     save(fig, out, "paper_fig1_stage_decomposition")
 
@@ -204,6 +216,17 @@ FIG2_CONDITIONS = (
     ("C''a: CUDA ctx, ngl 0", "reactive-20260916-120420-ba6fc4"),
     ("D: full pipeline", "reactive-20260916-121140-74e10a"),
 )
+
+
+# The conditions as the paper names them; the labels above stay as the registry quotes them.
+FIG2_DISPLAY = {
+    "B: recognizer alone": "recognizer alone",
+    "C': inert ballast": "inert ballast",
+    "C''b: llama, no CUDA": "LLM server, no CUDA",
+    "C: llama idle": "LLM server idle",
+    "C''a: CUDA ctx, ngl 0": "CUDA context, no GPU layers",
+    "D: full pipeline": "full pipeline",
+}
 
 
 def fig2(out: Path) -> None:
@@ -243,16 +266,16 @@ def fig2(out: Path) -> None:
     err = [[r[1] - r[2][0] for r in rows], [r[2][1] - r[1] for r in rows]]
     axes[0].bar(x, meds, yerr=err, color=colors, capsize=3)
     axes[0].set_ylim(min(meds) * 0.85, max(r[2][1] for r in rows) * 1.05)
-    axes[0].set_ylabel("STT final decode, median ms (95% CI)")
+    axes[0].set_ylabel("final decode, median ms (95% CI)")
     axes[0].set_title("(a) the occupancy tax", fontsize=9)
     axes[1].bar(x, [r[4] for r in rows], color=colors)
-    axes[1].set_ylabel("AnonHugePages after decode (MB)")
+    axes[1].set_ylabel("huge pages held (MB)")
     axes[1].set_title("(b) huge pages lost", fontsize=9)
     axes[2].bar(x, [r[3] for r in rows], color=colors)
-    axes[2].set_ylabel("thp_fault_fallback per decode")
+    axes[2].set_ylabel("fallbacks per decode")
     axes[2].set_title("(c) THP fault fallback", fontsize=9)
     for ax in axes:
-        ax.set_xticks(x, [r[0] for r in rows], rotation=40, ha="right", fontsize=7)
+        ax.set_xticks(x, [FIG2_DISPLAY[r[0]] for r in rows], rotation=40, ha="right", fontsize=7)
     for i, r in enumerate(rows):
         axes[0].text(i, r[2][1], f"n={r[5]}", ha="center", va="bottom", fontsize=6)
     fig.suptitle(
@@ -260,7 +283,7 @@ def fig2(out: Path) -> None:
         "costs it its huge pages",
         fontsize=9,
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     save(fig, out, "paper_fig2_occupancy_tax")
 
 
@@ -275,14 +298,6 @@ def fig3(out: Path) -> None:
     can = op.per_item_ttfa(RAW, op.CANONICAL_DEV, refs)
     nop = op.per_item_ttfa(RAW, op.NOPARTIAL_DEV, refs)
     interv = [can[i] - nop[i] for i in sorted(set(can) & set(nop))]
-    # Listener c is the registered P2a fit (p2_score.py headline coding), so the
-    # figure and the ledger carry one number.
-    p2 = _script("p2_score")
-    pop = p2.population(p2.collect(p2.runs()))
-    beta, c_lo, c_hi, _kept = p2.fit_c(pop, key=p2.merged)
-    c = float(beta[2])
-    rows = [r for _, _, r in pop]
-    med_ov = statistics.median(r["overlap_s"] for r in rows if r["overlap_s"] > 0)
     bars = [
         (
             "thinker: draft finished\nbefore the endpoint",
@@ -301,15 +316,7 @@ def fig3(out: Path) -> None:
             OKABE[4],
         ),
         (
-            f"listener: partial in flight\n(model: c x {med_ov:.2f} s median overlap)",
-            c * med_ov,
-            (c_lo * med_ov, c_hi * med_ov),
-            sum(1 for r in rows if r["overlap_s"] > 0),
-            "final decode",
-            OKABE[0],
-        ),
-        (
-            "listener: partial decodes\nremoved (pass 1n, dev)",
+            "listener: ungated partial\ndecodes (development set)",
             statistics.median(interv),
             boot(interv),
             len(interv),
@@ -328,14 +335,11 @@ def fig3(out: Path) -> None:
     )
     ax.axhline(0, color="black", lw=0.6)
     for i, b_ in enumerate(bars):
-        ax.text(i, b_[2][1] + 15, f"{b_[1]:+.0f} ms\n({b_[4]})\nn={b_[3]}", ha="center", fontsize=7)
+        ax.text(i, b_[2][1] + 15, f"{b_[1]:+.0f} ms\nn={b_[3]}", ha="center", fontsize=7)
     ax.set_xticks(x, [b_[0] for b_ in bars], fontsize=7)
-    ax.set_ylabel("added latency (ms) with 95% CI")
+    ax.set_ylabel("TTFA difference, with minus without (ms, 95% CI)")
     ax.set_ylim(min(0, min(b_[2][0] for b_ in bars)) - 50, max(b_[2][1] for b_ in bars) * 1.35)
-    ax.set_title(
-        f"Fig 3. Two consumers, two overlap penalties (listener c = {c:.0f} ms per s of overlap)",
-        fontsize=9,
-    )
+    ax.set_title("Fig 3. What speculation adds to TTFA", fontsize=9)
     fig.tight_layout()
     save(fig, out, "paper_fig3_overlap_penalties")
 
@@ -385,7 +389,13 @@ def fig4(out: Path) -> None:
     ax2 = ax.twinx()
     fx = [p[0] for p in MULTI_STEP_GREEDY_P_USABLE]
     fy = [p[1] for p in MULTI_STEP_GREEDY_P_USABLE]
-    ax.plot(fx, fy, "o-", color=OKABE[4], label="greedy p_usable (offline probe)")
+    ax.plot(
+        fx,
+        fy,
+        "o-",
+        color=OKABE[4],
+        label=r"greedy draft usable, $p_{\mathrm{usable}}$ (offline probe)",
+    )
     ax.axhline(BREAK_EVEN_P_USABLE, color=OKABE[4], ls=":", lw=1)
     ax.text(
         0.21,
@@ -408,7 +418,7 @@ def fig4(out: Path) -> None:
         "s",
         color=OKABE[5],
         ms=4,
-        label=f"window(f), measured, median per 0.05 bin (pass 8, {len(pts)} partials)",
+        label=f"window(f), measured, median per 0.05 bin ({len(pts)} partials, two runs)",
     )
     ax2.axhline(590, color=OKABE[5], ls=":", lw=1)
     ax2.text(0.21, 640, "590 ms: one 10-token draft", color=OKABE[5], fontsize=7)
@@ -426,27 +436,21 @@ def fig4(out: Path) -> None:
     ax.text(
         m + 0.008, 0.012, f"f* measured {m:.3f} [{mlo:.3f}, {mhi:.3f}]", rotation=90, fontsize=7
     )
-    ax.set_xlim(0.2, 1.0)
+    ax.set_xlim(0.18, 1.0)  # the first measured bin, f 0.20, sits off the spine
     ax.set_ylim(0, 0.25)
     ax2.set_ylim(-1500, 11000)
     ax.set_xlabel("fraction f of the utterance heard (audio position at issue / speech length)")
-    ax.set_ylabel("p_usable (draft usable as the answer)", color=OKABE[4])
+    ax.set_ylabel(r"$p_{\mathrm{usable}}$ (draft usable as the answer)", color=OKABE[4])
     ax2.set_ylabel("window: speech left after the partial lands (ms)", color=OKABE[5])
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    ax.legend(
-        h1 + h2,
-        l1 + l2,
-        fontsize=6.5,
-        loc="upper center",
-        frameon=False,
-        bbox_to_anchor=(0.42, 1.0),
-    )
+    # Below the axes: inside, it covers the measured points or the f* lines.
+    fig.legend(h1 + h2, l1 + l2, fontsize=6.5, loc="lower center", ncol=2, frameon=False)
     ax.set_ylim(0, 0.30)
     fig.suptitle(
         "Fig 4. Usability rises with f, the window falls; they meet where no draft fits", fontsize=9
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     save(fig, out, "paper_fig4_usable_vs_window")
 
 
@@ -503,6 +507,11 @@ SET_DIRS = {
 }
 
 
+# The two passes as the paper names them. Every panel is treatment minus its own
+# baseline without partial decodes: negative is faster, more accurate or cheaper.
+FIG5_DISPLAY = {"pass 2k": "gated, orphan frozen", "pass 2": "ungated, not frozen"}
+
+
 def fig5(out: Path) -> None:
     p2k, p2 = _script("p2k_score"), _script("pass2_score")
     res: dict[str, dict[str, dict[str, tuple[float, float, float, int]]]] = {
@@ -513,7 +522,7 @@ def fig5(out: Path) -> None:
         refs = p2k.references(SET_DIRS[s])
         med = p2k.item_medians([p2k.read_run(RAW / r, refs) for r in stop + nop])
         out_s = {}
-        for key, sign, name in (("ttfa", +1, "ttfa"), ("wer", -1, "wer"), ("j_raw", -1, "j")):
+        for key, sign, name in (("ttfa", -1, "ttfa"), ("wer", -1, "wer"), ("j_raw", -1, "j")):
             b_, lo, hi, n, d = p2k.paired(med, key, sign)
             out_s[name] = mean_ci(d) if name == "wer" else (b_, lo, hi, n)
         res["pass 2k"][s] = out_s
@@ -522,20 +531,21 @@ def fig5(out: Path) -> None:
         tm, _ = p2.arm_items([RAW / r for r in test], SET_DIRS[s])
         common = sorted(set(bm) & set(tm))
         out_s = {}
-        for key, sign, name in (("ttfa_ms", +1, "ttfa"), ("wer", -1, "wer"), ("energy_j", -1, "j")):
+        for key, sign, name in (("ttfa_ms", -1, "ttfa"), ("wer", -1, "wer"), ("energy_j", -1, "j")):
             d = [sign * (bm[u][key] - tm[u][key]) for u in common if key in bm[u] and key in tm[u]]
             lo, hi = boot(d)
             out_s[name] = mean_ci(d) if name == "wer" else (statistics.median(d), lo, hi, len(d))
         res["pass 2"][s] = out_s
     fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.4))
     titles = {
-        "ttfa": "(a) TTFA reduction vs NOPARTIAL (ms)",
-        "wer": "(b) dWER vs NOPARTIAL (mean)",
-        "j": "(c) energy per turn vs NOPARTIAL (J, raw)",
+        "ttfa": "(a) TTFA difference (ms, median)",
+        "wer": "(b) WER difference (mean)",
+        "j": "(c) energy per turn difference (J, raw)",
     }
     for ax, metric in zip(axes, ("ttfa", "wer", "j"), strict=True):
         xs, labels = [], []
         for k, (passname, color) in enumerate((("pass 2k", OKABE[2]), ("pass 2", OKABE[6]))):
+            shown = FIG5_DISPLAY[passname]
             for j, s in enumerate(("multi_step", "dev")):
                 b_, lo, hi, n = res[passname][s][metric]
                 xpos = j * 2.6 + k
@@ -545,21 +555,29 @@ def fig5(out: Path) -> None:
                     yerr=[[b_ - lo], [hi - b_]],
                     color=color,
                     capsize=3,
-                    label=passname if j == 0 else None,
+                    label=shown if j == 0 else None,
                 )
                 ax.text(xpos, hi, f"n={n}", ha="center", va="bottom", fontsize=6)
                 xs.append(xpos)
                 labels.append(s)
         ax.axhline(0, color="black", lw=0.6)
         if metric == "ttfa":
-            ax.axhline(300, color="grey", ls=":", lw=1)
-            ax.text(-0.4, 315, "P3 bar 300 ms", fontsize=6, color="grey")
-        ax.set_xticks([0.5, 3.1], ["multi_step", "dev"], fontsize=8)
+            ax.axhline(-300, color="grey", ls=":", lw=1)
+            ax.text(
+                3.7,
+                -320,
+                "registered: 300 ms saved",
+                fontsize=6,
+                color="grey",
+                ha="right",
+                va="top",
+            )
+        ax.set_xticks([0.5, 3.1], ["multi-step", "development"], fontsize=8)
         ax.set_title(titles[metric], fontsize=8)
-    axes[0].legend(fontsize=7, frameon=False)
+    axes[1].legend(fontsize=7, frameon=False, loc="upper right")
     fig.suptitle(
         "Fig 5. Ungated, no saving is detected; gated, with the orphan frozen, a "
-        f"{res['pass 2k']['multi_step']['ttfa'][0]:.0f} ms saving",
+        f"{-res['pass 2k']['multi_step']['ttfa'][0]:.0f} ms saving",
         fontsize=9,
     )
     fig.tight_layout()
