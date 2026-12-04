@@ -16251,3 +16251,55 @@ where the figure shows differences (since d7b91a4).
 
 Reviewed before commit (round 131: 11 findings, 11 resolved; round 132: 2
 findings, 2 resolved).
+
+## 2026-12-03 — PAPER ITEM 9: fce82e7 ENDS ON PAGE 5; A POSITION PROBE BEFORE THE CUT
+
+The CI compile of fce82e7 (branch compile-reports, compile/<sha>/summary.txt
+and paper.main.log.gz). Lines copied by script; each record starts at a
+4-space indent, and a record too long for one line continues at 8 spaces:
+
+    BUILD paper: latexmk exit 0, its error lines 0; TeX Live 2026; 8 pages
+        (main.pdf); errors 0; missing files 0; overfull 2; underfull 38;
+        warnings 0 (0 distinct); bibtex warnings 0; absent logs none;
+        max_print_line 4000, lines at that width 0
+    TWL-LAYOUT columnwidth=221.0pt textwidth=452.0pt textheight=598.0pt
+    TWL-PAGES limitations-end=5 fig:stages=1 fig:tax=2 fig:penalties=3
+        fig:window=4 tab:allocator=4 fig:listener=5
+    Overfull \hbox (10.79208pt too wide) in paragraph at lines 6--14
+    Overfull \hbox (69.6717pt too wide) in paragraph at lines 784--793
+
+Read by hand from the same log: page 4 ships before main.bbl is opened, so
+the references start on page 5; the 69.7 pt box at lines 784-793 is the
+"Live speech." run-in head followed on its line by the pass 9 box; the
+10.8 pt box is the allocator table (generated/table2.tex), as at d7b91a4.
+
+THE MISS: Limitations ends on page 5, not 4. Part of it is placement. The
+class puts up to two full-width floats at a page's top, within 0.7 of the text
+height (classes.dtx: dbltopnumber 2, dbltopfraction .7), and the kernel never
+sends a float out before an earlier deferred float of its own type. At the
+page 4 decision Fig. 4, a column figure placed later in the page's building,
+was still deferred, so Fig. 5 waited for page 5, while the table, of another
+type, went to page 4. Part is length. An estimate, not a measurement: a
+scratch script counts the text at about 278 column lines at 50 characters a
+line (257 to 305 at 55 to 45); the floats (about 150 lines: graphic heights
+from the log, captions and spacing estimated by hand) and the title block
+(about 25) bring the short build to about 450 lines, against 400 in four pages
+(a column holds 50 lines: the 598 pt text height is a 10 pt topskip plus 49
+baselines of 12 pt). That is about 50 lines over, 30 to 80 across the range of
+line widths (ARITHMETIC).
+
+THIS COMMIT measures before cutting; it changes no text and no figure, and
+the floats keep their numbers:
+- the short build declares the allocator table with Fig. 2 in the
+  Introduction, where it is first cited; Fig. 5 stays after Fig. 4 in
+  Results. The next compile's TWL-PAGES gives the pages they take;
+- "Live speech." ends its line (\par) before the pass 9 box;
+- zref-savepos records where Limitations ends: "TWL-POS" gives its x and y
+  from the page's lower left corner, and "TWL-LAYOUT" now adds the paper
+  height, the text block's top and left edge and the baseline skip. The
+  lines left to cut follow from those by arithmetic.
+The cut comes in the next commit, sized to that compile. The Overleaf push
+waits for a compile with Limitations on page 4.
+
+Reviewed before commit (round 133: 4 findings, 4 resolved; round 134: no
+findings).

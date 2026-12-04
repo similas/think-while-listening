@@ -26,8 +26,13 @@
 % reading 2): the compile log carries the page on which Limitations ends and
 % the page of every float of the short build. The target is page 4 or less.
 \usepackage{refcount}
+\usepackage{zref-savepos}
 \AtBeginDocument{\typeout{TWL-LAYOUT columnwidth=\the\columnwidth\space
-  textwidth=\the\textwidth\space textheight=\the\textheight}}
+  textwidth=\the\textwidth\space textheight=\the\textheight\space
+  paperheight=\the\paperheight\space
+  texttop=\the\dimexpr1in+\voffset+\topmargin+\headheight+\headsep\relax\space
+  textleft=\the\dimexpr1in+\hoffset+\oddsidemargin\relax\space
+  baselineskip=\the\baselineskip}}
 \AtEndDocument{%
   \typeout{TWL-PAGES limitations-end=\getpagerefnumber{twl:contentend}\space
     fig:stages=\getpagerefnumber{fig:stages}\space
@@ -35,7 +40,11 @@
     fig:penalties=\getpagerefnumber{fig:penalties}\space
     fig:window=\getpagerefnumber{fig:window}\space
     tab:allocator=\getpagerefnumber{tab:allocator}\space
-    fig:listener=\getpagerefnumber{fig:listener}}}
+    fig:listener=\getpagerefnumber{fig:listener}}%
+  % where on its page Limitations ends: x and y of its last line, from the
+  % page's lower left corner (zref-savepos; 0 until the second pass)
+  \typeout{TWL-POS limitations-end x=\zposx{twl:contentend}sp\space
+    y=\zposy{twl:contentend}sp}}
 \input{generated/numbers.tex}
 \newif\ifextended
 \extendedfalse
@@ -164,7 +173,11 @@ utterances. Predictions were pre-registered.
 \section{Introduction}
 \label{sec:intro}
 \FigStages
-\ifextended\else\FigTax\fi
+% The short build declares the allocator table with Fig. 2, where the
+% Introduction first cites it; Fig. 5 stays in Results, after Fig. 4: a figure*
+% never goes out before an earlier figure (article: up to two full-width floats
+% at a page's top, within 0.7 of the text height).
+\ifextended\else\FigTax\input{generated/table2.tex}\fi
 
 \ifextended
 People take turns with short gaps between them~\cite{stivers2009universals}.
@@ -710,7 +723,6 @@ Richer fills and a steeper final slope both raise the planner's median gain.
 \else
 \FigPenalties
 \FigWindow
-\input{generated/table2.tex}
 \FigListener
 \textbf{Where the silence goes.} The final decode is the largest stage on
 every set (Fig.~\ref{fig:stages}): \SttShareDev\%, \SttShareShort\%,
@@ -781,7 +793,7 @@ saving misses the value measured on the same items.
 \ifextended
 \subsection{Live speech}
 \else
-\textbf{Live speech.}
+\textbf{Live speech.}\par
 \fi
 \pendingpassnine{One descriptive paragraph from pass 9: the speaker read 16
 multi-step items into the microphone, four runs (reactive without partials,
@@ -874,7 +886,7 @@ probe without an interval. The ungated pass lacks a same-day baseline. A
 learned committer, evaluated on-policy, is reported
 \ifanonymous separately\else in \theauthors{} thesis\fi.
 \fi
-\label{twl:contentend}
+\zsavepos{twl:contentend}\label{twl:contentend}
 
 \ifanonymous\else
 \section*{Acknowledgments}

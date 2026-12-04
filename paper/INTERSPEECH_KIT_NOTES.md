@@ -19,15 +19,18 @@ in the kit. Nothing here is a claim about the 2027 kit; it is a checklist.
    sets the paper size, fonts, margins, column layout and section styling.
    Delete the options and check that nothing below relies on them.
 2. `inputenc`, `amsmath`, `amssymb`, `graphicx`, `booktabs`, `longtable`,
-   `xcolor`, `cite`, `hyperref`, `refcount`: check which the kit loads itself,
-   which it forbids (hyperref is the usual one), and with what options.
+   `xcolor`, `cite`, `hyperref`, `refcount`, `zref-savepos`: check which the
+   kit loads itself, which it forbids (hyperref is the usual one), and with
+   what options.
    `longtable` is used only in the extended build's one-column appendix.
    `cite` compresses citation lists ([3]-[7]). `refcount` serves the page
    check only: `\AtEndDocument` types the page on which Limitations ends and
    the page of every float of the short build into the log ("TWL-PAGES"),
    with the layout's widths ("TWL-LAYOUT", typed at `\begin{document}`,
-   before the extended build's `\onecolumn` appendix); drop it with the kit
-   if the kit gives the page count another way.
+   before the extended build's `\onecolumn` appendix, with the text block's
+   position). `zref-savepos` types where on its page Limitations ends
+   ("TWL-POS", x and y from the page's lower left corner). Drop both with the
+   kit if the kit gives the page count another way.
 3. `\hypersetup{pdfauthor=...}`: if the kit forbids hyperref, drop both
    branches. Check that the anonymous PDF's metadata carries no author (also
    check the kit's own metadata macros).
@@ -56,8 +59,12 @@ in the kit. Nothing here is a claim about the 2027 kit; it is a checklist.
    build places them where its page flow needs them. The tables are generated
    as `table*`; the short build has one, the allocator's decisions
    (generated/table2.tex), and the extended build adds "where to speculate"
-   and the six-row ledger summary. Check the kit's float placement rules and
-   caption style (caption above or below tables).
+   and the six-row ledger summary. The current class puts up to two
+   full-width floats at a page's top, within 0.7 of the text height, and a
+   `figure*` never goes out before an earlier figure. The short build
+   declares the allocator table with Fig. 2 in the Introduction, where it is
+   first cited, and Fig. 5 after Fig. 4 in Results. Check the kit's float
+   placement rules and caption style (caption above or below tables).
 9. Section numbering and `\subsection` depth: the extended build's Results
    section has ten subsections; the short build uses run-in bold heads and no
    subsections. Check whether the kit numbers subsections and how deep.
