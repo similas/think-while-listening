@@ -9,7 +9,8 @@ seconds after the user stops. This thesis measured what that silence is made
 of, priced the two ways of spending the listening window against each other,
 and built a rule that chooses between them.
 
-The silence belongs mostly to the recognizer. Speculating the reply, the
+The recognizer's final decode is the largest stage of the silence.
+Speculating the reply, the
 field's usual remedy, attacks a small stage, costs \ThinkerOverlap{} whenever
 a draft overlaps the endpoint, and on spoken multi-step problems is rarely
 usable early enough to finish. Speculating the transcript attacks the largest
@@ -46,7 +47,7 @@ the listener, and a simple rule is enough to give it.
   first word in \VtwoMech{} of them (Section~\ref{sec:committer}). The
   hypothesis is that this cold start is the cause, and that giving the
   decoder left context removes it. The rule: each hypothesis decodes from
-  $\max(0, e - L)$, with $e$ the committed end and $L = 1.0$\,s; words whose
+  $\max(0, e - \lambda)$, with $e$ the committed end and $\lambda = 1.0$\,s; words whose
   centre lies before $e$ are discarded; the tail guard stays; everything
   else is as in v2. A descriptive pilot comes first: v2's scored model at
   $\tau = 0.54$ under the v2 and the v3 rule, on the same 20 held-out

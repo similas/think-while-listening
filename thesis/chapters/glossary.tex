@@ -1,0 +1,228 @@
+% Front matter: the Glossary and the Notation table. Each entry points to the
+% section that introduces it; Chapter 2 introduces the background terms, and a
+% term built later (the learned committer's, the planner's) is defined in its
+% own chapter. No measured value appears here.
+\chapter*{Glossary}
+\addcontentsline{toc}{chapter}{Glossary}
+\begin{small}
+\begin{description}\setlength{\itemsep}{0.25ex}
+\item[allocator] The per-turn rule that decides whether the listening window
+  goes to the thinker, the listener or neither, and logs each decision with its
+  inputs and its reason. Sections~\ref{sec:speculation} and~\ref{sec:design}.
+\item[amendment] A change to a registered rule, made and recorded before the
+  data it applies to exist. Section~\ref{sec:prereg}.
+\item[arm] A configuration of the pipeline being compared; the
+  \emph{baseline} is the arm it is compared against.
+  Section~\ref{sec:prereg}.
+\item[bootstrap, percentile] The interval method used throughout: resample
+  the items with replacement, recompute the statistic, take the 2.5th and
+  97.5th percentiles. Section~\ref{sec:prereg}.
+\item[break-even usability] $p^\ast$: the usability above which a reply draft
+  pays on average. Sections~\ref{sec:speculation} and~\ref{sec:usable}.
+\item[cascaded voice agent] A chain of a voice-activity detector, a speech
+  recognizer, a language model and a speech synthesizer.
+  Section~\ref{sec:cascade}.
+\item[co-resident process] A process that holds memory beside the
+  recognizer without necessarily running. Section~\ref{sec:shared}.
+\item[commit] In the recognizer's sense, to fix words two consecutive
+  hypotheses agree on, so that their audio is never transcribed again
+  (Section~\ref{sec:streaming-asr}). In the notebook's sense, to record a
+  change in version control (Section~\ref{sec:prereg}).
+\item[committer, learned] A model that predicts which words of one
+  hypothesis will survive into the final, in place of the agreement rule.
+  Section~\ref{sec:committer}.
+\item[decode] One run of a model over its input; for the recognizer, the
+  transcription of a stretch of audio. Section~\ref{sec:cascade}.
+\item[duration prior] The median length of a set's audio files, fixed when a
+  run starts and used to estimate how much speech is left.
+  Sections~\ref{sec:vad} and~\ref{sec:methods-results}.
+\item[duty bound] The fraction $\delta$ of time the hypothesis worker aims
+  to spend decoding; after a decode of length $d$ it rests
+  $(1/\delta - 1)\,d$. A target, not a hard limit.
+  Sections~\ref{sec:streaming-asr} and~\ref{sec:design}.
+\item[end of speech] Where the logs place the end of the user's speech: the
+  endpoint minus the settle time. TTFA is measured from it.
+  Section~\ref{sec:vad}.
+\item[endpoint] The moment the voice-activity detector declares that the
+  user has stopped. Section~\ref{sec:vad}.
+\item[endpoint hazard] The probability that the user stops at a moment,
+  given that they have not stopped before it. Sections~\ref{sec:speculation}
+  and~\ref{sec:planner}.
+\item[energy per turn, net] The energy the board draws over a turn, less
+  what it draws at rest over the same time (the \emph{idle floor}).
+  Section~\ref{sec:energy-cost}.
+\item[exploratory] A reading of the data that no prediction registered.
+  Section~\ref{sec:prereg}.
+\item[fault fallback] A page fault that wanted a huge page and got base
+  pages, because no 2\,MB block of free memory was available.
+  Section~\ref{sec:shared}.
+\item[feasibility gate] The rule that starts a speculative decode only if
+  it can finish, and for the listener commit, before the endpoint the
+  duration prior predicts. Sections~\ref{sec:speculation}
+  and~\ref{sec:design}.
+\item[fence] The rule that nothing else runs on the board between a
+  measured run's start and its teardown: no edits, builds, tests or analysis.
+  Section~\ref{sec:protocol}.
+\item[final, final decode] The transcription of the uncommitted audio at the
+  endpoint, by the larger recognizer, and the time it takes.
+  Section~\ref{sec:streaming-asr}.
+\item[freeze] Pausing a running hypothesis at the endpoint with SIGSTOP and
+  resuming it with SIGCONT after the reply. Sections~\ref{sec:speculation}
+  and~\ref{sec:pass2k}.
+\item[huge page] A 2\,MB page, 512 base pages of 4\,KB; \emph{huge pages
+  held} is how much of a process's memory sits in them. Transparent huge
+  pages (THP) are given by the kernel without the program asking.
+  Section~\ref{sec:shared}.
+\item[hypothesis] A transcript of the audio heard so far, made while the
+  user speaks by the smaller recognizer; the next one may revise it.
+  Section~\ref{sec:streaming-asr}.
+\item[hypothesis worker] In the listener's later designs, the separate
+  process in which hypotheses are decoded, so that one can be frozen or
+  killed at the endpoint without stopping the agent; the first design used
+  a thread. Sections~\ref{sec:streaming-asr}
+  and~\ref{sec:design}.
+\item[item] One audio file of a set: a problem or a query. $n$ often counts
+  items. Section~\ref{sec:prereg}.
+\item[kill] Ending a hypothesis decode still running at the endpoint; the
+  worker is started afresh. Section~\ref{sec:speculation}.
+\item[ledger] The list of every registered prediction with its commits and
+  its verdict. Appendix~\ref{app:prereg}.
+\item[listener] The consumer of the listening window that transcribes while
+  the user speaks and commits what local agreement allows.
+  Sections~\ref{sec:streaming-asr} and~\ref{sec:speculation}.
+\item[listening window] The time while the user speaks, in which
+  speculative work can run. Section~\ref{sec:speculation}.
+\item[local agreement] Committing the prefix that consecutive hypotheses
+  agree on; with two hypotheses, LocalAgreement-2 (LA-2). Here it compares
+  whole segments and keeps a tail guard. Section~\ref{sec:streaming-asr}.
+\item[notebook, lab] The file to which registrations, corrections and
+  decisions are appended and never edited in place (\texttt{NOTES}).
+  Sections~\ref{sec:prereg} and~\ref{sec:protocol}.
+\item[occupancy tax] The slowdown of the recognizer's final decode caused by
+  co-resident processes that hold memory. Sections~\ref{sec:shared}
+  and~\ref{sec:tax}.
+\item[onset] The moment the voice-activity detector declares that the user
+  has started, after \CfgVadStartS\,s of speech. Section~\ref{sec:vad}.
+\item[orphaned hypothesis] A hypothesis still decoding at the endpoint.
+  Section~\ref{sec:streaming-asr}.
+\item[overlap penalty] The delay that speculative work still running at the
+  endpoint adds to the stages after it. Sections~\ref{sec:speculation},
+  \ref{sec:thinker-penalty} and~\ref{sec:listener-penalty}.
+\item[page, base page] The unit in which the operating system maps a
+  program's memory: 4\,KB on this board. Section~\ref{sec:shared}.
+\item[partial decode, partial transcript] A decode made while the user
+  speaks, and its text: a hypothesis. Section~\ref{sec:streaming-asr}.
+\item[pass] The runs made together under one registration, named by a
+  number, sometimes with a letter (pass~1, pass~2k). Section~\ref{sec:prereg}.
+\item[planner] A rule that chooses when to speculate by looking ahead over
+  the endpoint hazard, by dynamic programming; run in simulation only.
+  Section~\ref{sec:planner}.
+\item[post hoc] Said of a scorer written after its data. Section~\ref{sec:prereg}.
+\item[pre-registration] Stating a prediction, its bar, what falsifies it and
+  how it is scored, before the data exist. Section~\ref{sec:prereg}.
+\item[reactive pipeline] The cascade that neither commits nor drafts and
+  decodes the whole utterance at the endpoint. Its standard configuration
+  still makes partial decodes at fixed points, and commits none of their
+  text; \emph{without partial decodes} it makes none, and it is the
+  listener's baseline. Section~\ref{sec:streaming-asr}.
+\item[reply draft] A reply the thinker starts from the transcript so far;
+  \emph{usable} if the final reply begins the way it begins.
+  Sections~\ref{sec:speculation} and~\ref{sec:usable}.
+\item[run] One pass of a set's items through the pipeline under one
+  configuration; one play of an item is a turn. Section~\ref{sec:prereg}.
+\item[segment] A phrase-sized piece of the recognizer's output, with a start
+  and an end time. Section~\ref{sec:streaming-asr}.
+\item[settle time] How long the detector waits without speech before it
+  declares the endpoint. Section~\ref{sec:vad}.
+\item[speculation] Work started before its input is final, kept if the input
+  confirms it. Section~\ref{sec:speculation}.
+\item[split turn] One utterance that a pause longer than the settle time
+  made into two turns. Section~\ref{sec:vad}.
+\item[stage, stage sum, share] A term of Equation~\eqref{eq:ttfa}; the sum of
+  the stages' medians; a stage's median over that sum.
+  Section~\ref{sec:cascade}.
+\item[system-on-chip (SoC)] A chip that holds the processor cores, the
+  graphics processor and the memory controller together.
+  Section~\ref{sec:shared}.
+\item[tail guard] The last stretch of the audio heard so far, in which no
+  segment is committed. Section~\ref{sec:streaming-asr}.
+\item[thinker] The consumer of the listening window that drafts the reply.
+  Section~\ref{sec:speculation}.
+\item[token] A word or piece of a word, the unit a language model reads and
+  writes. Section~\ref{sec:cascade}.
+\item[trigger] A rule that decides when the thinker drafts: at a fixed
+  fraction of the utterance, or from the partial transcript (semantic,
+  T-SEM) or the audio (endpoint anticipation, EPA).
+  Sections~\ref{sec:speculation} and~\ref{sec:triggers}.
+\item[turn] One utterance of the user and the agent's reply to it.
+  Section~\ref{sec:cascade}.
+\item[unified memory] One physical memory shared by the processor cores and
+  the graphics processor. Section~\ref{sec:shared}.
+\item[validity check, void] A registered condition on a run; a run that
+  fails one is void and is not scored. Section~\ref{sec:prereg}.
+\item[verdict] The result of a registered rule: met, not met, or falsified.
+  Section~\ref{sec:prereg}.
+\item[voice-activity detector] The program that decides when the user starts
+  and stops speaking. Section~\ref{sec:vad}.
+\end{description}
+\end{small}
+
+\chapter*{Notation}
+\addcontentsline{toc}{chapter}{Notation}
+Times are in milliseconds (ms) or seconds (s) as stated. A pair of numbers in
+brackets after a value is its 95\% confidence interval. A difference is the
+new design minus the old one, so a negative difference in TTFA is a saving.
+An asterisk marks a threshold.
+
+\begin{small}
+\begin{longtable}{lp{0.62\textwidth}l}
+\toprule
+symbol & meaning & introduced \\
+\midrule
+\endhead
+$n$ & what a value rests on: turns, items or files & Ch.~\ref{ch:intro} \\
+TTFA & time to first audio, from the end of speech & Sec.~\ref{sec:cascade} \\
+$s$ & settle time & Sec.~\ref{sec:cascade} \\
+$D$ & the audio the recognizer holds at the endpoint (s) & Sec.~\ref{sec:cascade} \\
+$C$ & the part of $D$ committed before the endpoint (s) & Sec.~\ref{sec:cascade} \\
+$F(a)$ & the final decode's time for $a$ seconds of audio (ms) & Sec.~\ref{sec:cascade} \\
+$L$, $S$, $O$ & the language model's first token, the synthesizer's first
+  chunk, the hand-off to the audio device & Sec.~\ref{sec:cascade} \\
+$\phi_0$, $\phi_1$ & a decode's fixed cost (ms) and its cost per second of
+  audio (ms/s) & Sec.~\ref{sec:streaming-asr} \\
+$c$ & the listener's overlap penalty: ms of final decode per s of overlap &
+  Sec.~\ref{sec:speculation} \\
+$f$ & the fraction of the utterance heard (of its words in the prefix probe,
+  of its audio in the window) & Sec.~\ref{sec:speculation} \\
+$\hat f$ & the fraction heard as the allocator estimates it from the
+  duration prior & Sec.~\ref{sec:design} \\
+$p_{\mathrm{usable}}(f)$ & the probability that a reply draft started at $f$
+  is usable & Sec.~\ref{sec:speculation} \\
+$\kappa$, $\sigma$ & a draft's overlap cost, and the time a usable draft
+  saves & Sec.~\ref{sec:speculation} \\
+$p^\ast$ & the break-even usability, $\kappa/(\kappa+\sigma)$ &
+  Sec.~\ref{sec:speculation} \\
+$U$ & the utterance's length, in the window model (s) &
+  Sec.~\ref{sec:speculation} \\
+$w(f)$ & the window: speech left after the decode of what was heard,
+  $U(1-f) - d(fU)$ & Sec.~\ref{sec:speculation} \\
+$d$, $d(a)$ & the length of one hypothesis decode; that of a decode of $a$
+  seconds of audio & Sec.~\ref{sec:speculation} \\
+$B$ & a draft's budget, in tokens & Sec.~\ref{sec:speculation} \\
+$f^\ast$ & the last fraction at which a draft of a given budget still fits &
+  Sec.~\ref{sec:speculation} \\
+$\delta$ & the duty bound & Sec.~\ref{sec:streaming-asr} \\
+$t$, $x_k$ & the planner's state: the buffered audio, and where the $k$-th
+  completed hypothesis's buffer ended (s) & Sec.~\ref{sec:planner} \\
+$P$ & the learned committer's probability that a word survives into the
+  final & Sec.~\ref{sec:committer} \\
+$\tau$ & the committer's threshold on $P$ & Sec.~\ref{sec:committer} \\
+$g$, $g_{\mathrm{cl}}$ & the share of LA-2's gap to a perfect committer that
+  a committer closes; the same counted in closed loop, on the committer's
+  own hypotheses & Sec.~\ref{sec:committer} \\
+$M(r)$, $r$ & the committer after round $r$ of retraining & Sec.~\ref{sec:committer} \\
+$e$, $\lambda$ & the committed end, and the lookback before it that a decode
+  starts from (s) & Ch.~\ref{ch:conclusion} \\
+\bottomrule
+\end{longtable}
+\end{small}

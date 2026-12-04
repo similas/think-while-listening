@@ -29,9 +29,22 @@ problems.
 We had registered that the final's share would exceed half at every length
 and rise with length. It does neither at every length: the share is not
 monotone in length, and it is below half on two sets. That prediction is
-falsified. What stands is that the silence is mostly the recognizer's: its
-final decode is the largest single stage everywhere. Speculating the reply
-attacks a small stage, and speculating the transcript attacks the largest.
+falsified. What stands is that the recognizer's final decode is the largest
+single stage everywhere. Speculating the reply attacks a small stage, and
+speculating the transcript attacks the largest.
+
+The final decode is close to affine in its audio, $F(a) = \phi_0 + \phi_1 a$
+(Equation~\eqref{eq:affine}). On the multi-step runs, Whisper \texttt{base},
+which decodes the final, has $\phi_0 = \PhiZeroBase$ and $\phi_1 =
+\PhiOneBase$ ($n=\PhiBaseN$ finals, slope within item); \texttt{tiny}, which
+decodes the hypotheses, has $\phi_0 = \PhiZeroTiny$ and $\phi_1 =
+\PhiOneTiny$ ($n=\PhiTinyN$ decodes). The intervals resample \PhiItems{}
+items and leave out the choice of fit. Committing removes only the $\phi_1$
+term. The recognizer holds a median of \EndpointBuffer\,s of audio at the
+endpoint ($n=\EndpointBufferN$ items; a median, with no interval computed);
+under this fit, a listener that
+committed all of it would save at most \ListenerCeiling{} of final decode,
+and each hypothesis pays its own $\phi_0$.
 
 \section{The occupancy tax}
 \label{sec:tax}
@@ -149,8 +162,8 @@ decodes. Chapter~\ref{ch:allocator} sets that against what it saves.
 
 \section{Summary}
 
-The silence after the user stops is mostly the recognizer's. Its final decode
-is taxed by mere co-residence, and either consumer's speculation adds to it if
+The recognizer's final decode is the largest stage of the silence after the
+user stops. It is taxed by mere co-residence, and either consumer's speculation adds to it if
 still running at the endpoint. The thinker's draft costs \ThinkerOverlap{}
 when it overlaps the endpoint. The listener's partial costs \ListenerC\,ms of
 final decode per second of overlap, but it can be stopped. The next chapter asks

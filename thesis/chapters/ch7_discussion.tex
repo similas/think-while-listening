@@ -5,7 +5,7 @@
 \section{What the results say}
 \label{sec:what}
 
-\textbf{The silence belongs mostly to the recognizer.} On every utterance
+\textbf{The recognizer's final decode is the largest stage.} On every utterance
 length we measured, the final decode is the largest stage between the end of
 speech and the first reply audio. The language model's first token is a small
 stage. This answers RQ1. It also explains why the field's remedy, speculating
@@ -144,8 +144,12 @@ no claim. One fence breach is on record, and its run is reported with and
 without the affected repetition. Several scorers were written after the
 data; each is marked in the ledger.
 
-\textbf{Construct.} TTFA is measured from the true end of speech, known to the
-audio source, so a late endpoint counts as latency. The onset-grid penalties
+\textbf{Construct.} TTFA is measured from the end of speech as the detector
+places it, the endpoint minus the settle time, so the settle time counts in
+full. How far that mark lies from each file's own end of speech is not
+measured: a detector that hears the speech end late shortens the measured
+TTFA by as much. Every comparison pairs arms on the same files under the same
+detector. The onset-grid penalties
 of the thinker are timed from speech onset, and are cited as differences
 between arms on the same utterance. Usability is a word-prefix match of the
 first synthesized chunk; a draft whose first chunk does not match counts as

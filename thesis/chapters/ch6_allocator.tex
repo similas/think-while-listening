@@ -3,7 +3,8 @@
 \label{ch:allocator}
 
 Chapters~\ref{ch:cost} and~\ref{ch:value} found that on this device the
-silence is mostly the recognizer's, that the thinker's speculation costs
+recognizer's final decode is the largest stage of the silence, that the
+thinker's speculation costs
 without paying, and that the listener's own speculation has a penalty that can
 be stopped at its source. This chapter builds the rule that follows. The
 listening window is allocated per turn, to whichever consumer can finish
@@ -15,14 +16,15 @@ whether a learned committer could replace the agreement rule.
 \label{sec:design}
 
 \textbf{Committing while listening.} A hypothesis worker, a separate process
-running the \texttt{tiny} engine, decodes only the audio after the committed
-point. A LocalAgreement-2 committer \cite{machacek2023whisperstreaming}
+running the \texttt{\CfgPartialModel} engine, decodes only the audio after
+the committed point. A LocalAgreement-\CfgAgreementN{} committer
+\cite{machacek2023whisperstreaming}
 commits the prefix that two consecutive hypotheses agree on, at segment
-granularity, and never commits a word inside the last 0.3\,s of the buffer.
-At the endpoint the final engine decodes only the uncommitted tail.
+granularity, and never commits a word inside the last \CfgTailGuardS\,s of
+the buffer. At the endpoint the final engine decodes only the uncommitted tail.
 
 \textbf{Pacing.} Hypotheses are self-paced. After a decode of length $d$, the
-worker rests $(1/\delta - 1)\,d$ before the next, with duty $\delta = 0.6$ and
+worker rests $(1/\delta - 1)\,d$ before the next, with duty $\delta = \CfgDutyMax$ and
 $d$ the measured length of the last decode. Cadence is an output of the rule,
 not an input. A duty near 1 split no more turns than this; the bound is kept
 because it gives the same outcome with fewer decodes.
@@ -212,7 +214,8 @@ the stage shares of Chapter~\ref{ch:cost} hold on a person. No claim.}
 \label{sec:committer}
 
 LocalAgreement-2 (LA-2 below) commits a word only once a second hypothesis
-repeats it, and never inside the last 0.3\,s of the buffer. A learned
+repeats it, and never inside the last \CfgTailGuardS\,s of the buffer. A
+learned
 committer could commit sooner. For each new word of a hypothesis it predicts
 $P$, the probability that the word survives unchanged into the final
 transcript, and it commits the longest prefix of those words with
@@ -302,7 +305,8 @@ each is descriptive; the segment-rule loop the first one led to was judged
 by a registered verdict of its own.
 \begin{itemize}
 \item \textbf{The buffer's edge.} The model's commits were split by whether
-  the committed unit ends within 0.3\,s of the buffer's end. On both loops
+  the committed unit ends within the tail guard (\CfgTailGuardS\,s) of the
+  buffer's end. On both loops
   those edge commits carried the excess false-commit rate. The hypotheses
   after them did not go wrong: their first word survived more often than
   after other commits. By the rule fixed beforehand, the next candidate was
@@ -333,7 +337,7 @@ changes.
   to all earlier ones and refits. $M(r)$ is the seed with the median
   held-out log-loss after round $r$.
 \item \textbf{A tail guard.} The model commits no word that ends in the last
-  0.3\,s of the buffer, as LA-2 does not.
+  \CfgTailGuardS\,s of the buffer, as LA-2 does not.
 \end{itemize}
 A third change, moving the next buffer's start into the gap between words,
 was dropped by amendment before any of its data: the decoder's word times

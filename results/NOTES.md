@@ -16920,3 +16920,128 @@ slide's note. They are the public text.
 
 Reviewed before commit (rounds 150 and 151, with Chapter 2: 0 findings on
 this entry).
+
+## 2026-12-04 — THESIS CHAPTER 2 REWRITTEN to Ali's standard; a Glossary and a Notation table in the front matter
+
+Ali's order of 2026-12-04 ("then Chapter 2 with the glossary and notation
+table"), to the standard of "2026-12-03 — DECISIONS on e0393bb (Ali)",
+part (2): every concept built before it is used, in order, each with a
+definition, a figure or example and one sentence on why it matters here.
+
+THE CHAPTER (thesis/chapters/ch2_background.tex), in Ali's order:
+- 2.1 cascaded voice agents: the four programs, turn, token, decode; TTFA
+  as a sum of stages, TTFA = s + F(D - C) + L + S + O (the paper's
+  equation, absent from the thesis until now); stage, stage sum, share.
+  Figure 2.1, a schematic.
+- 2.2 voice-activity detection and endpoints: the detector's two tests
+  (speech probability and volume), onset, endpoint, settle time, the end of
+  speech as the logs place it and what a late detector does to it, split
+  turns, the duration prior.
+- 2.3 streaming recognition and local agreement: Whisper's fixed and
+  per-second cost, F(a) = phi0 + phi1 a; hypothesis, partial decode,
+  final, orphan; LA-2 at segment granularity with the tail guard; the
+  listener; its pacing (a duty target) and, in its later designs, the
+  hypothesis worker, a separate process (the first used a thread); the two
+  senses of "commit"; the reactive pipeline, whose standard configuration
+  still makes partial decodes it commits nothing from, and the baseline
+  without them. Figure 2.2, a worked example from a real turn.
+- 2.4 unified memory and huge pages: SoC, pages, TLB, THP, fault fallback,
+  huge pages held, RSS and PSS, co-residence, the occupancy tax. Figure
+  2.3, a schematic of fragmentation as an explanation Chapter 4 offers and
+  does not test; the text and caption say so.
+- 2.5 speculation and its costs: thinker and listener, triggers (T-SEM,
+  EPA), usability, the break-even p* = kappa / (kappa + sigma), the window
+  w(f) = U(1 - f) - d(fU) with U the utterance's length (D stays the audio
+  held at the endpoint), f*, budget B; contention, the overlap penalty c, waste,
+  occupancy; kill, freeze (SIGSTOP and SIGCONT), the feasibility gate, the
+  duty bound; allocator, planner, endpoint hazard. Figure 2.4, a schematic.
+- 2.6 pre-registration and how differences are measured: P1 as the
+  example, as registered (the final decode's share of each turn's TTFA,
+  before the runs that scored it; earlier runs, binned into two ranges of
+  utterance length, had suggested it);
+  registered, verdict, amendment, validity check and void, post
+  hoc, exploratory, ledger, notebook; item, run, turn, pass, arm, baseline, the
+  paired difference and its sign, the percentile bootstrap, n.
+- 2.7 related work and positioning, compressed from the old 2.1-2.5, with
+  its table.
+Three references added to paper/refs.bib, each checked against its Crossref
+record fetched today (title, authors, journal, volume, issue, pages, year):
+nosek2018prereg (10.1073/pnas.1708274114), efron1979bootstrap
+(10.1214/aos/1176344552), simmons2011falsepositive
+(10.1177/0956797611417632).
+
+THE CORRECTION ABOVE is applied here: Chapter 3's TTFA sentence, Chapter
+7's construct threat and the List of Abbreviations read as that entry
+quotes them.
+
+OTHER CHAPTERS. Chapter 4 gains the decode fit, F(a) = phi0 + phi1 a, for
+base (the final) and tiny (the hypotheses), each with its CI and n, and the
+ceiling a listener could save; the n of the endpoint buffer is a new macro,
+EndpointBufferN, read from RESULTS' planner-calibration line ("items N;
+E median"), and the buffer is called a median with no interval computed.
+A banned word leaves Chapter 4 (twice), 6, 7 and 8: each place now says
+the final decode is the largest stage. Chapter 6 takes the hypotheses'
+model, the agreement count, the tail guard (four places; one is the split
+of the learned committer's commits at the buffer's edge, which
+step2_edge.py makes at the tail guard) and the duty from the configuration
+macros. Chapter 3 says what the language model's one slot is.
+
+NUMBERS. Chapter 2 types no measured value. Settings come from
+thesis/generated/config.tex (the detector's thresholds, the models, the
+agreement count, the tail guard, the pacing and the duty), which
+src/scripts/config_macros.py writes from
+src/configs (the baseline reactive_nopartial.yaml and the gated listener
+commit_wl_stop_gate.yaml); src/tests/test_config_macros.py fails if the
+committed file differs from what the script writes. The worked example's
+values come from thesis/generated/ch2_example.tex, which
+src/scripts/thesis_figures.py writes from run
+reactive-20261008-103300-abd218 turn 3 and prints; `thesis_figures.py
+--check` compares the committed file with what it renders, and
+src/tests/test_ch2_example.py does the same (skipped where the run is not
+on the box). A figure run with another --out-dir writes the macros beside
+its figures, not into thesis/generated. That run is pass 2k's
+gated listener (its label reads COMMIT-WL-STOP+GATE; its config_path is
+commit_wl_stop_gate.yaml, unchanged since its build a30db4a), the first
+run of paper_sources.P2K_MULTI_STOP, so the settings the chapter quotes
+are the ones it ran with. The example's script checks what it states:
+each hypothesis decoded from the committed end before it; two commits of
+one segment each; each commit's pair of hypotheses begins with the same
+sentence; the final begins with the two. The records keep a hypothesis's
+text, the number of segments committed and the committed end, not the
+segments; Figure 2.2's caption says so. Typed: hardware and
+format facts (8 GB, six cores, 4 KB and 2 MB pages, 512, Whisper's 30 s
+window) and P1's registered bars (half, 40%).
+
+THE FRONT MATTER. A Glossary (every term the chapters use, each pointing to
+the section that introduces it; later chapters' own constructs point to
+their chapters) and a Notation table (every symbol, with its unit and
+where it is introduced) follow the List of Abbreviations. Glossary terms
+built in later chapters point there (the fence, net energy per turn, the
+learned committer, the planner). The list itself:
+ASR, DP and LLM go (no chapter uses them); AUC, CPU, DSP, ECE, GPU, LA-2
+and LA-3, RQ, RSS, TLB, USB and WER come in (used, never expanded).
+
+NOTATION, made unique across the thesis:
+- Chapter 5's break-even was p* = c/(c + s), with c a draft's overlap cost
+  and s the time a usable draft saves; c is the listener's overlap penalty
+  in the paper and in Table 1, and s the settle time. Now kappa and sigma.
+- Chapter 8's lookback was L, the language model's first token in the
+  TTFA equation. Now lambda.
+- LocalAgreement-n no longer borrows n, the sample count: the chapter
+  names LA-2 and LA-3. The window's utterance length is U, not D. An
+  unused symbol (an estimate of p_usable) leaves the table.
+- f is the fraction heard: of the reference transcript's words in the
+  prefix probe, of the audio in the window model. The Notation table says
+  both; Chapter 5 does not reconcile them (not changed here).
+
+FIGURES (src/scripts/thesis_figures.py, drawn at the thesis's 6.5 in text
+width): thesis_fig_ch2_cascade, _agreement, _hugepages, _speculation. The
+three schematics draw no measured quantity and say so in their captions.
+paper_figures.clipped() skipped no axis: an axis turned off (axis("off"))
+still returned its tick labels' box, and the cascade schematic was flagged
+for labels never drawn. The guard now reads the axis boxes only when the
+axis is on; a test checks that an axis turned off is not flagged, and it
+fails against the old guard (run on a scratch copy).
+
+Reviewed before commit (round 150: 14 findings, 14 resolved; round 151:
+4 findings, 4 resolved; round 152: 1 finding, 1 resolved).

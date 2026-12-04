@@ -18,6 +18,8 @@
 \usepackage[nottoc]{tocbibind}
 \graphicspath{{figures/}}
 \input{generated/numbers.tex}
+\input{generated/config.tex}        % settings, from src/configs (config_macros.py)
+\input{generated/ch2_example.tex}   % Chapter 2's worked example (thesis_figures.py)
 
 % A number the registry does not yet carry. Renders as a red box naming the
 % NOTES entry that records it; the thesis is not final while any remains.
@@ -142,22 +144,32 @@ names it and states its role.
 \chapter*{List of Abbreviations}
 \addcontentsline{toc}{chapter}{List of Abbreviations}
 \begin{tabular}{ll}
-ASR & automatic speech recognition \\
+AUC & area under the receiver operating characteristic curve \\
 CI & confidence interval (95\%, percentile bootstrap unless stated) \\
-COMMIT-WL & commit while listening (the listener's speculation) \\
-DP & dynamic program \\
+COMMIT-WL & commit while listening (the listener's arms in the ledger) \\
+CPU & central processing unit: the board's processor cores \\
+DSP & digital signal processing \\
 dWER & word-error-rate difference against the baseline on the same audio \\
+ECE & expected calibration error \\
 EPA & endpoint anticipation (acoustic trigger) \\
-LLM & large language model \\
+GPU & graphics processing unit \\
+LA-2, LA-3 & LocalAgreement over two or three consecutive hypotheses \\
 PSS & proportional set size \\
+RQ & research question \\
+RSS & resident set size \\
 SoC & system-on-chip \\
 STT & speech to text \\
 T-SEM & semantic trigger \\
 THP & transparent huge pages \\
-TTFA & time to first audio, from the true end of speech \\
+TLB & translation lookaside buffer \\
+TTFA & time to first audio, from the end of speech \\
 TTS & text to speech \\
-VAD & voice-activity detection \\
+USB & universal serial bus \\
+VAD & voice-activity detector \\
+WER & word error rate \\
 \end{tabular}
+
+\input{chapters/glossary}
 
 % ------------------------------------------------------- body, arabic 1 ----
 \clearpage

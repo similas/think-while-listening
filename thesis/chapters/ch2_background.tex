@@ -1,104 +1,470 @@
-% Chapter 2. Background and related work. No measured values.
-\chapter{Background and Related Work}
+% Chapter 2. Background. Builds, in order, every concept the later chapters use:
+% cascaded voice agents; voice-activity detection and endpoints; streaming
+% recognition and local agreement; unified memory and huge pages; speculation and
+% its costs; pre-registration. Each concept: a definition, a figure or an example,
+% and one sentence on why it matters here. Settings come from generated/config.tex
+% (src/scripts/config_macros.py), the worked example's values from
+% generated/ch2_example.tex (src/scripts/thesis_figures.py); no measured value is
+% typed. The Glossary and the Notation table in the front matter point back here.
+\chapter{Background}
 \label{ch:background}
+
+This chapter builds the ideas the rest of the thesis uses, one at a time and
+in the order the later chapters need them. It follows one real turn of the
+assistant from Chapter~\ref{ch:intro}: a user reads a short math problem
+aloud, stops, and waits. A reader who stops at the end of this chapter has
+every term the later chapters use; the Glossary and the Notation table in the
+front matter point back to where each is introduced.
 
 \section{Cascaded voice agents}
 \label{sec:cascade}
 
-A cascaded voice agent turns speech into a reply in stages:
-\begin{enumerate}
-\item a voice-activity detector decides when the user has started and stopped
-  speaking;
-\item a speech recognizer transcribes what was said;
-\item a language model writes the reply;
-\item a synthesizer speaks it.
-\end{enumerate}
-Each stage waits for the previous one at the turn boundary, so the delay the
-user hears is a sum. The endpoint is itself a design choice: a detector waits
-for a stretch of silence before declaring the turn over, trading a later
-endpoint against cutting the user off. Turn-taking can instead be predicted,
-for example by projecting voice activity forward \cite{vap2022}. Human gaps
-between turns are short \cite{stivers2009universals}, which is why latency to
-the first reply audio, rather than total generation time, is the measure
-that matters in conversation.
+Here is the turn. The user reads a problem aloud, and the assistant
+transcribes it as ``\ExTranscript'' It answers: ``\ExReply''
 
-Cascades remain common on devices because each stage can be chosen, replaced
-and run within a small memory budget. Low-latency agent designs, both cascaded
+Between the two, four programs run in a chain. Such a chain is a
+\emph{cascaded voice agent} (Figure~\ref{fig:ch2-cascade}):
+\begin{enumerate}
+\item a \emph{voice-activity detector} (VAD) listens to the microphone and
+  decides when the user has started and when they have stopped speaking;
+\item a \emph{speech recognizer} turns the audio into text (speech to text,
+  STT);
+\item a \emph{language model} reads the text and writes the reply, one
+  \emph{token} (a word or a piece of a word) at a time;
+\item a \emph{speech synthesizer} turns the reply's text into audio (text to
+  speech, TTS), and the first piece of it goes to the speaker.
+\end{enumerate}
+One utterance of the user and the agent's reply to it make a \emph{turn}. A
+program that turns audio or text into model output is said to
+\emph{decode}; one run of a model over its input is a \emph{decode}.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{thesis_fig_ch2_cascade.pdf}
+  \caption{A cascaded voice agent, and the time from the end of the user's
+  speech to the first audio of the reply (TTFA) as a sum of stages. A
+  schematic: the lengths are not to scale. The symbols are those of
+  Equation~\eqref{eq:ttfa}.}
+  \label{fig:ch2-cascade}
+\end{figure}
+
+The user hears nothing until the last stage has started. The measure this
+thesis uses is the \emph{time to first audio} (TTFA): the time from the end
+of the user's speech to the first audio of the reply. After the user stops,
+each stage waits for the one before it, so the TTFA is a sum:
+\begin{equation}
+\mathrm{TTFA} = s + F(D - C) + L + S + O .
+\label{eq:ttfa}
+\end{equation}
+Here $s$ is the \emph{settle time}, how long the detector waits after the
+speech ends before it declares the turn over (Section~\ref{sec:vad}); $D$ is
+the audio the recognizer holds when it does; $C$ is the part of that audio
+already transcribed for good before then, which is zero in an agent that does
+not transcribe while listening (Section~\ref{sec:streaming-asr}); $F(a)$ is
+the time the recognizer takes to transcribe $a$ seconds of audio; $L$ is the
+language model's time to its \emph{first token}; $S$ is the time to synthesize
+the first piece of speech; and $O$ is the time to hand that piece to the
+audio device. Each term is a \emph{stage}. The sum of the stages' medians is
+the \emph{stage sum}, and a stage's \emph{share} is its median over the stage
+sum. The medians of the stages need not add up to the median TTFA, because
+each median is taken separately.
+
+Why it matters here: the wait is a sum, so the time saved by any design is
+the time it removes from one of these terms, and the largest term is the one
+worth attacking. On the multi-step problems that is the recognizer's $F$
+(Chapter~\ref{ch:intro}, Figure~\ref{fig:ch1-turn}), not the language
+model's $L$.
+
+\section{Voice-activity detection and endpoints}
+\label{sec:vad}
+
+A person who stops speaking may only be pausing. The detector cannot tell the
+two apart at once, so it waits. It computes, for every short frame of audio,
+the probability that the frame holds speech, and treats a frame as speech
+when that probability is at least \CfgVadConfidence{} and the frame is loud
+enough (a volume of at least \CfgVadMinVolume{} on a scale from 0 to 1). It
+declares the user started
+after \CfgVadStartS\,s of speech, the \emph{onset}, and declares the user
+stopped after \CfgVadStopS\,s without speech. That declaration is the
+\emph{endpoint}, and the \CfgVadStopS\,s it waits is the settle time $s$ of
+Equation~\eqref{eq:ttfa}. The detector this thesis uses is Silero
+(Chapter~\ref{ch:methods}).
+
+In the turn above, the user's last word was followed by silence; once
+\CfgVadStopS\,s of it had passed, the detector declared the endpoint. Our
+logs place the \emph{end of speech} at the endpoint minus the settle time,
+where the detector judged the silence to begin, and TTFA is measured from
+it.\footnote{The audio files also carry their own end of speech. The
+pipeline uses it only to check that each endpoint lands near it
+(Chapter~\ref{ch:methods}).} The settle time therefore counts in full in
+every TTFA. A detector that hears the speech end late moves this mark late
+too, so its delay does not show in the measured TTFA;
+Chapter~\ref{ch:discussion} returns to this.
+
+Two failure shapes recur in the later chapters. A pause longer than the
+settle time inside one utterance makes the detector declare an endpoint too
+early, and the utterance becomes two turns: a \emph{split turn}. And a turn
+whose endpoint fires only after its transcript is complete cannot be timed
+by Equation~\eqref{eq:ttfa}. Chapter~\ref{ch:methods} excludes both by rules
+fixed before scoring.
+
+Why it matters here: while the user is speaking, the endpoint is not yet
+known. Any work started during the speech is a bet on how much time is left
+before the endpoint, so a rule that decides what to start needs an estimate
+of the utterance's length. This thesis uses a \emph{duration prior}: the
+median length of the set's audio files, fixed when a run starts
+(Chapter~\ref{ch:methods}).
+
+\section{Streaming recognition and local agreement}
+\label{sec:streaming-asr}
+
+\textbf{The recognizer's cost.} The recognizer is Whisper
+\cite{radford2023whisper}, in two sizes: \texttt{\CfgPartialModel} and
+\texttt{\CfgFinalModel}, the larger. Whisper's encoder always works on a
+30-second window, and pads shorter audio to fill it. A decode therefore pays a
+fixed cost, whatever the audio's length, and a cost that grows with the
+audio. To a close approximation,
+\begin{equation}
+F(a) = \phi_0 + \phi_1 a ,
+\label{eq:affine}
+\end{equation}
+with $\phi_0$ in milliseconds per decode and $\phi_1$ in milliseconds of
+decode per second of audio. Chapter~\ref{ch:cost} fits both for both sizes.
+
+\textbf{Transcribing while the user speaks.} In the turn above, the agent
+transcribed the audio it had heard so far, several times while the user was
+still speaking, with the small model. Each such transcript is a
+\emph{hypothesis}: a guess at what has been said so far, which the next one
+may revise. A decode that makes one is a \emph{partial decode}, and its text
+a \emph{partial transcript}. The transcript of the whole utterance, made at the endpoint by the
+larger model, is the \emph{final}, and the time it takes is the \emph{final
+decode}. A hypothesis still decoding when the endpoint arrives is
+\emph{orphaned}: its result is no longer needed, but it is still using the
+processor.
+
+\textbf{Local agreement.} When two hypotheses in a row agree on how the
+transcript begins, that beginning is unlikely to change. \emph{Local
+agreement} commits it: the agreed text is fixed, and the audio behind it never
+has to be transcribed again \cite{machacek2023whisperstreaming}. Requiring
+\CfgAgreementN{} consecutive hypotheses to agree gives
+LocalAgreement-\CfgAgreementN{} (LA-\CfgAgreementN), the rule this thesis
+uses; LA-3 requires three. An agent that transcribes while the user speaks
+and commits in this way is a \emph{listener}; Section~\ref{sec:speculation}
+sets it beside the other way to use that time. Three details matter on this
+device:
+\begin{itemize}
+\item \emph{Granularity.} The recognizer returns its text in
+  \emph{segments}, phrase-sized pieces with a start and an end time. Our
+  listener compares and commits whole segments.
+\item \emph{The tail guard.} A segment ending in the last \CfgTailGuardS\,s of
+  the audio heard so far is never committed, however much the hypotheses
+  agree: the edge of the audio may have cut a word, and two hypotheses that saw
+  the same cut agree on the same wrong word.
+\item \emph{Pacing.} A hypothesis is started only when at least
+  \CfgMinUncommittedS\,s of audio is not yet committed, and the next one only
+  after a rest set from the last decode's length, so that hypotheses occupy
+  the recognizer about a fraction $\delta = \CfgDutyMax$ of the time (the
+  \emph{duty bound}, a target rather than a hard limit;
+  Chapter~\ref{ch:allocator}). In the listener's later designs the
+  hypotheses are decoded in a separate process, the \emph{hypothesis
+  worker}, so that one can be stopped at the endpoint without stopping the
+  agent; the first design decoded them in a thread.
+\end{itemize}
+
+Figure~\ref{fig:ch2-agreement} shows the turn above. The hypotheses on the
+first \ExHypAS\,s and on the first \ExHypBS\,s of audio both begin with
+``\ExSegOne'' The listener commits that first segment, and the committed
+audio now ends at \ExCommitOneS\,s. Later hypotheses decode only the audio
+after that point. The ones ending at \ExHypCS\,s and at \ExHypDS\,s both
+begin with ``\ExSegTwo'', and the committed audio ends at
+\ExCommitTwoS\,s. At the endpoint the recognizer held \ExHeldS\,s of audio,
+and the final transcribed only the last \ExTailS\,s: ``\ExTailText''
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{thesis_fig_ch2_agreement.pdf}
+  \caption{Local agreement on one turn (a multi-step problem; the listener
+  with the freeze and the feasibility gate of Section~\ref{sec:speculation};
+  run \texttt{\ExRun}, turn \ExTurn). Each row is a
+  hypothesis: the bar spans the audio it decoded and the text is what it
+  returned; the tick marks where the committed audio ended when it started.
+  In bold, the sentence both hypotheses of a commit begin with: the records
+  keep each hypothesis's text, the number of segments committed and where the
+  committed audio ends, not the segments themselves. Every value drawn is
+  printed by the script that draws it.}
+  \label{fig:ch2-agreement}
+\end{figure}
+
+The word \emph{commit} has a second sense in this thesis: recording a change
+in version control (Section~\ref{sec:prereg}). Where the two could be
+confused, the recognizer's sense is ``commits words'' and the other
+``commits to the notebook''.
+
+An agent that neither commits nor drafts decodes the whole utterance at the
+endpoint. This is the \emph{reactive pipeline}. Its standard configuration
+still makes partial decodes at fixed points in the audio, whose text a
+trigger (Section~\ref{sec:speculation}) can read; it commits none of it. The
+reactive pipeline \emph{without partial decodes} makes none, and it is the
+baseline the listener is compared against.
+
+Why it matters here: committed audio leaves the final decode, so the
+listener shrinks $D - C$ in Equation~\eqref{eq:ttfa}. By
+Equation~\eqref{eq:affine} it saves at most $\phi_1$ times the audio
+committed, never the fixed $\phi_0$, and every hypothesis pays its own
+$\phi_0$. Chapter~\ref{ch:cost} puts numbers on that ceiling.
+
+\section{Unified memory and huge pages}
+\label{sec:shared}
+
+\textbf{One memory for everything.} On a desktop computer the graphics
+processor (GPU) has its own memory. On the board this thesis studies, an
+NVIDIA Jetson Orin Nano Super, the six processor cores (CPU) and the GPU share
+one physical memory of 8\,GB, a design called \emph{unified memory}, and all
+of it sits on one chip, a \emph{system-on-chip} (SoC). The language model's
+weights, the recognizer's buffers and everything else the agent holds live in
+the same memory. Programs that run at the same time contend for its bandwidth
+and caches as well as for its capacity
+\cite{haxconn2024,aliyun2018bwlock,kim2024interference,kang2026emcgovernor,sgdrc2025,quilt2026}.
+
+\textbf{Pages.} A program does not address physical memory directly. The
+operating system maps its addresses to physical memory in fixed-size
+\emph{pages}, and the processor keeps recent mappings in a small cache, the
+translation lookaside buffer (TLB). A base page on this board is 4\,KB. A
+\emph{huge page} is 2\,MB, 512 base pages, so one TLB entry covers 512 times
+as much memory and the processor misses its cache less often. Linux can give
+a program huge pages without the program asking, through \emph{transparent
+huge pages} (THP). A huge page needs 2\,MB of physical memory that is
+contiguous and free. When a program first touches a new region of memory
+(a \emph{page fault}) and no such block is free, the fault \emph{falls back}
+to base pages, and the kernel counts a \emph{fault fallback}. Whether the
+kernel first rearranges memory to free a block depends on its
+configuration. How much of a program's memory sits in huge pages is
+its \emph{huge pages held}. The memory a program has resident is its
+resident set size (RSS); the proportional set size (PSS) shares the pages two
+processes both map between them.
+
+Figure~\ref{fig:ch2-hugepages} shows how a neighbour could matter. When the
+recognizer runs alone, free memory can come in whole 2\,MB blocks, and its
+faults get huge pages. Beside a process that holds memory scattered across
+those blocks, few whole blocks may remain, and the recognizer's faults fall
+back to base pages. Such a neighbour would not need to compute anything,
+only to hold memory. A process that holds memory without running is
+\emph{co-resident}; the slowdown its presence causes is what
+Chapter~\ref{ch:cost} calls the \emph{occupancy tax}. Chapter~\ref{ch:cost}
+measures the fallbacks and the time; that fragmentation causes them is an
+explanation it offers and does not test.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{thesis_fig_ch2_hugepages.pdf}
+  \caption{How a process that only holds memory could slow a neighbour.
+  Physical memory as 2\,MB blocks of 4\,KB pages. Alone, the recognizer's
+  page faults find whole free blocks and get huge pages; beside a co-resident
+  process whose pages are scattered across the blocks, they fall back to base
+  pages. A schematic of an explanation this thesis does not test: no measured
+  quantity is drawn.}
+  \label{fig:ch2-hugepages}
+\end{figure}
+
+Why it matters here: the premise of thinking while listening is that compute
+during the user's speech is idle and free. On unified memory, a process that
+does not run can still cost time through the memory it holds. Fault
+fallbacks mark which memory regime a run was in; Chapter~\ref{ch:cost}
+measures the time a co-resident process costs.
+
+\section{Speculation and its costs}
+\label{sec:speculation}
+
+\textbf{Speculation} is work started before its input is final, kept if the
+final input confirms it and thrown away if not. A voice agent can speculate in
+the window while the user speaks, the \emph{listening window}, in two ways:
+\begin{itemize}
+\item the \emph{thinker} drafts the reply from the transcript so far, a
+  \emph{reply draft}, hoping that the final reply starts the same way;
+\item the \emph{listener} transcribes while the user speaks and commits what
+  local agreement allows (Section~\ref{sec:streaming-asr}), so that the final
+  has less audio left.
+\end{itemize}
+Most work on thinking while listening speculates the reply
+\cite{predgen2025,ltsvoiceagent2026,epa2026,livemind2024,ddtsr2026}. A rule
+that decides when the thinker drafts is a \emph{trigger}. The simplest
+drafts at a fixed fraction of the utterance; a \emph{semantic trigger}
+(T-SEM) reads the partial transcript, and an \emph{endpoint-anticipation}
+model (EPA) reads the audio \cite{epa2026}; both try to tell whether enough
+speech remains for a draft.
+
+\textbf{What a reply draft is worth.} Suppose the thinker drafts when a
+fraction $f$ of the utterance has been heard. The draft is \emph{usable} if
+the reply would begin the way it begins (Chapter~\ref{ch:value} makes this
+exact), and $p_{\mathrm{usable}}(f)$ is the probability that it is. A usable
+draft saves some time $\sigma$; a draft still running at the endpoint costs
+some time $\kappa$. Issuing a draft pays on average only if
+\begin{equation}
+p_{\mathrm{usable}}(f) > p^\ast = \frac{\kappa}{\kappa + \sigma},
+\label{eq:breakeven}
+\end{equation}
+the \emph{break-even} usability. A draft must also finish before the user
+stops speaking. If the utterance lasts $U$ seconds, the speech left when the
+draft can start, the \emph{window}, is
+\begin{equation}
+w(f) = U(1 - f) - d(fU),
+\label{eq:window}
+\end{equation}
+where $d(a)$ is the time to decode the first $a$ seconds into the transcript
+the draft starts from. A draft of $B$ tokens fits only if it decodes within
+$w(f)$; the last fraction at which it still does is $f^\ast$. An asterisk in
+this thesis marks such a threshold.
+
+\textbf{What speculation costs on shared hardware.} Four costs recur:
+\begin{itemize}
+\item \emph{contention}: speculative work running beside a stage slows that
+  stage, through the shared cores and memory;
+\item \emph{the overlap penalty}: work still running at the endpoint delays
+  the stages after it (Figure~\ref{fig:ch2-speculation}). For the listener the penalty is $c$, the milliseconds
+  of final decode added per second of overlap with an orphaned hypothesis;
+\item \emph{waste}: a draft that is not usable, or a hypothesis whose result
+  comes too late to matter, spends time and energy for nothing;
+\item \emph{occupancy}: keeping a second model resident holds memory
+  (Section~\ref{sec:shared}).
+\end{itemize}
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{thesis_fig_ch2_speculation.pdf}
+  \caption{Two speculative decodes started during the user's speech. The one
+  started early finishes inside the window $w(f)$ and costs nothing after the
+  endpoint; the one started late is still running at the endpoint and delays
+  the final (the overlap penalty). A schematic: the lengths are not to
+  scale.}
+  \label{fig:ch2-speculation}
+\end{figure}
+
+\textbf{Remedies.} Figure~\ref{fig:ch2-speculation} shows the two outcomes a
+speculative decode can have. Three remedies follow from them, and the later
+chapters test each:
+\begin{itemize}
+\item \emph{stop it at the endpoint}: either \emph{kill} the decode and start
+  a fresh worker, or \emph{freeze} it, pausing the process with the operating
+  system's stop signal (SIGSTOP) and resuming it with the continue signal
+  (SIGCONT) after the reply;
+\item \emph{start only what can finish}: a \emph{feasibility gate} starts a
+  decode only if it can finish, and for the listener commit, before the
+  endpoint the duration prior predicts (Section~\ref{sec:vad});
+\item \emph{rest between decodes}: after a decode of length $d$, the worker
+  waits $(1/\delta - 1)\,d$, so that it is busy about a fraction $\delta$
+  of the time.
+\end{itemize}
+A per-turn rule that decides which consumer, if any, gets the listening
+window is an \emph{allocator}. Ours logs every decision with its inputs and
+its reason (Chapter~\ref{ch:allocator}). A \emph{planner} instead chooses when
+to speculate by looking ahead over the probability that the user stops at each
+moment, given that they have not stopped yet, the \emph{endpoint hazard}; the
+planner of Chapter~\ref{ch:allocator} does so with a dynamic program and runs
+in simulation only.
+
+Why it matters here: speculation is a bet, and on shared hardware even a lost
+bet costs time. Which consumer should get the window, if any, is the question
+of Chapters~\ref{ch:cost} to~\ref{ch:allocator}, and the answer depends on the
+measured costs in Equation~\eqref{eq:breakeven} and Equation~\eqref{eq:window}.
+
+\section{Pre-registration and how differences are measured}
+\label{sec:prereg}
+
+\textbf{An example.} Before the runs that would score it, we wrote down a
+prediction: in the reactive pipeline, the final decode's share of each
+turn's TTFA would be at least half on every set we would test, and would
+grow with the length of the utterance. Earlier runs, binned into two ranges
+of utterance length, had suggested it. We also wrote down what would prove it wrong: any set below
+40\%, or any break in the order. We committed this to the lab notebook, under
+version control, before those runs existed. The share then neither stayed
+above half on every set nor grew with length, and the prediction was
+falsified (Chapter~\ref{ch:cost}).
+
+\textbf{Pre-registration} is this practice: stating a prediction, the bar it
+must meet, the result that would falsify it and the rule that scores it,
+before the data exist \cite{nosek2018prereg}. Its terms, as this thesis uses
+them:
+\begin{itemize}
+\item a prediction stated this way is \emph{registered}; its scorer is the
+  script that applies the registered rule, and its \emph{verdict} is the
+  result of that rule: met, not met, or falsified;
+\item a change to a registered rule made before the data exist, and recorded
+  as such, is an \emph{amendment};
+\item a \emph{validity check} is a registered condition on the run itself;
+  a run that fails one is \emph{void} and is not scored;
+\item a scorer written after the data is \emph{post hoc}, and is labelled so;
+  a reading of the data that no prediction registered is \emph{exploratory};
+\item the \emph{ledger} lists every registered prediction with its commits and
+  its verdict (Appendix~\ref{app:prereg}); the \emph{lab notebook} is the
+  file the registrations, the corrections and the decisions are appended to,
+  never edited in place.
+\end{itemize}
+
+\textbf{How a difference is measured.} An \emph{item} is one audio file: a
+problem or a query. A \emph{run} plays a set of items once, in order, under
+one configuration; one play of an item is a turn. The runs made together
+under one registration form a \emph{pass}, named by a number, sometimes
+with a letter (pass~1, pass~2k). An \emph{arm} is a
+configuration being compared, and the \emph{baseline} is the arm it is
+compared against. Arms are compared on the same items: the value of each item
+is its median over the runs of its arm, the difference is taken item by item,
+new minus old, and the result is the median of those differences. A negative
+difference in TTFA is a saving. Its 95\% confidence interval is a
+\emph{percentile bootstrap} \cite{efron1979bootstrap}: the items are drawn
+again with replacement many times, the median difference is recomputed each
+time, and the interval runs from the 2.5th to the 97.5th percentile of the
+recomputed medians. $n$ counts what is resampled. An interval too wide to
+exclude a meaningful difference supports ``not detectable on this set'', not
+``no effect''.
+
+Why it matters here: every live result in this thesis rests on one device,
+tens of items and a pipeline that changed as it was measured. With that much
+freedom in what to run and how to score it, a result chosen after seeing the
+data can look like a finding by chance \cite{simmons2011falsepositive}.
+Fixing the rule first, and keeping every verdict, including the failures, lets
+a reader check each claim against what was predicted.
+
+\section{Related work and positioning}
+\label{sec:positioning}
+
+\textbf{Voice agents and turn-taking.} Low-latency agent designs, cascaded
 and speech-to-speech, are described in
 \cite{ilava2025,chipchat2025,kame2026,streamrag2025,moshirag2026}, and
 benchmarks evaluate voice agents and their turn-taking
 \cite{fullduplexbench2025,fullduplexbenchv3_2026,voicebench2026,voiceagentbench2025,evabench2026,provoicebench2026,sid2026}.
+Turn-taking can be predicted rather than waited for, for example by
+projecting voice activity forward \cite{vap2022}. Human gaps between turns are
+short \cite{stivers2009universals}.
 
-\section{Speech recognition while the user speaks}
-\label{sec:streaming-asr}
+\textbf{Streaming recognition.} Local agreement turns Whisper into a
+real-time transcriber \cite{machacek2023whisperstreaming}; Simul-Whisper
+streams it with attention-guided chunk decoding \cite{wang2024simulwhisper};
+other work decides when a streaming recognizer should emit
+\cite{x2streaming2026}. These aim at a live transcript. This thesis uses local
+agreement for a different end: to remove audio from the final decode.
 
-Whisper \cite{radford2023whisper} is a recognizer trained with large-scale
-weak supervision. Turning it into a real-time transcription system
-\cite{machacek2023whisperstreaming} rests on local agreement: committing the
-prefix that consecutive hypotheses agree on. Simul-Whisper streams Whisper with
-attention-guided chunk decoding and detects words truncated at chunk
-boundaries \cite{wang2024simulwhisper}. Other work decides when a streaming
-recognizer should emit \cite{x2streaming2026}.
+\textbf{Thinking while listening.} Cascades start the language model on
+partial input through input-time speculation \cite{predgen2025}, semantic
+triggering with incremental reasoning \cite{ltsvoiceagent2026}, endpoint
+anticipation \cite{epa2026}, simultaneous inference \cite{livemind2024} and a
+dual-track streaming response \cite{ddtsr2026}. Spoken language models
+interleave hearing, thinking and speaking inside one model
+\cite{shanks2025,stitch2026,miniomnireasoner2025,chronothink2026,shih2025thinklisten},
+and full-duplex models remove the turn boundary
+\cite{moshi2024,lws2026}. All of them spend compute before the endpoint on
+the premise that it is otherwise idle.
 
-These methods aim at a live transcript. This thesis uses local agreement for a
-different end. What it commits before the endpoint is audio that the final
-decode no longer has to process, and that shortens the silence after the user
-stops.
+\textbf{Sharing a device.} Interference between co-running neural networks
+is addressed on heterogeneous SoCs and GPUs
+\cite{haxconn2024,aliyun2018bwlock,kim2024interference,kang2026emcgovernor,sgdrc2025,quilt2026}
+and in the datacenter \cite{prophet2017,igniter2022}. The occupancy tax of
+Section~\ref{sec:shared} comes from a process that does not run.
 
-\section{Thinking while listening}
-\label{sec:twl}
+Table~\ref{tab:positioning} summarises the position. The mechanisms are not
+new. What is new is to measure them against each other on hardware they
+share, and to give a rule that decides between them from measured costs.
 
-\textbf{Speculating the reply in a cascade.} Several systems start the
-language model on partial input, through:
-\begin{itemize}
-\item input-time speculation \cite{predgen2025};
-\item semantic triggering with incremental reasoning \cite{ltsvoiceagent2026};
-\item endpoint anticipation \cite{epa2026};
-\item simultaneous inference \cite{livemind2024};
-\item a dual-track streaming response \cite{ddtsr2026}.
-\end{itemize}
-They differ in when they start, what they draft and how they reconcile the
-draft with the final input. All of them spend compute before the endpoint in
-the hope that it shortens the time after it.
-
-\textbf{Spoken language models.} Models that take speech in directly
-interleave hearing, thinking and speaking
-\cite{shanks2025,stitch2026,miniomnireasoner2025,chronothink2026,shih2025thinklisten}.
-Full-duplex models remove the turn boundary altogether
-\cite{moshi2024,lws2026}. Reasoning models spend more compute at test time
-\cite{s1_2025}, which raises the stakes of when that compute can start.
-
-\textbf{The premise.} Whatever the design, its benefit depends on the compute
-spent while the user speaks being otherwise idle. On a server
-running a reasoner that waits for input, it largely is. On a device where the
-recognizer and the reasoner share the hardware, it is not. That is the
-setting of this thesis.
-
-\section{Sharing a unified-memory device}
-\label{sec:shared}
-
-On an edge system-on-chip, the CPU cores, the GPU and the accelerators share
-one physical memory. Workloads that run concurrently interfere through memory
-bandwidth, caches, the memory controller's clock and the accelerators
-themselves. Interference-aware scheduling and resource control for
-concurrent neural networks address this on heterogeneous SoCs and on GPUs
-\cite{haxconn2024,aliyun2018bwlock,kim2024interference,kang2026emcgovernor,sgdrc2025,quilt2026},
-and in the datacenter \cite{prophet2017,igniter2022}.
-
-\textbf{Transparent huge pages.} Linux can back a process's anonymous memory
-with huge pages, which cover more memory per translation entry and so reduce
-translation misses. Huge pages need physically contiguous free memory. When
-none is available at fault time, the fault falls back to base pages, and the
-kernel counts the fallback. Whether the kernel compacts memory to make a huge
-page available on demand depends on the system's defragmentation policy. A
-process that holds much memory without using it can therefore still affect a
-neighbour: it occupies and fragments the pool from which the neighbour's huge
-pages come. Chapter~\ref{ch:cost} measures this effect on the recognizer.
-
-\section{Positioning}
-\label{sec:positioning}
-
-\begin{table}[t]
+\begin{table}[htb]
 \centering\small
 \caption{What is known, and what this thesis adds.}
 \label{tab:positioning}
@@ -107,8 +473,7 @@ pages come. Chapter~\ref{ch:cost} measures this effect on the recognizer.
 Known & Added here \\
 \midrule
 Reply speculation can cut latency when compute is otherwise idle. &
-Its cost and value measured on a device where it is not, under one overlap
-penalty. \\
+Its cost and value measured on a device where it is not. \\
 Local agreement makes Whisper stream. &
 Committing while listening as a way to shorten the final decode, against
 reply speculation, on shared hardware. \\
@@ -117,12 +482,7 @@ An occupancy tax through huge-page fallback, from a process that does not
 run. \\
 Speculation needs a trigger. &
 A per-turn feasibility rule, its decision log, and a planner showing how
-close the rule comes to optimal. \\
+close the rule comes to its best. \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-Table~\ref{tab:positioning} summarises the position. The mechanisms used here
-are not new. What is new is to measure them against each other on hardware
-they share, and to give a rule that decides between them from measured
-costs.

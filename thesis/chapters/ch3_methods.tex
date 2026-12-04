@@ -35,7 +35,7 @@ The agent is a cascade built on Pipecat:
 \item two Whisper engines through faster-whisper with int8 weights:
   \texttt{tiny} decodes partial hypotheses while the user speaks, and
   \texttt{base} decodes the final transcript at the endpoint;
-\item a 4-bit Gemma~4~E2B language model served by llama.cpp, with one slot;
+\item a 4-bit Gemma~4~E2B language model served by llama.cpp, with one slot (it serves one request at a time);
 \item Piper for synthesis.
 \end{itemize}
 Each turn writes one record. It holds a timestamp for every stage boundary on a
@@ -44,10 +44,11 @@ board's power rails, and process memory. Speculation arms add their own
 records: drafts, commits, freezes and allocation decisions, each with the
 inputs it was taken on.
 
-TTFA is the time from the true end of speech to the first reply audio. The
-true end of speech is known to the audio source, not inferred by the pipeline,
-so a late endpoint shows up as latency rather than being absorbed into the
-definition.
+TTFA is the time from the end of speech to the first reply audio. The logs
+place the end of speech at the endpoint minus the settle time
+(Section~\ref{sec:vad}), so every TTFA counts the whole settle time. The audio
+source knows each file's own end of speech; the pipeline uses it for the
+validity checks below, not for the TTFA.
 
 \section{Audio and sets}
 \label{sec:sets}

@@ -134,8 +134,9 @@ def clipped(fig: Any) -> list[str]:
             continue
         # A panel's tight box trims an axis label to the panel's length; each axis's
         # own box keeps the whole label (a y label taller than the panel).
-        boxes = [ax.get_tightbbox(renderer), ax.xaxis.get_tightbbox(renderer)]
-        boxes.append(ax.yaxis.get_tightbbox(renderer))
+        boxes = [ax.get_tightbbox(renderer)]
+        if ax.axison:  # an axis turned off draws no label or tick, though it has a box
+            boxes += [ax.xaxis.get_tightbbox(renderer), ax.yaxis.get_tightbbox(renderer)]
         if any(b is not None and out_of(b) for b in boxes):
             cut.append(f"panel {k} ({ax.get_title()!r})")
     for t in fig.texts:

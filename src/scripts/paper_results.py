@@ -692,6 +692,7 @@ NUMBERS: tuple[tuple[str, str, str], ...] = (
     ("PhiBaseN", "decode_fits", r"n=(\d+) turns"),
     ("PhiItems", "decode_fits", r"(\d+) items$"),
     ("EndpointBuffer", "planner_calibration", r"E median ([0-9.]+) s"),
+    ("EndpointBufferN", "planner_calibration", r"items (\d+); E median"),
     ("ResidencyMemRange", "residency_memory", r"range over run pairs (\+[0-9.]+ to \+[0-9.]+) MB"),
     # The learned committer (thesis chapter 6).
     ("SelFiles", "step2_coverage", r"coverage: (\d+) files"),

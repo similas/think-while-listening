@@ -77,3 +77,13 @@ def test_an_x_label_wider_than_the_figure_is_flagged() -> None:
     fig.tight_layout()
     assert pf.clipped(fig) == ["panel 0 ('')"]
     plt.close(fig)
+
+
+def test_an_axis_turned_off_is_not_flagged() -> None:
+    # axis("off") draws no tick label, but the axis still reports their box
+    fig, ax = _fig()
+    ax.set_ylim(0, 1e9)  # tick labels far wider than the margin, never drawn
+    ax.axis("off")
+    fig.subplots_adjust(left=0.01, right=0.99)
+    assert pf.clipped(fig) == []
+    plt.close(fig)
