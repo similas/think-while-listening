@@ -16713,3 +16713,72 @@ push, after the compile shows page 4.
 Reviewed before commit (round 142: 5 findings, 5 resolved; round 143: 1
 finding, 1 resolved; round 144: 1 finding, 1 resolved; round 145: 1
 finding, 1 resolved as the reviewer specified it).
+
+## 2026-12-04 — PAPER ITEM 9: 114292d ENDS ON PAGE 5 BY ABOUT 6 LINES; A SECOND COMPACTION THAT DROPS NO CLAIM
+
+The CI compile of 114292d (decision 1 (e) as applied). Lines copied by
+script from origin/compile-reports (summary.txt and paper.main.log.gz):
+
+    BUILD paper: latexmk exit 0, its error lines 0; TeX Live 2026; 8 pages (main.pdf); errors 0; missing files 0; overfull 1; underfull 37; warnings 0 (0 distinct); bibtex warnings 0; absent logs none; max_print_line 4000, lines at that width 0
+    TWL-PAGES limitations-end=5 fig:stages=1 fig:tax=2 fig:penalties=0 fig:window=3 tab:allocator=2 fig:listener=4
+    TWL-POS limitations-end x=18700940sp y=42518240sp
+    TWL-LAYOUT columnwidth=221.0pt textwidth=452.0pt textheight=598.0pt paperheight=845.04684pt texttop=126.26999pt textleft=72.26999pt baselineskip=12.0pt
+
+WHERE THE CONTENT ENDS (ARITHMETIC from those lines; 65536 sp to the pt):
+- The listener's figure (paper_fig5, a figure*, placed only at a page's
+  top; Fig. 4 in the short build) is now on page 4 (fig:listener=4) and
+  the window's (paper_fig4; Fig. 3 in the short build) on page 3
+  (fig:window=3), as the 1 (e) estimate assumed; the penalties' figure
+  (paper_fig3) is not in the short build (fig:penalties=0, refcount's
+  default for a label never written, no warning: "warnings 0").
+- Page 5 carries no float. Limitations' last line ends at x = 285.4 pt from
+  the page's left edge, in the left column (it spans 72.3 to 72.3 + 221 =
+  293.3 pt), at y = 648.8 pt from the page's foot. The text block's top is
+  845.05 - 126.27 = 718.78 pt from the foot, so the line sits 70.0 pt below
+  the top: its baseline is the sixth line's (12 pt lines, the first
+  baseline about 10 pt down). About 6 lines over, against the entry
+  above's estimate of about 1 line to spare: that estimate was about 7
+  lines off.
+
+THIS COMMIT, a compaction that drops no claim, number or qualifier:
+- paper_fig1, paper_fig4 and paper_fig5 are drawn shorter at the same
+  widths and text sizes: 2.05 to 1.85 in, 2.35 to 2.1 in and 1.7 to 1.55
+  in. About 54 column-pt, 4.5 lines (ARITHMETIC: 0.2 x 72 + 0.25 x 72 + 2
+  x 0.15 x 72, paper_fig5 spanning both columns). paper_fig1's y label is
+  now "median (ms)": at 1.85 in "median after end of speech (ms)" ran past
+  the figure's top; the caption says what the median is of. Its labels
+  above the bars (TTFA, the final's share, n) are placed 1.5 pt above each
+  bar, not 60 ms: in data units the gap shrank with the plot and the
+  labels touched the bars (round 146); the y axis now runs to 1.6 times
+  the tallest bar, not 1.45, so the tallest labels clear the frame. Its
+  printed lines are unchanged.
+- THE GUARD MISSED THAT LABEL. Axes.get_tightbbox trims an axis label to
+  the panel's length, so a y label taller than the panel passed
+  paper_figures.clipped(). It now also reads each axis's own box
+  (xaxis/yaxis.get_tightbbox), which keeps the whole label; at 1.85 in with
+  the old label it raises "paper_fig1_stage_decomposition: text outside
+  the figure: panel 0 ('')". Two tests in src/tests/test_figure_guard.py
+  flag a y label taller than the figure and an x label wider than it; each
+  fails when its axis's box is taken out of the guard (checked in a copy).
+  All five paper figures and the thesis's Chapter 1 figure pass it.
+- The short build's text, each trim said elsewhere in the short build:
+  - Related work: "we measure it against reply speculation on hardware
+    the two share" goes after "We use it, not claim it" (the Introduction
+    says what the paper measures);
+  - Introduction: "share one memory system and one set of cores" becomes
+    "share memory and cores";
+  - Results, the tax: "Each condition is one run, and the runs disagree on
+    the size" becomes "the two runs disagree on the size" (Fig. 2's caption
+    says "one run per condition", Limitations "one run per condition, which
+    confounds time order with condition");
+  - Results, the window: "In one logged multi-step run the allocator made
+    \AllocDecisions{} decisions and drafted \AllocSpends{} times" becomes
+    "In one logged run the allocator drafted \AllocSpends{} times" (Table
+    2 gives the decisions by reason, and its caption says the run is a
+    multi-step run).
+  About 164 characters net (the script's rough count), about 4 lines.
+- About 8.5 lines against about 6 (estimate). The CI compile of this commit
+  measures it.
+
+Reviewed before commit (round 146: 3 findings, 3 resolved; round 147:
+0 findings).

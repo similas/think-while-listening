@@ -60,3 +60,20 @@ def test_a_figure_legend_past_the_edge_is_flagged() -> None:
     fig.legend(loc="center left", bbox_to_anchor=(0.9, 0.5))
     assert pf.clipped(fig) == ["figure legend"]
     plt.close(fig)
+
+
+def test_a_y_label_taller_than_the_figure_is_flagged() -> None:
+    # Axes.get_tightbbox trims an axis label to the panel; the guard reads the axis's box
+    fig, ax = _fig()
+    ax.set_ylabel("a y label far taller than one inch")
+    fig.tight_layout()
+    assert pf.clipped(fig) == ["panel 0 ('')"]
+    plt.close(fig)
+
+
+def test_an_x_label_wider_than_the_figure_is_flagged() -> None:
+    fig, ax = _fig()
+    ax.set_xlabel("an x label far wider than a figure two inches across can hold")
+    fig.tight_layout()
+    assert pf.clipped(fig) == ["panel 0 ('')"]
+    plt.close(fig)

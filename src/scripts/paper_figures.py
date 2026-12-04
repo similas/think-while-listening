@@ -130,7 +130,13 @@ def clipped(fig: Any) -> list[str]:
 
     cut = []
     for k, ax in enumerate(fig.axes):
-        if ax.get_visible() and out_of(ax.get_tightbbox(renderer)):
+        if not ax.get_visible():
+            continue
+        # A panel's tight box trims an axis label to the panel's length; each axis's
+        # own box keeps the whole label (a y label taller than the panel).
+        boxes = [ax.get_tightbbox(renderer), ax.xaxis.get_tightbbox(renderer)]
+        boxes.append(ax.yaxis.get_tightbbox(renderer))
+        if any(b is not None and out_of(b) for b in boxes):
             cut.append(f"panel {k} ({ax.get_title()!r})")
     for t in fig.texts:
         if t.get_visible() and t.get_text().strip() and out_of(t.get_window_extent(renderer)):
@@ -252,7 +258,7 @@ def fig1_item_ci(ts: list[dict]) -> tuple[list[tuple[float, float]], int]:
 
 
 def fig1(out: Path) -> None:
-    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.05))
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 1.85))
     labels, bottoms = [], None
     rows = []
     for name, runs in FIG1_SETS.items():
@@ -280,11 +286,14 @@ def fig1(out: Path) -> None:
         bottoms = [b + v for b, v in zip(bottoms, vals, strict=True)]
     for i, r in enumerate(rows):
         stt_share = r[1][1] / sum(r[1]) * 100
-        ax.text(
-            i,
-            bottoms[i] + 60,
+        # offset in points, not data units: the gap holds at any figure height
+        ax.annotate(
             f"{r[2]:.0f}\n{stt_share:.0f}%\nn={r[3]}",
+            (i, bottoms[i]),
+            xytext=(0, 1.5),
+            textcoords="offset points",
             ha="center",
+            va="bottom",
             fontsize=7,
             linespacing=1.0,
         )
@@ -293,8 +302,8 @@ def fig1(out: Path) -> None:
         labels.append(f"{FIG1_DISPLAY[r[0]]}\n{r[4]:.1f} s")
     ax.set_xticks(list(x), labels, fontsize=7, linespacing=1.0)
     ax.set_xlabel("set (items) and its median VAD speech length")
-    ax.set_ylabel("median after end of speech (ms)")
-    ax.set_ylim(0, max(bottoms) * 1.45)
+    ax.set_ylabel("median (ms)")  # the caption says what: stage times after speech
+    ax.set_ylim(0, max(bottoms) * 1.6)  # room for the three-line labels
     ax.legend(
         ncol=3,
         loc="lower left",
@@ -511,7 +520,7 @@ def fig4(out: Path) -> None:
         if 0 <= f <= 1.05:
             bins[round(f * 20) / 20].append(w)
     bx = sorted(k for k, v in bins.items() if len(v) >= 5)
-    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.35))
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.1))
     ax2 = ax.twinx()
     fx = [p[0] for p in MULTI_STEP_GREEDY_P_USABLE]
     fy = [p[1] for p in MULTI_STEP_GREEDY_P_USABLE]
@@ -652,7 +661,7 @@ def fig5(out: Path) -> None:
             lo, hi = boot(d)
             out_s[name] = mean_ci(d) if name == "wer" else (statistics.median(d), lo, hi, len(d))
         res["pass 2"][s] = out_s
-    fig, axes = plt.subplots(1, 3, figsize=(TEXT_IN, 1.7))
+    fig, axes = plt.subplots(1, 3, figsize=(TEXT_IN, 1.55))
     titles = {
         "ttfa": "(a) TTFA (ms, median)",
         "wer": "(b) word-error rate (mean)",

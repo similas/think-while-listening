@@ -254,8 +254,7 @@ after the user stops (Fig.~\ref{fig:stages}). \emph{Thinking while
 listening} starts the language model before the user has finished
 \cite{predgen2025,ltsvoiceagent2026,epa2026,livemind2024,shanks2025,shih2025thinklisten},
 assuming compute is idle while the user speaks. On a unified-memory
-system-on-chip the three models share one memory system and one set of
-cores, so speculation is paid for by whatever runs beside it. And the largest
+system-on-chip the three models share memory and cores, so speculation is paid for by whatever runs beside it. And the largest
 stage at every length we test is the recognizer's final decode, not the
 language model: \SttShareMulti\% of the stage sum on multi-step problems,
 against \LlmShareMulti\% for the first token. Speculating the reply attacks a small stage; speculating the
@@ -317,8 +316,7 @@ Local agreement commits the prefix that consecutive streaming hypotheses agree
 on \cite{machacek2023whisperstreaming}, over Whisper \cite{radford2023whisper};
 other streaming policies decide when to emit
 \cite{wang2024simulwhisper,x2streaming2026}.
-We use it, not claim it: we measure it against reply speculation on hardware
-the two share. Co-running models interfere on systems-on-chip and servers
+We use it, not claim it. Co-running models interfere on systems-on-chip and servers
 \cite{haxconn2024,aliyun2018bwlock,kim2024interference,kang2026emcgovernor,sgdrc2025,quilt2026,prophet2017,igniter2022};
 our tax comes from a process that does not run.
 \fi
@@ -729,8 +727,7 @@ huge pages kept (Fig.~\ref{fig:tax}). A co-resident process of the language
 model's size that only holds pages brings \BallastFallback{} fallbacks and
 leaves \BallastHuge\,MB; paired per turn, it adds \TaxBallastA{} and
 \TaxBallastB{} to the final in two runs, and the full pipeline adds
-\TaxFullA{} and \TaxFullB. Each condition is one run, and the runs disagree on
-the size.
+\TaxFullA{} and \TaxFullB; the two runs disagree on the size.
 
 \textbf{Two overlap penalties.} A reply draft still decoding at the endpoint
 delays the first audio by \ThinkerOverlap{} ($n=\ThinkerOverlapN$ turns); one
@@ -751,9 +748,8 @@ to the fraction \Fstar{} of the utterance ($n=\FstarN$ items in the
 interquartile range of length), against 0.858 predicted (Fig.~\ref{fig:window}). There a greedy draft is usable with
 probability \FstarUsable, within sampling error of the break-even
 \BreakEven: where a draft fits it is rarely worth issuing, and where it would
-be, it no longer fits. In one logged multi-step run the allocator made
-\AllocDecisions{} decisions and drafted \AllocSpends{} times
-(Table~\ref{tab:allocator}).
+be, it no longer fits. In one logged run the allocator drafted \AllocSpends{}
+times (Table~\ref{tab:allocator}).
 
 \textbf{The gated listener} changes the median paired TTFA on multi-step
 problems by \PthreeDiff{} ($n=\PthreeN$, Fig.~\ref{fig:listener}) against the
