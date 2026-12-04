@@ -16380,3 +16380,68 @@ caption (ch5_value.tex) does not name the grey band.
 
 Reviewed before commit (round 135: 4 findings, 4 resolved; round 136: 1
 finding, 1 resolved).
+
+## 2026-12-03 — DECISION 3 (a) APPLIED: make_tables marks the runs NOTES declares VOID or TEST
+
+Ali's decision 3 (a) on d7b91a4. src/twl/run_status.py maps each run to its
+status, the heading of the entry that declares it, the words there that
+name the run, the words that state its status, and how many lines apart
+those two may be. src/tests/test_run_status.py checks all of it against
+this file, and ties pass 1's runs, which NOTES names by set and rep only, to
+phase1.md's run order and turn counts. Checked by mutation, in memory,
+changing one field at a time: a wrong status, a RACE run marked VOID, two
+ABORT rows swapped, a completed run in an ABORT row's place, and a valid
+re-run marked VOID each fail. A wrong reading given its own matching words
+passes; review catches that.
+
+make_tables writes the status after the run's id in phase1.md's REACTIVE
+table, under a line that says so, and in a new last column of
+reactive_runs.csv, run_status. Nothing else changes, by a script check of
+both diffs: phase1.md gains the marks, the line and pass 9's three rows;
+reactive_runs.csv gains the column, empty for an unmarked run, and pass 9's
+10 turn rows (6ca93d 9, 98e4de 1; f45b03 has none).
+
+THE 16 RUNS, by the entry that declares them:
+- 2026-09-22, "POST-MORTEM of reactive-20260922-130314-6a8b26 (run 3,
+  VOID)": 6a8b26.
+- 2026-09-22, "The LISTENER has an overlap penalty too": c676ba and 5cd956
+  ("three of the 13 runs are VOID (c676ba, 5cd956, 6a8b26)").
+- 2026-10-01, "PASS 1 VOID (3 runs)": its three ABORT rows, long_digit rep1,
+  multi_step rep1 and long_digit rep2, the day's third, fourth and seventh
+  runs: 60eec5, c86109 and 775fb9, with 3, 16 and 3 turns. In the raw logs
+  c86109's last turn begins "Jenny is helping at her mom's office", the file
+  the entry quotes, and 60eec5 and 775fb9 both end on the same digit file,
+  as the entry's "(same file, both reps)" says.
+- 2026-10-06, "P5 RUN VOIDED BY MY OWN COMPUTE ON THE BOX": both arms,
+  NAIVE-1.0 98d000 and CONTROLLED-0.6 5e3a27 ("P5 IS VOID").
+- 2026-10-06, 'CORRECTION to "P9b HOLDS"': the first attempt's KILL runs
+  ab1376, 236c6f and b1ac96 ("ALL THREE KILL RUNS ARE VOID").
+- 2026-10-06, "P9b RE-RUN: check 1 voids 2 of 3 KILL runs again": 091fee
+  and 40cce7.
+- 2026-11-16, "PASS 9 RUN 1 VOID": 6ca93d. "Half-duplex TEST runs": TEST 1,
+  f45b03 (0 turns: a row in phase1.md, none in the CSV), and TEST 2, 98e4de.
+
+NOT MARKED, AND WHY:
+- The first P9b attempt's RACE runs, bb744a, 997d1f and 5b9791: the re-run's
+  declaration names them beside the void KILL runs and cites none of the
+  six, but check 1 passed them and no entry calls them void.
+- DISCARDED is not VOID: pass 1's first attempt discards its four completed
+  runs (by the same order: 0a4f19, 28b694, 3347a9, 6b7c5d) and gives its
+  hand-halted multi_step rep2 (ce0937, 6 turns) no status.
+- The 2026-10-07 smokes 660b26, 33b737 and 4c830a ("SMOKES, MECHANICS ONLY
+  ... No latency figure from them is cited") are not called TEST.
+- Pass 1r's rep U1, eecf2d, ran during a fence breach of mine; the entry
+  leaves to Ali whether it stands, and no decision is recorded. It stands
+  until he voids it.
+- The pass 9 attempt of 2026-10-13 ("VOIDED AND DISCARDED", 10b59d) has no
+  run directory under results/raw.
+- "Expected to void" (2026-10-07, A2) is not a declaration, and the LA-3
+  replay of 2026-11-23 ("VOID or qualified is Ali's call") is not a reactive
+  run.
+- stage_decomposition.py keeps its own VOID_RUNS (the three 2026-09-22
+  runs); its output is unchanged.
+Whether to mark superseded, uncited, discarded or smoke runs, and whether
+U1 stands, are Ali's calls.
+
+Reviewed before commit (round 137: 4 findings, 4 resolved; round 138: 1
+finding, 1 resolved).

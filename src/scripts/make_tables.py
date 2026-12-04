@@ -15,6 +15,7 @@ from typing import Any
 
 from twl.metrics import median, summarize
 from twl.records import read_jsonl
+from twl.run_status import RUN_STATUS
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -87,12 +88,22 @@ def invalidation_summary(turns: list[dict[str, Any]]) -> str:
     )
 
 
+def run_label(run: str) -> str:
+    """The run's id, with the status NOTES declares for it (VOID, TEST), if any."""
+    status = RUN_STATUS.get(run)
+    return f"{run} ({status.status})" if status else run
+
+
 def table_reactive(raw: Path, out: list[str]) -> None:
     runs = sorted((raw / "reactive").glob("reactive-*"))
     if not runs:
         out.append("## REACTIVE runs\n\n(no runs)\n")
         return
     out.append("## REACTIVE runs\n")
+    out.append(
+        "A run that NOTES declares VOID or TEST carries it after its id "
+        "(src/twl/run_status.py names the entry).\n"
+    )
     out.append(
         "| run | turns | invalid | "
         + " | ".join(s.replace("_", " ") + " med ms" for s in STAGE_ORDER[:6])
@@ -104,7 +115,7 @@ def table_reactive(raw: Path, out: list[str]) -> None:
             continue
         _meta, turns = reactive_run_rows(run_dir)
         valid = [t for t in turns if t["valid"]]
-        cells = [run_dir.name, str(len(turns)), invalidation_summary(turns)]
+        cells = [run_label(run_dir.name), str(len(turns)), invalidation_summary(turns)]
         for stage in STAGE_ORDER[:6]:
             xs = [t["stages_ms"][stage] for t in valid if stage in t["stages_ms"]]
             cells.append(fmt(median(xs)) if xs else "—")
@@ -284,11 +295,14 @@ def main() -> None:
     runs = sorted((args.raw_dir / "reactive").glob("reactive-*"))
     with open(args.out_dir / "reactive_runs.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["run", "turn", "valid", *STAGE_ORDER, "ttfa_ms", "transcript_chars"])
+        w.writerow(
+            ["run", "turn", "valid", *STAGE_ORDER, "ttfa_ms", "transcript_chars", "run_status"]
+        )
         for run_dir in runs:
             if not (run_dir / "turns.jsonl").exists():
                 continue
             _, turns = reactive_run_rows(run_dir)
+            status = RUN_STATUS.get(run_dir.name)
             for t in turns:
                 st = t["stages_ms"]
                 ttfa = (
@@ -304,6 +318,7 @@ def main() -> None:
                         *[round(st.get(s, -1), 1) for s in STAGE_ORDER],
                         ttfa if ttfa == "" else round(ttfa, 1),
                         len(t["transcript"]),
+                        status.status if status else "",
                     ]
                 )
     print(f"wrote {args.out_dir / 'reactive_runs.csv'}")

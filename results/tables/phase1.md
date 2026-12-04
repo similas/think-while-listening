@@ -15,6 +15,8 @@ cold step-0 prefills: n=60, median 115.5 ms
 
 ## REACTIVE runs
 
+A run that NOTES declares VOID or TEST carries it after its id (src/twl/run_status.py names the entry).
+
 | run | turns | invalid | vad user stopped med ms | stt final med ms | llm first token med ms | llm done med ms | tts first audio med ms | audio out first med ms | TTFA med ms | TTFA p95 ms |
 |---|---|---|---|---|---|---|---|---|---|---|
 | reactive-20260915-141111-a1a747 | 0 | 0 | — | — | — | — | — | — | — | — |
@@ -218,17 +220,17 @@ cold step-0 prefills: n=60, median 115.5 ms
 | reactive-20260921-115301-854092 | 16 | 0 | 1792 | 3844 | 3968 | 4664 | 4403 | 4403 | 3413 [3283,3527] | 3927 |
 | reactive-20260921-120718-cb887e | 16 | 0 | 1812 | 3846 | 3988 | 4779 | 4573 | 4573 | 3534 [3356,3687] | 4052 |
 | reactive-20260921-121005-8051cf | 16 | 0 | 1813 | 3816 | 3957 | 4896 | 4476 | 4477 | 3489 [3412,3602] | 4126 |
-| reactive-20260922-114950-c676ba | 94 | 8 (unfinished_turn x8) | 13550 | 2854 | 3262 | 4283 | 4225 | 4226 | 5452 [5000,6105] | 7482 |
-| reactive-20260922-121855-5cd956 | 94 | 8 (unfinished_turn x8) | 11912 | 3085 | 3427 | 4419 | 4373 | 4376 | 5405 [3939,6283] | 7361 |
-| reactive-20260922-130314-6a8b26 | 16 | 1 (turn_timeout x1) | 12821 | 4281 | 4603 | 5557 | 5776 | 5777 | 5576 [4533,6249] | 6732 |
+| reactive-20260922-114950-c676ba (VOID) | 94 | 8 (unfinished_turn x8) | 13550 | 2854 | 3262 | 4283 | 4225 | 4226 | 5452 [5000,6105] | 7482 |
+| reactive-20260922-121855-5cd956 (VOID) | 94 | 8 (unfinished_turn x8) | 11912 | 3085 | 3427 | 4419 | 4373 | 4376 | 5405 [3939,6283] | 7361 |
+| reactive-20260922-130314-6a8b26 (VOID) | 16 | 1 (turn_timeout x1) | 12821 | 4281 | 4603 | 5557 | 5776 | 5777 | 5576 [4533,6249] | 6732 |
 | reactive-20260923-155717-5fa1a8 | 32 | 0 | 1820 | 3733 | 3962 | 4803 | 4630 | 4630 | 3646 [3478,3925] | 4225 |
 | reactive-20261001-133232-0a4f19 | 16 | 0 | 1832 | 3890 | 4133 | 5038 | 4750 | 4752 | 3718 [3600,3949] | 4177 |
 | reactive-20261001-133522-28b694 | 20 | 0 | 3829 | 5603 | 5852 | 6462 | 6717 | 6718 | 3807 [3730,3900] | 4041 |
-| reactive-20261001-133850-60eec5 | 3 | 1 (unfinished_turn x1) | 3851 | 4278 | 4573 | 5211 | 5797 | 5798 | 2747 [1367,4127] | 3989 |
-| reactive-20261001-133918-c86109 | 16 | 1 (unfinished_turn x1) | 13569 | 15224 | 15435 | 16467 | 16021 | 16022 | 4248 [3974,4577] | 5737 |
+| reactive-20261001-133850-60eec5 (VOID) | 3 | 1 (unfinished_turn x1) | 3851 | 4278 | 4573 | 5211 | 5797 | 5798 | 2747 [1367,4127] | 3989 |
+| reactive-20261001-133918-c86109 (VOID) | 16 | 1 (unfinished_turn x1) | 13569 | 15224 | 15435 | 16467 | 16021 | 16022 | 4248 [3974,4577] | 5737 |
 | reactive-20261001-134429-3347a9 | 16 | 0 | 1832 | 4068 | 4261 | 5163 | 4883 | 4883 | 3737 [3415,3954] | 4383 |
 | reactive-20261001-134642-6b7c5d | 20 | 0 | 3831 | 5566 | 5798 | 6411 | 6729 | 6730 | 3699 [3340,3824] | 3957 |
-| reactive-20261001-135008-775fb9 | 3 | 1 (unfinished_turn x1) | 3850 | 4234 | 4488 | 5323 | 5736 | 5743 | 2693 [1390,3995] | 3865 |
+| reactive-20261001-135008-775fb9 (VOID) | 3 | 1 (unfinished_turn x1) | 3850 | 4234 | 4488 | 5323 | 5736 | 5743 | 2693 [1390,3995] | 3865 |
 | reactive-20261001-135037-ce0937 | 6 | 0 | 12601 | 15127 | 15327 | 15724 | 15887 | 15888 | 4153 [4002,4350] | 4419 |
 | reactive-20261001-135856-4c8175 | 16 | 0 | 1831 | 3779 | 3971 | 4866 | 4671 | 4672 | 3595 [3527,3721] | 3992 |
 | reactive-20261001-140103-5f8f0d | 20 | 0 | 3830 | 5570 | 5807 | 6420 | 6722 | 6723 | 3723 [3640,3836] | 3978 |
@@ -269,8 +271,8 @@ cold step-0 prefills: n=60, median 115.5 ms
 | reactive-20261005-160916-22433d | 20 | 0 | 3830 | 5664 | 5922 | 6577 | 6817 | 6818 | 3871 [3704,4251] | 4597 |
 | reactive-20261005-161247-ea3914 | 21 | 2 (unfinished_turn;vad_split x1, vad_split x1) | 4181 | 6237 | 6371 | 7454 | 7777 | 7777 | 4294 [3952,4571] | 4822 |
 | reactive-20261005-161631-1f1168 | 94 | 22 (unfinished_turn;vad_split x12, vad_split x10) | 14642 | 17427 | 17699 | 18987 | 18254 | 18255 | 4473 [4100,5068] | 7061 |
-| reactive-20261006-103658-98d000 | 29 | 14 (unfinished_turn;vad_split x6, unfinished_turn;vad_split;endpoint_after_final x1, vad_split x7) | 22630 | 24763 | 25088 | 26526 | 25842 | 25843 | 4957 [4121,5991] | 9749 |
-| reactive-20261006-104837-5e3a27 | 23 | 8 (unfinished_turn;vad_split x4, vad_split x4) | 22400 | 25625 | 25949 | 27189 | 26644 | 26645 | 5154 [4038,5617] | 7129 |
+| reactive-20261006-103658-98d000 (VOID) | 29 | 14 (unfinished_turn;vad_split x6, unfinished_turn;vad_split;endpoint_after_final x1, vad_split x7) | 22630 | 24763 | 25088 | 26526 | 25842 | 25843 | 4957 [4121,5991] | 9749 |
+| reactive-20261006-104837-5e3a27 (VOID) | 23 | 8 (unfinished_turn;vad_split x4, vad_split x4) | 22400 | 25625 | 25949 | 27189 | 26644 | 26645 | 5154 [4038,5617] | 7129 |
 | reactive-20261006-110228-2e8de2 | 29 | 14 (unfinished_turn;vad_split x7, vad_split x6, vad_split;endpoint_after_final x1) | 22630 | 25182 | 25308 | 26223 | 25862 | 25862 | 4305 [4108,4629] | 6457 |
 | reactive-20261006-111308-7a242e | 29 | 15 (unfinished_turn;vad_split x6, unfinished_turn;vad_split;endpoint_after_final x2, vad_split x6, vad_split;endpoint_after_final x1) | 22632 | 25602 | 25741 | 27076 | 26360 | 26361 | 4448 [3849,5138] | 5821 |
 | reactive-20261006-112336-e9ef9e | 29 | 14 (unfinished_turn;vad_split x7, vad_split x7) | 22632 | 26093 | 26227 | 27221 | 27006 | 27007 | 5136 [4343,5629] | 7184 |
@@ -283,17 +285,17 @@ cold step-0 prefills: n=60, median 115.5 ms
 | reactive-20261006-125404-a6d9a6 | 24 | 6 (unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 9911 | 12232 | 12325 | 12791 | 12766 | 12766 | 3686 [3176,3909] | 4209 |
 | reactive-20261006-135450-d5c7fa | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12234 | 14152 | 14328 | 14821 | 14762 | 14762 | 3329 [3160,3497] | 3481 |
 | reactive-20261006-135724-e437b4 | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12235 | 14439 | 14590 | 15099 | 15038 | 15038 | 3604 [3445,3763] | 3747 |
-| reactive-20261006-140054-ab1376 | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x3) | 10021 | 11909 | 12162 | 12581 | 12647 | 12648 | 3174 [2947,3239] | 3540 |
+| reactive-20261006-140054-ab1376 (VOID) | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x3) | 10021 | 11909 | 12162 | 12581 | 12647 | 12648 | 3174 [2947,3239] | 3540 |
 | reactive-20261006-140608-bb744a | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x3) | 10021 | 12205 | 12330 | 12779 | 12815 | 12816 | 3708 [3499,3918] | 4195 |
-| reactive-20261006-141127-236c6f | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10019 | 11940 | 12208 | 12706 | 12696 | 12696 | 3185 [3054,3376] | 3541 |
+| reactive-20261006-141127-236c6f (VOID) | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10019 | 11940 | 12208 | 12706 | 12696 | 12696 | 3185 [3054,3376] | 3541 |
 | reactive-20261006-141637-997d1f | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x3) | 10028 | 12840 | 12966 | 13322 | 13487 | 13488 | 3504 [3383,3990] | 4608 |
-| reactive-20261006-142155-b1ac96 | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10021 | 11925 | 12144 | 12612 | 12648 | 12649 | 3228 [3057,3421] | 3519 |
+| reactive-20261006-142155-b1ac96 (VOID) | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10021 | 11925 | 12144 | 12612 | 12648 | 12649 | 3228 [3057,3421] | 3519 |
 | reactive-20261006-142712-5b9791 | 24 | 6 (unfinished_turn;vad_split x3, vad_split x3) | 9912 | 12144 | 12116 | 13001 | 12563 | 12563 | 3516 [3241,3920] | 4937 |
-| reactive-20261006-151951-091fee | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10021 | 11824 | 12213 | 12504 | 12640 | 12641 | 3189 [3068,3315] | 3611 |
+| reactive-20261006-151951-091fee (VOID) | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10021 | 11824 | 12213 | 12504 | 12640 | 12641 | 3189 [3068,3315] | 3611 |
 | reactive-20261006-152501-4ef534 | 24 | 6 (unfinished_turn;vad_split x3, vad_split x3) | 9911 | 12037 | 12222 | 12801 | 12589 | 12589 | 3524 [3114,3768] | 4120 |
 | reactive-20261006-153020-d2ae66 | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10020 | 11956 | 12198 | 12642 | 12649 | 12650 | 3200 [3077,3364] | 3536 |
 | reactive-20261006-153531-fc84c0 | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x3) | 10021 | 11946 | 12102 | 12736 | 12537 | 12537 | 3675 [3247,3754] | 4239 |
-| reactive-20261006-154048-40cce7 | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10022 | 11914 | 12240 | 12808 | 12669 | 12670 | 3116 [3040,3316] | 3636 |
+| reactive-20261006-154048-40cce7 (VOID) | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x2, vad_split;endpoint_after_final x1) | 10022 | 11914 | 12240 | 12808 | 12669 | 12670 | 3116 [3040,3316] | 3636 |
 | reactive-20261006-154601-b5e948 | 24 | 7 (endpoint_after_final x1, unfinished_turn;vad_split x3, vad_split x3) | 10021 | 12394 | 12550 | 13133 | 12903 | 12903 | 3620 [3360,3951] | 4260 |
 | reactive-20261007-184012-8db855 | 0 | 0 | — | — | — | — | — | — | — | — |
 | reactive-20261007-184113-660b26 | 6 | 4 (unfinished_turn;vad_split x2, vad_split x2) | 12234 | 14200 | 14422 | 14920 | 14873 | 14873 | 3439 [3299,3580] | 3566 |
@@ -332,6 +334,9 @@ cold step-0 prefills: n=60, median 115.5 ms
 | reactive-20261013-125544-291019 | 16 | 0 | 1831 | 3365 | 3499 | 4198 | 3941 | 3941 | 2968 [2867,3081] | 3170 |
 | reactive-20261013-125815-414699 | 16 | 0 | 1830 | 3329 | 3457 | 4125 | 3974 | 3975 | 2880 [2809,2971] | 3223 |
 | reactive-20261013-130040-def96a | 16 | 0 | 1831 | 3336 | 3463 | 4156 | 3950 | 3951 | 2961 [2761,3020] | 3168 |
+| reactive-20261116-185503-6ca93d (VOID) | 9 | 8 (unfinished_turn;vad_split x4, unfinished_turn;vad_split;endpoint_after_final x1, vad_split x3) | — | 588 | 806 | 1234 | 1529 | 1529 | — | — |
+| reactive-20261116-191345-f45b03 (TEST) | 0 | 0 | — | — | — | — | — | — | — | — |
+| reactive-20261116-192626-98e4de (TEST) | 1 | 0 | 2440 | 4120 | 4355 | 4686 | 4866 | 4867 | 3227 [3227,3227] | 3227 |
 
 ## Playback-harness validation — validate-playback-20260915-153052-3a4a4b
 
