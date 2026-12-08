@@ -18227,3 +18227,276 @@ THE READING.
     after a commit, 0.3594 [0.3225, 0.3963] (02cc328).
 
 Reviewed before commit (round 164: 10 findings, 10 resolved).
+
+## 2026-12-08 — PRE-REGISTRATION: v3, the lookback, judged in closed loop (v2's registration carried forward with the v3 rule in place of v2's; Ali's predictions). Committed before any v3 code touches the stream
+
+Ali's STEP 1, verbatim from Ali's message of 2026-12-08 (the entry "2026-12-08
+— V3 TO COMPLETION (Ali)" quotes the whole message; this line copied by
+script, rewrapped):
+
+    STEP 1 — PRE-REGISTRATION, committed before any v3 code touches the
+    stream: v2's registration carried forward with the v3 rule in place of
+    v2's, and these predictions, Ali's, verbatim from 2026-11-30: primary g_cl
+    ≥ 0.5 (HOLDS / MEETS / BELOW PREDICTION / FALSIFIED as registered),
+    precision bar as d8797b2; mechanism: first-word stops after a commit ≤
+    0.30, falsified if the CI lies entirely above 0.45 (from v2's 0.3594);
+    convergence: |gap| ≤ 0.05 by the last round, falsified if its CI lies
+    entirely above 0.10; lag ≥ 1.0 s earlier than LA-2; ECE ≤ 0.05. Rounds R =
+    2 (the v2 streams converged by round 2), starting from M(3) seed 1, τ
+    chosen on the 271 held-out files, configuration by held-out log-loss,
+    three seeds, median by g_cl; verdict = three loops on the 574 at each
+    seed's own τ, the median loop scored. Ali approved, 2026-12-08. Reviewer
+    before commit.
+
+THE PILOT'S GO: "2026-12-08 — RESULTS: the v3 lookback pilot, STEP 0: GO"
+(the GO line: first-word survival after a commit 20/31 to 28/32, stops at
+the first word 9/31 to 0/32, on 20 held-out test-clean files). The pilot
+looked at those 20 files under both rules. They are among the 271 held-out
+test-clean files on which every tau and the convergence below are read.
+
+Every number below is a named script's output or a named NOTES entry's;
+lines marked ARITHMETIC are sums or differences of logged numbers, done by
+hand. A run voided by an invariant is reported with its cause and not
+re-run; the phase continues unless the void breaks a dependency.
+
+WHAT IS CARRIED FORWARD UNCHANGED, from "2026-11-30 — PRE-REGISTRATION: v2,
+the learned committer judged in closed loop" as amended by its two
+AMENDMENTS ("the convergence read on |gap|", 302a2d0; "word-boundary
+snapping dropped", 4a41b3c):
+- the selection set, labels, stream and counting (step 2's, with memory and
+  whole units; the runaway guard on for every committer; the v3 committer
+  eligible by centre: FRESH BY CENTRE, below);
+- the shadow LA-2 and the remainder, computed on the model's stream;
+- tau's grid, rule and limit: 0.50 ... 0.99, the largest correct-committed
+  fraction with a false-commit rate at most 0.0473 (LA-2's on the 271
+  held-out test-clean files), a tie to the higher tau;
+- D (a), in v2's words: "If no tau meets it, the round stops and it goes to
+  Ali". In the v3 phase a round with no tau breaks a dependency, so I stop
+  and report (NOTES "2026-12-08 — V3 TO COMPLETION (Ali)", reading 5);
+- A (a): every tau and both sides of the convergence on the 271 held-out
+  files only;
+- B (b): the last relabel runs the last model, for the convergence only;
+- C (b): a stop at the first word is a P-stop at the first scored word or
+  the tail guard's cut at or before it;
+- E (a): the scored loop is the g_cl-median of three;
+- F (a);
+- the precision bar (0.0458, d8797b2);
+- the verdict's estimator, its CIs (2000 resamples, seed 0, over files) and
+  its comparators (LA-2 and the oracle on step 1's stream);
+- the secondaries' definitions and bars;
+- the validity checks, with the v3 rule's check in place of v2's (below);
+- the void rule;
+- the scope: in-sample on the 574; the out-of-sample test remains the
+  sealed 80.
+THE BOARD is v2's as superseded for v3 by "2026-12-08 — V3 TO COMPLETION
+(Ali)", readings 2 and 3, and by the run skill as 2922a00 left it: the box
+routine run here before every launch, scheduled wakeups, twl-llama stopped
+for the whole phase.
+REPLACED by the sections below: v2's rule (THE V3 RULE); the rounds and the
+fixed configuration (THE ROUNDS, THE FIT); POWER; RUNS; THE CODE. ADDED: THE
+UNGUARDED SENSITIVITY (Ali's STEP 4).
+
+THE V3 RULE, in place of v2's (Ali's, 2026-12-03, with Ali's 4 (b) and 5 (b)
+of "2026-12-03 — DECISIONS on d7b91a4 (Ali)"; Ali's message of 2026-12-08):
+each hypothesis decodes from max(0, committed_end − λ), λ = 1.0 s; words
+whose centre lies before committed_end are discarded; the prompt is the
+committed text before the decode start (its 200-character tail);
+whisper_streaming's dedup on the re-decoded words (the first new words that
+repeat the last 1 to 5 committed words still inside the decoded audio are
+dropped when the first new word starts within 1 s of the committed end);
+the tail guard (0.3 s) stays; no snapping; everything else as v2. The code
+reads "everything else as v2" as the pilot's entry sets out ("2026-12-08 —
+THE FREEZE LIFTED FOR THE V3 LOOKBACK PILOT", its (a) to (e)): the
+discarded and deduped words leave the hypothesis before the runaway guard,
+the features, P, the stop, the tail guard, the shadow LA-2 and the counts;
+the issuer pays the decoded span's modelled cost on the simulated clock;
+the features keep v2's definitions (buffer_s from the committed end).
+FRESH BY CENTRE: on v3 records a word is fresh by its centre: its centre at
+or after the committed end (twl.survival_labels.is_fresh's by_centre), as
+the v3 rule selects it and as the pilot's scorer read the v3 arm; v2 reads a
+word as fresh by its start. Wherever a v3 committer is counted, a word is
+eligible by its centre, at or after the later of the committed end and the
+committer's own last commit's end (step 2's memory, Q3; twl.step2_count's
+by_centre). On a stream recorded under v2's rule or before it (S(3) for
+tau'(1) and M'(0)'s gap; step 1's for the unguarded sensitivity), the fresh
+words stay the stream's own, by start, as its rows index them. The two rules
+differ only for a word that straddles one of those two ends. On S(3)'s 271
+held-out files no word of an offered hypothesis starts before its recorded
+committed end (0 of 6192; a read-only count by a scratch script, the
+reviewer's agreeing: read by hand), so there only the second can apply. This
+applies to the counts, the mechanism's first word, the lag, the
+calibration's scored fresh words, every tau choice, both sides of the
+convergence and the unguarded sensitivity.
+The v3 rule is checked per hypothesis on every v3 relabel's and loop's
+records (twl.step2_v2.check_turn with the lookback, the prompt and the
+dedup): the decode start, the discarded words, the prompt, the dedup, and
+v2's checks (no committed word ends after issued_s − 0.3; the recorded stop
+is the P-prefix's from the recorded P).
+
+THE ROUNDS (Ali: "Rounds R = 2 (the v2 streams converged by round 2),
+starting from M(3) seed 1"). Primes mark v3's rounds.
+- M'(0) is v2's M(3) seed 1 (results/raw/step2/v2_m3/models/
+  L15_R600_text_s1.txt, sha256 3c0a706a8b90ec2d...), not refit.
+- tau'(1). READING, to be corrected by Ali if wrong: tau'(1) is chosen for
+  M'(0) by the rule above, off-policy on S(3)'s 271 held-out files, M'(0)
+  counted as v3's committer (step2_v2_tau.py --v3), before relabel 1: its
+  eligibility by a word's centre, the fresh words S(3)'s own (by start, the
+  rule S(3) was recorded under, since its rows index them). S(3) is a v2
+  stream: its hypotheses have no lookback, prompt change or dedup, which are
+  properties of a stream, as snapping was. Only the eligibility differs from
+  v2's count, through the model's memory (FRESH BY CENTRE). Whatever tau
+  this chooses is tau'(1); the pilot's 0.54, chosen with v2's counting (v2's
+  tau log results/raw/run_logs/20261201_v2_tau4/tau.log), is printed beside
+  it. The other reading is 0.54 itself: STEP 0 ran "M(3) seed 1 at τ 0.54",
+  and Ali's STEP 3 begins "relabel 1, fit M(1), τ(2)", with no τ(1) step.
+  The choice comes before relabel 1, so a correction costs no run. If no tau
+  meets the limit, D (a) applies.
+- RELABEL 1: M'(0) commits under the v3 rule at tau'(1) in a guarded
+  replay of librispeech-test-clean (2620 files; step 1's turns, finals and
+  utt ids), stream S'(1). Fit M'(1). tau'(2) for M'(1) on S'(1)'s 271
+  held-out files.
+- RELABEL 2: M'(1) at tau'(2), stream S'(2). Fit M'(2). The verdict's tau
+  for each of M'(2)'s three seeds on S'(2)'s 271 held-out files; the
+  log-loss-median seed's is tau'(3).
+- RELABEL 3 (B (b) carried): M'(2), the log-loss-median seed, at tau'(3),
+  stream S'(3), for the convergence only; its rows train nothing.
+- THE FIT of M'(r): the training rows are M(3)'s (the three corpora's
+  step-1 rows, 65d5683's on-policy rows, v2's S(1) to S(3)) plus every v3
+  round's so far, adding no file to the held-out split (the split of
+  results/raw/step2/retrained/manifest.json, 1101 held-out files, 271 of
+  them test-clean; their rows held out, never trained on).
+  - READING, to be corrected by Ali if wrong: Ali's "configuration by
+    held-out log-loss" re-chooses the configuration each round, where v2
+    fixed L15_R600_text ("no re-selection"). Each round fits step 2's 8
+    declared configurations (num_leaves 15 or 63, 200 or 600 rounds, the
+    text feature or not; seeds 0, 1 and 2; step 2's parameters). It chooses
+    the one with the lowest held-out log-loss averaged over its three seeds.
+    This is step 2's rule (its AMENDMENT of 2026-11-24, item 1: "the
+    configuration scored is the one with the lowest held-out log-loss (Ali's
+    choice)"; the mean over its three seeds is that item's declared reading
+    of "chosen by log-loss"), as the retrained model applied it ("chosen
+    again by the lowest held-out log-loss over the same split"). A tie goes
+    to the first configuration in step2_train.py's order, as
+    step2_score.py's selection breaks it (configs.index): a declared detail,
+    not Ali's choice.
+  - READING, to be corrected by Ali if wrong: Ali's "three seeds, median
+    by g_cl" sits in the rounds clause of STEP 1. A round has no g_cl
+    without three closed loops of its own, so I read it as the verdict's
+    E (a) (below), and keep v2's rule within the rounds: M'(r) is the
+    chosen configuration's median seed by held-out log-loss. This decides
+    which model relabels 2 and 3 run.
+  - The other reading, v2's fixed L15_R600_text (itself chosen that way in
+    step 2), changes only the fits. The first fit follows relabel 1, so a
+    correction from Ali before then costs no run.
+  - Cost: step 2's grid of 24 fits took 3 to 15 s each on 304813 training
+    rows (the 20261125_step2_train_retrained log), and v2's third fit 13 s
+    per seed on 464912 (the 20261201_v2_fit3 log); read by hand.
+- THE VERDICT: three guarded closed loops over the 574 selection files, one
+  per seed of M'(2)'s configuration, each at its own tau; "median by g_cl"
+  (E (a)): the scored loop is the one whose g_cl point is the median of the
+  three; its CI is the verdict's.
+
+ALI'S PREDICTIONS (2026-11-30's, as Ali's STEP 1 restates them for v3):
+- PRIMARY: g_cl ≥ 0.5 on the verdict loops' own stream, median of three
+  seeds: HOLDS if the CI lies entirely above 0.5; MEETS if the point ≥ 0.5
+  and the CI includes it; BELOW PREDICTION, NOT FALSIFIED if the point <
+  0.5 and the CI reaches above 0.25; FALSIFIED if the CI lies entirely
+  below 0.25. PRECISION BAR (d8797b2): NOT MET ON PRECISION if the loop's
+  false-commit CI lies entirely above LA-2's 0.0458.
+- MECHANISM: after a commit, the share of offers whose prefix stops at the
+  first word (C (b)) ≤ 0.30 on the scored loop; FALSIFIED if its CI lies
+  entirely above 0.45. Its reference is v2's scored loop, 0.3594 [0.3225,
+  0.3963] (560 of 1558; 02cc328). F (a): HOLDS or MEETS with the
+  mechanism's point above 0.30 says the gain came from somewhere else.
+- CONVERGENCE, on |gap| (302a2d0 carried): gap(r) = M'(r) at tau'(r+1),
+  off-policy on S'(r) minus closed loop on S'(r+1), paired by file over the
+  271 held-out files, r = 1, 2. "By the last round" is gap(2), M'(2)'s
+  log-loss-median seed's (relabel 3's model). FALSIFIED if the CI of
+  |gap(2)| lies entirely above 0.10; otherwise NOT FALSIFIED, |gap(2)|'s
+  point against 0.05 and whether |gap(1)| > |gap(2)|. Beside, descriptive:
+  M'(0)'s gap (S(3) against S'(1)).
+- LAG: median ≥ 1.0 s earlier than LA-2 on words both commit, MET if the
+  CI lies entirely above 1.0 s. CALIBRATION: ECE ≤ 0.05 from the loop's
+  recorded P, MET if the CI lies entirely at or below 0.05.
+
+THE UNGUARDED SENSITIVITY (Ali's STEP 4 names it; v2 registered none).
+READING, to be corrected by Ali if wrong: step 2's UNGUARDED lines (the
+runaway guard off; "2026-11-24 — STEP 2 SCORED"), for v3's scored model. The
+verdict loops run with the runaway guard on and record no P on the
+hypotheses it drops (twl.label_replay), and an unguarded loop is not among
+the authorized runs. Step 1's stream is the one stream decoded with the
+guard off (its committed ends moved through the hypotheses the guard drops);
+it holds the 574 selection files, and its unguarded anchors are logged
+(results/raw/run_logs/20261124_step2_anchors). So: the scored loop's model
+and seed, off-policy on step 1's stream of the 574 selection files, counted
+as v3's committer (eligible by centre, the stream's fresh words by start,
+the tail guard's cut on), with the runaway guard off, LA-2 and the oracle
+unguarded on the same stream (checked against the anchors log's unguarded
+line, before any verdict line): g = (model − LA-2) / (oracle − LA-2) with
+its CI over files, at the scored loop's tau, and at tau re-chosen on the 574
+by step 2's rule at LA-2's unguarded false-commit rate (in-sample, as step
+2's was); if no tau meets that limit, the model commits nothing and the line
+says tau None, as step 2's did. Beside, the same count with the guard on, at
+the loop's tau. A sensitivity, with no verdict. It is off-policy on another
+stream, so it is not g_cl and is not read against it, nor against step 2's
+g. Offline, in the verdict scorer (step2_v2_score.py --v3). The other
+reading: the model off-policy on S'(2)'s 271 held-out files with the guard
+off (a relabel keeps rows on the hypotheses the guard drops); that stream
+was decoded with the guard on, is test-clean, and has no unguarded anchors.
+A correction costs no run.
+
+COMPARATORS, as v2's: LA-2 on step 1's stream and the oracle as the
+ceiling, across streams. The model's stream now differs from LA-2's by more
+than the committer: it decodes from 1 s before the committed end, with the
+prompt before the decode start, and the dedup runs on it. LA-2's stream,
+from step 1, has none of these. They are the model's rule, not LA-2's, so
+LA-2 stays as run, as v2 said of snapping.
+
+POWER (ARITHMETIC on logged bounds, 02cc328's entry): v2's three verdict
+loops' g_cl CIs were 0.1673, 0.1618 (the scored loop, 0.1083 [0.0263,
+0.1881]) and 0.1600 wide (seeds 0, 1 and 2). At about 0.16, a point within
+about 0.08 of a bar is not resolved by one loop. The CI covers files only,
+not the training seed (the three loops show its range), the rounds or tau's
+choice. v2's mechanism CI was 0.0738 wide (0.3225 to 0.3963), so the 0.45
+bound is resolved by a point below about 0.41. The convergence is read on
+the 271 held-out files. v2's |gap| CIs there were 0.0140, 0.0239 and 0.0301
+wide for rounds 1 to 3, and M(0)'s descriptive one 0.0764
+(results/raw/run_logs/20261202_v2_convergence; ARITHMETIC). Near 0, |gap| is
+biased away from 0 (v2's caveat, 02cc328's entry), so the lower end of a
+|gap| CI is no evidence of a gap.
+
+RUNS: three relabels, each capped at 3.5 h (v2's took 7607 to 7793 s, and
+v3 decodes up to 1 s more audio per hypothesis), and three verdict loops
+(v2's took 2566 to 2608 s). Each has a smoke run, its own freeze-lift entry
+and its results entry. The fits, tau choices and scorings read recorded
+files. CLAUDE.md §2's three runs, a deviation stated as in v2: the three
+verdict loops are three seeds of one round-2 fit, not three independent
+round sequences; the rounds run once (three round sequences would triple
+the relabels).
+
+THE CODE, committed and tested before the first relabel (STEP 2):
+- the v3 rule in step2_relabel.py and step2_closed_loop.py: a --v3 flag
+  (the lookback, the prompt and the dedup, fresh by centre, check_turn per
+  turn, the header recording the rule);
+- the fit over v3 streams, with the configuration chosen by held-out
+  log-loss (step2_train.py's CHOSEN CONFIG line);
+- the tau choice with v3's eligibility, by centre, on S(3) for tau'(1)
+  (S(3)'s fresh words by start) and on a v3 stream after it (step2_v2_tau.py);
+- the verdict scorer for v3: three loops, the median, the v3 checks, the
+  mechanism, lag and calibration lines by centre, and the unguarded
+  sensitivity;
+- the convergence scorer for v3: R = 2, both sides by centre, the lineage
+  checks on v3 headers, and M'(0)'s descriptive gap, which sets a v2
+  stream (S(3), M'(0) eligible by centre) against a v3 one (S'(1)).
+
+WHAT V3 CAN AND CANNOT SHOW: as v2 (in-sample on the 574, informed by
+every earlier look; across streams; the domain gap), and more informed
+still: the lookback was chosen from v2's records and the pilot looked at
+20 held-out test-clean files under it. One verdict on the v3 rule as a
+whole (λ, the prompt and the dedup together); attribution not shown. The
+branch ends with the verdict loops.
+
+Reviewed before commit (round 165: 11 findings, 11 resolved; round 166: 8
+findings, 8 resolved; round 167: 10 findings, 10 resolved, five on this
+entry and five on STEP 2's code; round 168: 3 findings, all on STEP 2's
+code, none on this entry).
