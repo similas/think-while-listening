@@ -17298,3 +17298,334 @@ results/raw/ttfa_offset/ttfa_offset.log. A results entry follows.
 
 Reviewed before commit (round 156: 11 findings, 11 resolved; round 157: 5
 findings, 5 resolved; round 158: 1 finding, resolved).
+
+## 2026-12-08 — RESULTS: the TTFA offset, the logged end of speech against Silero replayed over the files
+
+The registration above, run once, on its commit 680bf4c. Unit
+twl-ttfa-offset, a systemd user unit in twl.slice. Its journal lines
+(copied by script):
+
+    2026-12-08T17:13:31-0500 systemd[1243]: Started /bin/bash -c PYTHONPATH=src exec /home/ali/.venvs/twl/bin/python src/scripts/ttfa_offset.py --jobs 4    > results/raw/ttfa_offset/ttfa_offset.log 2>&1 < /dev/null.
+    2026-12-08T17:28:54-0500 systemd[1243]: twl-ttfa-offset.service: Consumed 58min 45.915s CPU time.
+
+It ran to its end. The log ends with the script's last line, the ALL
+line, and the journal has no failure line. A non-zero exit logs one on this
+box: twl-anchors-reproduce-20261130's journal reads "Main process exited,
+code=exited, status=1/FAILURE" and "Failed with result 'exit-code'".
+`systemctl show` read Result=success and ExecMainStatus=0 after the exit,
+but the unit was launched with --collect, so those values are defaults and
+are not evidence. Wall time was 15 min 23 s (ARITHMETIC, 17:13:31 to
+17:28:54) against the registered estimate of about 10 min. CPU time was
+58 min 46 s against about 35 min. The log is
+results/raw/ttfa_offset/ttfa_offset.log (gitignored; sha256
+73b2907a21e5f717..., sha256sum's). Here it is verbatim, less onnxruntime's
+device-discovery warnings (copied by script):
+
+    # ttfa_offset.py build 680bf4ca7b6809794d58ed3e393d2b8a9e6b7f67; --jobs 4; --raw /home/ali/think-while-listening/results/raw/reactive
+    TTFA OFFSET: the logged end of speech against Silero replayed over the files
+    replay: pipecat-ai 0.0.108, onnxruntime 1.23.2, numpy 2.2.6; primary: the window phase from the timeline, the first reset on the file's first window; grid: 8 window phases x 5 reset phases; lead 1000 ms, tail 2000 ms; 116 files, 219 primary replays; runs 47; VAD parameters ['VadParams(confidence=0.7, start_secs=0.2, stop_secs=0.8, min_volume=0.6)']
+    primary replays: 219; one region 206; replay split 13; grid: files with a variant not one region 42 of 116
+    mapping: file index 24 runs, transcript alignment 23 runs
+    [p3_multi] bears on \PthreeDiff; runs 6; included turns 420
+    [p3_multi] excluded: invalid or warm-up 130, missing marks 12, replay split 1
+    [p3_multi] fidelity: resumptions equal to the primary replay's 339/420 (81%); per-turn grid spread median 60 ms, p90 200 ms, 0 turns without one; ok
+    [p3_multi] STOP: turns=210 items=70 offset -19.0 ms [-19.2, -18.7]; hangover lag (diagnostic) median -19.2 ms
+    [p3_multi] NOPARTIAL: turns=210 items=70 offset -19.1 ms [-19.2, -19.0]; hangover lag (diagnostic) median -18.8 ms
+    [p3_multi] paired offset STOP - NOPARTIAL: +0.4 ms [+0.1, +0.5] n=70 items
+    [p3_multi] paired TTFA STOP - NOPARTIAL: logged -357.1 ms [-411.8, -293.6]; from the replayed end -357.1 ms [-411.6, -290.9] n=70 items
+    [p3_multi] sensitivity, paired offset on the grid's median: +0.4 ms [+0.1, +0.5] n=70 items
+    [p3_dev] bears on \DevTTFADiff; runs 6; included turns 96
+    [p3_dev] excluded: none
+    [p3_dev] fidelity: resumptions equal to the primary replay's 96/96 (100%); per-turn grid spread median 40 ms, p90 80 ms, 0 turns without one; ok
+    [p3_dev] STOP: turns=48 items=16 offset -19.3 ms [-19.7, -18.9]; hangover lag (diagnostic) median -19.0 ms
+    [p3_dev] NOPARTIAL: turns=48 items=16 offset -19.1 ms [-19.5, -18.7]; hangover lag (diagnostic) median -18.7 ms
+    [p3_dev] paired offset STOP - NOPARTIAL: -0.5 ms [-0.8, +0.3] n=16 items
+    [p3_dev] paired TTFA STOP - NOPARTIAL: logged -2.1 ms [-14.6, +15.1]; from the replayed end -2.2 ms [-11.3, +14.4] n=16 items
+    [p3_dev] sensitivity, paired offset on the grid's median: -0.5 ms [-0.8, +0.3] n=16 items
+    [pass2] bears on \PtwoDiff; runs 6; included turns 372
+    [pass2] excluded: invalid or warm-up 127, live split 53, missing marks 10, replay split 1
+    [pass2] fidelity: resumptions equal to the primary replay's 280/372 (75%); per-turn grid spread median 60 ms, p90 200 ms, 0 turns without one; NOT MEASURED (the replay does not reproduce the live detector)
+    [pass2] COMMIT-WL: turns=186 items=63 offset -18.8 ms [-19.1, -18.6]; hangover lag (diagnostic) median -18.5 ms
+    [pass2] NOPARTIAL: turns=186 items=62 offset -19.1 ms [-19.3, -18.9]; hangover lag (diagnostic) median -18.7 ms
+    [pass2] paired offset COMMIT-WL - NOPARTIAL: +0.4 ms [-0.0, +0.7] n=62 items
+    [pass2] paired TTFA COMMIT-WL - NOPARTIAL: logged +155.1 ms [-59.1, +486.6]; from the replayed end +157.0 ms [-58.9, +487.4] n=62 items
+    [pass2] sensitivity, paired offset on the grid's median: +0.4 ms [-0.0, +0.7] n=62 items
+    [p9c] bears on \PnineDiff; runs 6; included turns 97
+    [p9c] excluded: invalid or warm-up 40, live split 2, missing marks 5
+    [p9c] fidelity: resumptions equal to the primary replay's 96/97 (99%); per-turn grid spread median 60 ms, p90 260 ms, 0 turns without one; ok
+    [p9c] STOP: turns=49 items=17 offset -17.6 ms [-18.9, -16.8]; hangover lag (diagnostic) median -18.5 ms
+    [p9c] RACE: turns=48 items=16 offset -18.1 ms [-18.5, -17.6]; hangover lag (diagnostic) median -18.5 ms
+    [p9c] paired offset STOP - RACE: +0.4 ms [-0.6, +1.0] n=16 items
+    [p9c] paired TTFA STOP - RACE: logged -461.6 ms [-736.5, -57.2]; from the replayed end -460.1 ms [-737.3, -55.9] n=16 items
+    [p9c] sensitivity, paired offset on the grid's median: +0.4 ms [-0.6, +1.0] n=16 items
+    [residency] bears on \ResidencyTTFA; runs 5; included turns 80
+    [residency] excluded: none
+    [residency] fidelity: resumptions equal to the primary replay's 80/80 (100%); per-turn grid spread median 40 ms, p90 80 ms, 0 turns without one; ok
+    [residency] RESIDENT: turns=48 items=16 offset -18.7 ms [-19.3, -18.7]; hangover lag (diagnostic) median -18.8 ms
+    [residency] UNLOADED: turns=32 items=16 offset -19.0 ms [-19.4, -18.5]; hangover lag (diagnostic) median -18.7 ms
+    [residency] paired offset RESIDENT - UNLOADED: +0.1 ms [-0.4, +0.8] n=16 items
+    [residency] paired TTFA RESIDENT - UNLOADED: logged +1.8 ms [-30.3, +37.0]; from the replayed end +1.3 ms [-30.9, +38.6] n=16 items
+    [residency] sensitivity, paired offset on the grid's median: +0.1 ms [-0.4, +0.8] n=16 items
+    [residency_full] bears on \ResidencyFull; runs 6; included turns 96
+    [residency_full] excluded: none
+    [residency_full] fidelity: resumptions equal to the primary replay's 96/96 (100%); per-turn grid spread median 40 ms, p90 80 ms, 0 turns without one; ok
+    [residency_full] RESIDENT: turns=48 items=16 offset -18.7 ms [-19.3, -18.7]; hangover lag (diagnostic) median -18.8 ms
+    [residency_full] UNLOADED: turns=48 items=16 offset -19.2 ms [-19.7, -18.8]; hangover lag (diagnostic) median -18.8 ms
+    [residency_full] paired offset RESIDENT - UNLOADED: +0.2 ms [-0.1, +0.7] n=16 items
+    [residency_full] paired TTFA RESIDENT - UNLOADED: logged +12.1 ms [-31.1, +39.1]; from the replayed end +12.7 ms [-31.3, +41.1] n=16 items
+    [residency_full] sensitivity, paired offset on the grid's median: +0.2 ms [-0.1, +0.7] n=16 items
+    [partials_dev] bears on \PartialsDev; runs 6; included turns 96
+    [partials_dev] excluded: none
+    [partials_dev] fidelity: resumptions equal to the primary replay's 96/96 (100%); per-turn grid spread median 40 ms, p90 80 ms, 0 turns without one; ok
+    [partials_dev] CANONICAL: turns=48 items=16 offset -18.9 ms [-19.1, -18.4]; hangover lag (diagnostic) median -18.5 ms
+    [partials_dev] NOPARTIAL: turns=48 items=16 offset -18.8 ms [-19.6, -18.4]; hangover lag (diagnostic) median -18.5 ms
+    [partials_dev] paired offset CANONICAL - NOPARTIAL: +0.1 ms [-0.4, +0.9] n=16 items
+    [partials_dev] paired TTFA CANONICAL - NOPARTIAL: logged +314.5 ms [+188.0, +452.6]; from the replayed end +314.7 ms [+186.6, +447.2] n=16 items
+    [partials_dev] sensitivity, paired offset on the grid's median: +0.1 ms [-0.4, +0.9] n=16 items
+    [thinker] bears on \ThinkerOverlap, ThinkerFinished; runs 11; included turns 525
+    [thinker] excluded: invalid or warm-up 126, no arm 6
+    [thinker] fidelity: resumptions equal to the primary replay's 512/525 (98%); per-turn grid spread median 40 ms, p90 80 ms, 0 turns without one; ok
+    [thinker] still running - reactive, offset: -0.4 ms [-0.6, -0.1] n=280 turns
+    [thinker] finished - reactive, offset: -0.1 ms [-0.6, +0.5] n=66 turns
+    [thinker] still running - reactive, TTFA logged: +97.1 ms [+82.3, +109.5] n=280 turns
+    [thinker] finished - reactive, TTFA logged: +17.5 ms [-24.4, +76.3] n=66 turns
+    [thinker] still running - reactive, TTFA from the replayed end: +99.5 ms [+86.1, +110.7] n=280 turns
+    [thinker] finished - reactive, TTFA from the replayed end: +17.5 ms [-22.4, +75.2] n=66 turns
+    [thinker] still running - reactive, offset, grid sensitivity: -0.2 ms [-0.7, +0.4] n=280 turns
+    [thinker] finished - reactive, offset, grid sensitivity: +1.8 ms [-0.6, +18.7] n=66 turns
+    ALL included turns, distinct: n=1702 turns in 47 runs; offset median -18.7 ms, p10 -20.2, p90 -16.7
+
+THE REGISTRATION'S "nothing else runs meanwhile" WAS NOT KEPT. I took the
+replay for a run whose output cannot depend on load, and worked on the v3
+STEP 0 commit during it. The record:
+- My tool calls inside the window, from the session transcript: each one's
+  time and its own description (copied by script, window_acts.py over the
+  transcript):
+
+      17:13:31 Bash: Launch the TTFA offset replay unit
+      17:13:36 Bash: Apply the v3 rule patch and remove the worktree
+      17:13:49 Bash: Update snapshot hashes in the pilot entry
+      17:15:33 Bash: Check whether the offset replay unit has exited
+      17:15:39 Bash: List v3 drafts and show the authorizations entry
+      17:15:42 Bash: Show the pilot freeze-lift entry draft
+      17:15:47 Bash: Fix the snapshot sentence and check the offset unit
+      17:15:49 ToolSearch: select:SendMessage
+      17:16:01 SendMessage: Round 159: v3 STEP 0 entries + RULES patch
+      17:16:04 Bash: Find pronouns for Ali in drafts and the patch
+      17:16:06 Bash: Show the pronoun lines in v3_pilot_plan.py
+      17:16:14 Bash: Replace pronouns for Ali with the name
+      17:16:17 ToolSearch: select:Monitor
+      17:16:19 Bash: Wait for the offset replay unit to exit
+      17:16:23 Bash: Read the TTFA offset registration entry
+      17:16:27 Bash: Show the report function's print formats
+      17:16:30 Bash: Show the STEP 1 pre-registration draft
+      17:16:36 Bash: Fill the STEP 1 quote into the prereg draft by script
+      17:16:40 Bash: Check offset unit progress and load
+      17:24:19 Bash: Read the run skill's box routine and fence sections
+      17:24:20 Bash: Read scorer, pilot driver header and launcher snapshot
+      17:24:45 Bash: Read share stat, the test case and step2_v2 errors
+      17:24:46 Bash: Read scratch quote scripts and list sudo rules
+      17:24:56 Bash: Read Offer and FileStats definitions and imports
+      17:25:09 Bash: Add the exact GO line, pin the test match, fix a pronoun
+      17:25:22 Bash: Add a go_line test and run the v3 tests
+      17:25:25 Bash: Use a real stop class and find the test runner
+      17:25:27 Bash: Run the v3 tests with the Makefile's venv
+      17:25:30 Bash: Run the v3 tests with the twl venv
+      17:25:37 Bash: Show why the pinned match failed
+      17:25:41 Bash: Show the actual raised message
+      17:25:49 Bash: Pin both check messages and rerun the v3 tests
+      17:26:07 Bash: Update the run skill for the 2026-12-08 delegation
+      17:26:13 Edit: .claude/skills/run/SKILL.md
+      17:26:14 Bash: Check the offset unit and its journal lines
+      17:26:16 Read: .claude/skills/run/SKILL.md
+      17:26:19 Edit: .claude/skills/run/SKILL.md
+      17:26:39 Read: <scratchpad>/scratchpad/v3/auth_readings.md
+      17:27:11 Bash: Rewrite readings 1, 2, 3, 5, 6 and 7 per round 159
+      17:27:21 Bash: Fix the quote script and rebuild the auth entry
+      17:27:28 Bash: Locate the pilot entry passages to change
+      17:27:38 Bash: Apply round 159 fixes to the pilot entry
+      17:27:43 Bash: Rewrap the long dedup line
+      17:27:48 Bash: Reflow items (d) and (e) of the pilot entry
+      17:27:53 Bash: Lint the changed files and check the offset unit
+      17:27:55 Bash: Format the test file and check offset progress
+      17:28:07 SendMessage: Round 160: re-review after round 159 fixes
+      17:28:08 Bash: Wait in background for the offset unit to exit
+      17:28:13 Bash: Read the verbatim log-quoting helper
+
+  Two of them started background waits, from 17:16:19 to 17:28:56 and
+  from 17:28:08 to 17:28:59 (their output files' write times). Each polled
+  `systemctl --user show` every 5 s until the unit had exited; the first
+  ran 12 min 37 s, about 150 polls (ARITHMETIC). The
+  pytest runs at 17:25:30 to 17:25:49 were four, each 1 to 5 s. The calls
+  at 17:25:22 and 17:25:27 ran no test: one venv has no pytest, and the
+  other path did not exist.
+- The files under the repository written inside the window, from `find
+  -newermt` over it, last write times (.git/objects pruned; copied by
+  script):
+
+      17:16:14 ./src/scripts/v3_pilot_plan.py
+      17:25:09 ./src/scripts/v3_pilot.py
+      17:25:09 ./src/scripts/v3_pilot_score.py
+      17:25:31 ./src/scripts/__pycache__/v3_pilot_plan.cpython-310.pyc
+      17:25:31 ./src/scripts/__pycache__/v3_pilot_score.cpython-310.pyc
+      17:25:51 ./.pytest_cache/v/cache/lastfailed
+      17:26:36 ./.claude/skills/run/SKILL.md
+      17:27:53 ./.ruff_cache/0.16.7/9980582793799392717
+      17:27:55 ./src/tests/test_v3_lookback.py
+
+  A file written in the window and again after it does not show: .coverage
+  was written at 17:25:33 by the 17:25:30 pytest, coverage on (read by hand
+  in review round 161), and overwritten by make check at 17:31:48. Nor can
+  `find` show a deletion: the act at 17:13:36 applied the v3 rule patch
+  with `git apply`, which wrote src/scripts/v3_pilot_plan.py and
+  src/tests/test_v3_lookback.py (both show only later write times), and
+  removed the scratchpad worktree with `git worktree remove --force`, which
+  deleted it, .git/worktrees/wt_v3 and the then-empty .git/worktrees.
+  .git/index was not written in the window.
+- The reviewer's tool calls inside the window, from its transcript (copied
+  by script, window_acts.py over it): 38 calls, round 159's from 17:16:03
+  to 17:23:57 and round 160's first two at 17:28:12 and 17:28:13. They were
+  reads (cat, grep, sed, awk, diff, ls), sha256sum, git log, status and
+  diff, copies into the scratchpad, five `python -I -B` checks, and one
+  `v3_pilot.py --list-files` at 17:19:02 under `nice 19` (read by hand in
+  review round 161). It ran no systemctl.
+
+      17:16:03 Bash: List the v3 review files and read Ali's message
+      17:16:06 Bash: Read the standing-authorizations entry
+      17:16:07 Bash: Read the pilot freeze-lift entry
+      17:16:11 Bash: Show the main tree's uncommitted diff
+      17:16:21 Bash: Read the scripts that extracted and wrote the quote
+      17:16:29 Bash: Check the entry's quote against the message file and the transcript
+      17:16:39 Bash: Inspect both transcript messages that contain the v3 text
+      17:17:54 Bash: List the pilot scorer's functions and printed lines
+      17:17:56 Bash: Read the pilot scorer's definitions and output
+      17:18:11 Bash: Check the scorer's bootstrap constants and what the runaway guard is
+      17:18:14 Bash: Read what the runaway guard does and whether the run skill treats it as a safety trip
+      17:18:18 Bash: Check the run skill for safety trips, the box routine and unit checks
+      17:18:28 Bash: Check whether the sudoers rules are readable and where the commands resolve
+      17:18:35 Bash: Hash the snapshots and model, and read the edited launcher
+      17:18:47 Bash: Diff the launchers and drivers against their v2 originals
+      17:18:59 Bash: Check that pilot outputs do not exist yet and the tau line is verbatim
+      17:19:02 Bash: Print the pilot's file list with the allowed --list-files call
+      17:19:10 Bash: Compare the entry's file list with the printed list and check cited commits and numbers
+      17:19:15 Bash: Locate the decisions the pilot entry quotes and the review rounds it cites
+      17:19:20 Bash: Check the review rounds of e0393bb and Ali's 4 (b) and 5 (b)
+      17:19:23 Bash: Read the 4 (b)/5 (b) reading and look for the e0393bb review rounds
+      17:19:28 Bash: Find which entries rounds 116 and 118 reviewed and what e0393bb changed
+      17:19:32 Bash: Look up rounds 117 and 119 in this reviewer's transcript
+      17:19:38 Bash: Find pronouns, banned words and vendor names in the entries and code
+      17:19:43 Bash: Check whether the entries and code changed after my first read
+      17:19:50 Bash: Snapshot the current versions and find the remaining pronouns
+      17:19:54 Bash: Record the snapshot hashes and read the run skill's wait rule
+      17:20:04 Bash: Find em dashes in the readings and the pilot entry prose
+      17:20:12 Bash: Check every long quote in both entries against its source by script
+      17:20:49 Bash: Read the pilot driver's docstring for stale rule text
+      17:21:14 Bash: Check how the run skill handles waiting on a smoke
+      17:21:26 Bash: List check_turn's error messages
+      17:22:58 Bash: Recheck snapshot hashes and finding line numbers
+      17:23:03 Bash: Recheck pronouns and quoted passages
+      17:23:07 Bash: Recheck what the runaway guard is
+      17:23:57 SubagentHandback: 
+      17:28:12 Bash: Snapshot round 160 files and diff
+      17:28:13 Bash: Show the repo diff
+
+- My reading is that the numbers do not depend on any of this (read by
+  hand in review round 161):
+  - the replay's only clock is the audio clock it patches into
+    pipecat.audio.vad.silero;
+  - each variant builds a fresh analyzer and model, whose state is reset at
+    initialisation (pipecat silero.py:60, :165-167);
+  - onnxruntime runs on the CPU with 1 inter-op and 1 intra-op thread
+    (silero.py:49-58);
+  - pipecat's vad_analyzer.py reads no clock;
+  - `ex.map` returns the results in submission order, into dicts keyed by
+    job (ttfa_offset.py:735-738);
+  - the workers are forked, and no file edited in the window is imported
+    by the script;
+  - the files it reads late in the run (the sets' JSON and the manifests,
+    load_refs) were not written in the window.
+  Load changes its wall time, not its output.
+- The breach is recorded here, and nothing is re-run.
+
+THE READING, as registered.
+
+1. THE OFFSET PER ARM, as measured.
+   - Every arm's median of item medians lies between -19.3 ms (p3_dev,
+     STOP) and -17.6 ms (p9c, STOP). pass2's two arms are printed and lie
+     inside that range, but pass2 is NOT MEASURED (reading 2); without them
+     the range is the same.
+   - Over the 1702 distinct included turns of the 47 runs, the median is
+     -18.7 ms, p10 -20.2 and p90 -16.7. As STATISTICS registers it, the
+     line includes pass2's turns.
+   - The sign is negative: measured from the logged onset, the logged end
+     of speech comes about 19 ms before the replayed one. Per turn, the
+     TTFA from the replayed end is the logged TTFA plus the offset, so the
+     logged TTFAs are about 19 ms longer than the TTFA from where Silero, at
+     the live settings, ends the speech.
+   - The grid's per-turn spread has a median of 40 to 60 ms per comparison,
+     so no comparison is IMPRECISE (the bar is 64 ms).
+   - The hangover lag is diagnostic, with no reading attached, as
+     registered. Its medians are -18.5 to -19.2 ms.
+
+2. PER COMPARISON, on the paired offset difference (treatment - baseline,
+   the sign of every macro):
+   - p3_multi (\PthreeDiff): +0.4 ms [+0.1, +0.5], 70 items. The CI
+     excludes 0, so as registered the two differences go side by side:
+     logged -357.1 ms [-411.8, -293.6]; from the replayed end -357.1 ms
+     [-411.6, -290.9]. The shift is the paired offset, +0.4 ms. The printed
+     pair moves by 0.0 ms (ARITHMETIC): medians of item medians are not
+     additive, as the registration's reading 2 says.
+   - p3_dev (\DevTTFADiff): -0.5 ms [-0.8, +0.3], 16 items. The CI includes
+     0: the offset did not differ detectably between the arms at this n.
+   - pass2 (\PtwoDiff): NOT MEASURED. Only 280 of 372 turns (75%) agree
+     with the replay on resumptions, below the 80% bar, so no correction is
+     read from it. Its paired lines are in the log and are not read.
+   - p9c (\PnineDiff): +0.4 ms [-0.6, +1.0], 16 items. The CI includes 0:
+     the offset did not differ detectably between the arms at this n.
+   - residency (\ResidencyTTFA): +0.1 ms [-0.4, +0.8], 16 items. The CI
+     includes 0: the offset did not differ detectably between the arms at
+     this n.
+   - residency_full (\ResidencyFull): +0.2 ms [-0.1, +0.7], 16 items. The CI
+     includes 0: the offset did not differ detectably between the arms at
+     this n.
+   - partials_dev (\PartialsDev): +0.1 ms [-0.4, +0.9], 16 items. The CI
+     includes 0: the offset did not differ detectably between the arms at
+     this n.
+   - thinker, still running - reactive (\ThinkerOverlap): -0.4 ms [-0.6,
+     -0.1], 280 turns. The CI excludes 0, so the two differences go side by
+     side: logged +97.1 ms [+82.3, +109.5]; from the replayed end +99.5 ms
+     [+86.1, +110.7]. The shift is the paired offset, -0.4 ms. The printed
+     pair moves by +2.4 ms, the other way (ARITHMETIC): medians of turn
+     differences are not additive, as the registration's reading 2 says.
+     - Its grid sensitivity disagrees with the primary on whether the CI
+       excludes 0: -0.2 ms [-0.7, +0.4]. As registered, it is reported
+       beside the primary.
+   - thinker, finished - reactive (\ThinkerFinished): -0.1 ms [-0.6, +0.5],
+     66 turns. The CI includes 0: the offset did not differ detectably
+     between the arms at this n.
+     - Its grid sensitivity disagrees with the primary in sign: +1.8 ms
+       [-0.6, +18.7]. As registered, it is reported beside the primary.
+   The other seven sensitivity lines equal their primary lines.
+
+3. THE CHAPTERS (the registration's reading 3).
+   - What becomes measured is where the logged mark lies against Silero's
+     end at the live settings: about 19 ms early, measured from the onset.
+   - Where Silero's end lies against the acoustic end of speech stays
+     unmeasured, and the onset's own lag is the shared zero.
+   - Chapter 3 and Chapter 7 will say both. Those edits wait until v3 is
+     scored (Ali, 2026-12-08: "The thesis chapters pause until v3 is
+     scored").
+
+4. No claim macro changes. Citing the offset in the paper is Ali's
+   decision.
+
+5. The populations are the script's own. Its logged differences can differ
+   from the macros. The number that bears on each macro is the paired offset
+   difference.
+
+THE REPLAYS. There were 219 primary replays. 206 found one region and 13 a
+split; each comparison's "excluded" line counts the turns removed. In the
+grid, 42 of the 116 files have at least one variant that is not one region.
+
+Reviewed before commit (round 161: 10 findings, 10 resolved; round 162: 5
+findings, 5 resolved).
