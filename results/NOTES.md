@@ -17930,3 +17930,300 @@ reading 6, sets out.
 
 Reviewed before commit (round 159: 13 findings, 13 resolved; round 160: 11
 findings, 11 resolved; round 163: 3 findings, 3 resolved).
+
+## 2026-12-08 — RESULTS: the v3 lookback pilot, STEP 0: GO (first-word survival after a commit 20/31 to 28/32, stops at the first word 9/31 to 0/32)
+
+The pilot of "2026-12-08 — THE FREEZE LIFTED FOR THE V3 LOOKBACK PILOT", on
+its launch build 2922a00. Descriptive: no registration and no hypothesis
+test; the one decision is the GO line, Ali's rule.
+
+THE RUNS.
+- The launch build, 2922a00, passed make check before its commit
+  (17:47:54; "632 passed, 1 skipped, 1 warning in 33.21s", copied by
+  script).
+- The smoke, unit twl-v3-pilot-smoke, was launched at 17:48:20 without
+  --wait. The watchdog exited at 17:48:46. Its lines (read by hand): every
+  VALIDITY line, RULE and DONE for both arms, no STOP. Its outputs are
+  never scored. Its launcher's ARMED and exit lines (copied by script):
+
+    ARMED 2026-12-08T17:48:21-05:00
+    watchdog exit 0 2026-12-08T17:48:46-05:00
+
+- The full run, unit twl-v3-pilot-full, was launched at 17:54:44. The
+  watchdog exited at 17:56:56: 2 min 12 s (ARITHMETIC), against the
+  smoke-derived estimate of 5 min. The launcher's lines and the driver's
+  (copied by script). The two "VALIDITY files" lines are left out for
+  length: each lists the 20 files the pilot's entry lists, checked by
+  script. Every VALIDITY line was read, and none fails:
+
+    [2026-12-08T17:54:44-0500] watchdog: guarding pid 1269011, ceiling 85.0 C, trips [74.0, 95.0, 104.5], poll 2.0s
+    driver pid 1269011 pgid 1269011 cmd [bash results/raw/script_snapshots/v3_pilot.sh full ]; watchdog pid 1269012 watches [1269011]
+    ARMED 2026-12-08T17:54:45-05:00
+    [2026-12-08T17:56:56-0500] watchdog: guarded pid 1269011 exited; peak tj 62.6 C over 66 samples
+    watchdog exit 0 2026-12-08T17:56:56-05:00
+    === v3 pilot full 2026-12-08T17:54:46-05:00 build 2922a005f20c1abf55caa44c16b0da730b25a976 pid 1269011 ===
+    v3 pilot v2: driver pid 1269049, pgid 1269011 (2026-12-08T17:54:46-05:00)
+    VALIDITY tau: results/raw/run_logs/20261201_v2_tau4/tau.log chose 0.54 for L15_R600_text_s1 on results/raw/commit_labels/v2_s3/librispeech-test-clean.onpolicy
+    VALIDITY replay: step 1's librispeech-test-clean settings and hypothesis model, guard on: {'duty_max': 0.6, 'min_uncommitted_s': 1.0, 'agreement_n': 2, 'tail_guard_s': 0.3, 'use_initial_prompt': True, 'poll_s': 0.05, 'min_decode_s': 0.2, 'stop_secs': 0.8, 'sample_rate': 16000}
+    VALIDITY step 1's label files: the sha256 the training manifest records
+    VALIDITY model: results/raw/step2/v2_m3/models/L15_R600_text_s1.txt (sha256 3c0a706a8b90ec2d00f539c998a9b0aac215eea2ddfb1af1cb560568d9683527) reproduces its scored P on 23465 selection-set rows (largest difference 0.0e+00)
+    VALIDITY corpus: the files' sha256 verified
+    RULE v2: lookback 0.0 s; prompt before the decode start False; dedup up to 0 words; tail guard 0.3 s; tau 0.54
+    DONE: 20 files, rule v2, in 58 s; tj max 61.0 C, now 60.8 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +0; results/raw/step2/v3_pilot_v2/pilot.jsonl
+    v3 pilot v3: driver pid 1269131, pgid 1269011 (2026-12-08T17:55:51-05:00)
+    VALIDITY tau: results/raw/run_logs/20261201_v2_tau4/tau.log chose 0.54 for L15_R600_text_s1 on results/raw/commit_labels/v2_s3/librispeech-test-clean.onpolicy
+    VALIDITY replay: step 1's librispeech-test-clean settings and hypothesis model, guard on: {'duty_max': 0.6, 'min_uncommitted_s': 1.0, 'agreement_n': 2, 'tail_guard_s': 0.3, 'use_initial_prompt': True, 'poll_s': 0.05, 'min_decode_s': 0.2, 'stop_secs': 0.8, 'sample_rate': 16000}
+    VALIDITY step 1's label files: the sha256 the training manifest records
+    VALIDITY model: results/raw/step2/v2_m3/models/L15_R600_text_s1.txt (sha256 3c0a706a8b90ec2d00f539c998a9b0aac215eea2ddfb1af1cb560568d9683527) reproduces its scored P on 23465 selection-set rows (largest difference 0.0e+00)
+    VALIDITY corpus: the files' sha256 verified
+    RULE v3: lookback 1.0 s; prompt before the decode start True; dedup up to 5 words; tail guard 0.3 s; tau 0.54
+    DONE: 20 files, rule v3, in 59 s; tj max 62.2 C, now 62.1 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +0; results/raw/step2/v3_pilot_v3/pilot.jsonl
+    === done 2026-12-08T17:56:55-05:00 ===
+
+- The full outputs' headers (copied by script; build, rule, tau, limit,
+  model sha256):
+
+    v2: build 2922a005f20c1abf55caa44c16b0da730b25a976; rule v2; tau 0.54; limit 0; model sha256 3c0a706a8b90ec2d...; files 20
+    v3: build 2922a005f20c1abf55caa44c16b0da730b25a976; rule v3; tau 0.54; limit 0; model sha256 3c0a706a8b90ec2d...; files 20
+
+- The wakeups, Ali's exception to the fence (from the session's record):
+  17:54:02, which read the smoke's unit inactive, and 18:01:02, which read
+  the full run's unit inactive.
+- My tool calls inside the two windows, from the session transcript
+  (copied by script, window_acts.py over it):
+
+    smoke window, 17:48:20 to 17:48:46:
+    17:48:24 ScheduleWakeup: 
+    full window, 17:54:44 to 17:56:56:
+    17:54:44 Bash: Record the estimate and launch the full pilot unit
+    17:54:50 ScheduleWakeup: 
+
+  The 17:54:44 call is the launch itself. ScheduleWakeup is the session's
+  scheduler: the call started no process, and the fence checks' find lists
+  nothing it wrote in the repository or the scratchpad. The reviewer made no call in either window (its transcript,
+  the same script).
+
+THE BOARD before each launch, the routine run here (copied by script from
+the records saved before each launch). The first record's `pgrep -fa
+llama-server` matched two lines, both the check's own shell, whose command
+line holds "llama-server"; there was no other match. They are left out, and
+its `pgrep -x llama-server` line, empty, is kept. The twl-llama state
+appended to the second of them read "inactive". On the zram line, the
+devices /dev/zram0 to /dev/zram5 exist and none is a swap.
+
+    == 2026-12-08T17:48:11-05:00 board before the smoke, build 2922a00
+    -- tree: []
+    swapoff exit 0
+    swapon exit 0
+    -- /proc/swaps:
+    Filename				Type		Size		Used		Priority
+    /swapfile                               file		8388604		0		-2
+    -- swapon --show:
+    NAME      TYPE SIZE USED PRIO
+    /swapfile file   8G   0B   -2
+    Created symlink /etc/systemd/system/fwupd-refresh.timer → /dev/null.
+    Created symlink /etc/systemd/system/fwupd.service → /dev/null.
+    mask exit 0
+    -- is-enabled: masked masked 
+    -- fwupd.service active: inactive
+    -- zram: /dev/zram0 /dev/zram1 /dev/zram2 /dev/zram3 /dev/zram4 /dev/zram5 0 zram swaps
+    -- run lock free
+    -- spotifyd: active
+    -- tj: cpu-thermal	gpu-thermal	cv0-thermal	cv1-thermal	cv2-thermal	soc0-thermal	soc1-thermal	soc2-thermal	tj-thermal
+    -- tj-thermal 596e-1 C
+    -- outputs: ls: cannot access 'results/raw/step2/v3_pilot_*': No such file or directory ls: cannot access 'results/raw/run_logs/v3_pilot_*': No such file or directory 
+    -- free:
+                   total        used        free      shared  buff/cache   available
+    Mem:            7619        1724        1506           5        4389        5657
+    Swap:           8191           0        8191
+    -- kernel swap lines since 5 min:
+    Dec 08 17:48:11 kernel: Adding 8388604k swap on /swapfile.  Priority:-2 extents:92 across:266092544k SS
+    -- pgrep -x llama-server: [] (the pgrep -fa lines above were this check's own shell)
+
+    == 2026-12-08T17:54:36-05:00 board before the full pilot, build 2922a00
+    -- tree: []
+    -- pgrep -x llama-server: []; twl-llama inactive
+    swapoff exit 0
+    swapon exit 0
+    -- /proc/swaps:
+    Filename				Type		Size		Used		Priority
+    /swapfile                               file		8388604		0		-2
+    Created symlink /etc/systemd/system/fwupd-refresh.timer → /dev/null.
+    Created symlink /etc/systemd/system/fwupd.service → /dev/null.
+    mask exit 0
+    -- is-enabled: masked masked 
+    -- fwupd.service active: inactive
+    -- zram swaps: 0
+    -- run lock free
+    -- spotifyd: active
+    -- tj-thermal 586e-1 C
+    -- full outputs: ls: cannot access 'results/raw/step2/v3_pilot_v2': No such file or directory ls: cannot access 'results/raw/step2/v3_pilot_v3': No such file or directory ls: cannot access 'results/raw/run_logs/v3_pilot_full': No such file or directory 
+    -- kernel swap lines since 2 min:
+    Dec 08 17:54:36 kernel: Adding 8388604k swap on /swapfile.  Priority:-2 extents:92 across:266092544k SS
+    -- estimate (read by hand from the smoke: ~6 s start-up and ~3 s per file per arm): 2 x (6 + 20 x 3) s = 132 s (ARITHMETIC), put at 5 min; first wakeup at launch + 5 min
+
+THE FENCE CHECKS, read after each unit had exited (copied by script; the
+scratchpad's path shortened to <scratchpad>; the pam_unix "session opened"
+and "session closed" lines of the driver's two `nvpmodel -q` sudo calls,
+eight lines in the smoke's record, left out):
+
+    == fence check, smoke, window 2026-12-08 17:48:20 to 2026-12-08 17:48:47 (the watchdog's exit 17:48:46), read 2026-12-08T17:54:21-05:00
+    -- repo files written in the window:
+    17:48:20 ./results/raw/run_logs/v3_pilot_smoke/watchdog.pid
+    17:48:21 ./results/raw/run_logs/v3_pilot_smoke/armed
+    17:48:33 ./results/raw/run_logs/v3_pilot_smoke/pilot_v2.log
+    17:48:33 ./results/raw/step2/v3_pilot_v2_smoke/pilot.jsonl
+    17:48:35 ./results/raw/.run.lock
+    17:48:45 ./results/raw/run_logs/v3_pilot_smoke/driver_py.log
+    17:48:45 ./results/raw/run_logs/v3_pilot_smoke/pilot_v3.log
+    17:48:45 ./results/raw/step2/v3_pilot_v3_smoke/pilot.jsonl
+    17:48:46 ./results/raw/run_logs/v3_pilot_smoke/driver.log
+    17:48:46 ./results/raw/run_logs/v3_pilot_smoke/launch.log
+    17:48:46 ./results/raw/run_logs/v3_pilot_smoke/watchdog.json
+    17:48:46 ./results/raw/run_logs/v3_pilot_smoke/watchdog.log
+    -- repo files written after the window:
+    -- .git in the window:
+    17:48:35 .git
+    -- .git/index, HEAD: 2026-12-08 17:47:55.629708723 -0500 2026-09-15 11:42:07.947362696 -0400 
+    -- scratchpad newer than the launch:
+    17:48:20.0906762080 <scratchpad>/v3/board_smoke.txt
+    17:54:21.8208052260 <scratchpad>/v3
+    -- kernel journal in the window:
+    -- No entries --
+    -- user journal in the window:
+    2026-12-08T17:48:20-0500 systemd[1243]: Started /bin/bash -c exec bash results/raw/script_snapshots/v3_pilot_launch.sh smoke >> results/raw/run_logs/v3_pilot_smoke/launch.log 2>&1 < /dev/null.
+    2026-12-08T17:48:23-0500 sudo[1268608]:      ali : PWD=/home/ali/think-while-listening ; USER=root ; COMMAND=/usr/sbin/nvpmodel -q
+    2026-12-08T17:48:35-0500 sudo[1268668]:      ali : PWD=/home/ali/think-while-listening ; USER=root ; COMMAND=/usr/sbin/nvpmodel -q
+    2026-12-08T17:48:46-0500 systemd[1243]: twl-v3-pilot-smoke.service: Consumed 46.919s CPU time.
+    -- user journal, the unit:
+    2026-12-08T17:48:20-0500 systemd[1243]: Started /bin/bash -c exec bash results/raw/script_snapshots/v3_pilot_launch.sh smoke >> results/raw/run_logs/v3_pilot_smoke/launch.log 2>&1 < /dev/null.
+    2026-12-08T17:48:23-0500 sudo[1268608]:      ali : PWD=/home/ali/think-while-listening ; USER=root ; COMMAND=/usr/sbin/nvpmodel -q
+    2026-12-08T17:48:35-0500 sudo[1268668]:      ali : PWD=/home/ali/think-while-listening ; USER=root ; COMMAND=/usr/sbin/nvpmodel -q
+    2026-12-08T17:48:46-0500 systemd[1243]: twl-v3-pilot-smoke.service: Consumed 46.919s CPU time.
+    -- system journal in the window, by identifier:
+    {'systemd': 2, 'sudo': 6}
+    -- /proc/swaps:
+    Filename				Type		Size		Used		Priority
+    /swapfile                               file		8388604		0		-2
+    -- driver's process group: []
+    -- outputs:
+    3 lines 22b9a44692275be1 results/raw/step2/v3_pilot_v2_smoke/pilot.jsonl
+    {"header": {"build": "2922a005f20c1abf55caa44c16b0da730b25a976", "args": ["--models", "results/raw/step2/v2_m3", "--config", "L15_R600_text", "--seed", "1", "--tau", "0.54", "--tau-log", "results/raw/
+    3 lines 755e1c1666ab7fbd results/raw/step2/v3_pilot_v3_smoke/pilot.jsonl
+    {"header": {"build": "2922a005f20c1abf55caa44c16b0da730b25a976", "args": ["--models", "results/raw/step2/v2_m3", "--config", "L15_R600_text", "--seed", "1", "--tau", "0.54", "--tau-log", "results/raw/
+    -- grep of the driver logs for STOP|ABORT|Traceback|Error:
+    none
+    Removed /etc/systemd/system/fwupd-refresh.timer.
+    Removed /etc/systemd/system/fwupd.service.
+    unmask exit 0 at 2026-12-08T17:54:36-05:00
+    -- is-enabled: enabled static 
+
+    == fence check, full pilot, window 2026-12-08 17:54:44 to 2026-12-08 17:56:57 (the watchdog's exit 17:56:56), read 2026-12-08T18:01:13-05:00
+    -- repo files written in the window:
+    17:54:44 ./results/raw/run_logs/v3_pilot_full/watchdog.pid
+    17:54:45 ./results/raw/run_logs/v3_pilot_full/armed
+    17:55:50 ./results/raw/run_logs/v3_pilot_full/pilot_v2.log
+    17:55:50 ./results/raw/step2/v3_pilot_v2/pilot.jsonl
+    17:55:52 ./results/raw/.run.lock
+    17:56:55 ./results/raw/run_logs/v3_pilot_full/driver.log
+    17:56:55 ./results/raw/run_logs/v3_pilot_full/driver_py.log
+    17:56:55 ./results/raw/run_logs/v3_pilot_full/pilot_v3.log
+    17:56:55 ./results/raw/step2/v3_pilot_v3/pilot.jsonl
+    17:56:56 ./results/raw/run_logs/v3_pilot_full/launch.log
+    17:56:56 ./results/raw/run_logs/v3_pilot_full/watchdog.json
+    17:56:56 ./results/raw/run_logs/v3_pilot_full/watchdog.log
+    -- repo files written after the window:
+    -- .git in the window:
+    17:55:52 .git
+    -- .git/index, HEAD: 2026-12-08 17:47:55.629708723 -0500 2026-09-15 11:42:07.947362696 -0400 
+    -- scratchpad newer than the launch:
+    17:54:44.5336838400 <scratchpad>/v3/board_full.txt
+    18:01:13.2366256390 <scratchpad>/v3
+    -- kernel journal in the window:
+    -- No entries --
+    -- user journal in the window:
+    2026-12-08T17:54:44-0500 systemd[1243]: Started /bin/bash -c exec bash results/raw/script_snapshots/v3_pilot_launch.sh full >> results/raw/run_logs/v3_pilot_full/launch.log 2>&1 < /dev/null.
+    2026-12-08T17:54:48-0500 sudo[1269065]:      ali : PWD=/home/ali/think-while-listening ; USER=root ; COMMAND=/usr/sbin/nvpmodel -q
+    2026-12-08T17:55:52-0500 sudo[1269148]:      ali : PWD=/home/ali/think-while-listening ; USER=root ; COMMAND=/usr/sbin/nvpmodel -q
+    2026-12-08T17:56:56-0500 systemd[1243]: twl-v3-pilot-full.service: Consumed 5min 24.803s CPU time.
+    -- system journal in the window, by identifier:
+    {'systemd': 2, 'sudo': 6, 'tailscaled': 18}
+    -- /proc/swaps:
+    Filename				Type		Size		Used		Priority
+    /swapfile                               file		8388604		0		-2
+    -- driver's process group: []
+    -- outputs:
+    21 lines 50fd5534c564627a results/raw/step2/v3_pilot_v2/pilot.jsonl
+    21 lines 87dcd535cf5d7c00 results/raw/step2/v3_pilot_v3/pilot.jsonl
+    -- grep of the run logs for STOP|ABORT|Traceback|Error|SMOKE:
+    none
+    Removed /etc/systemd/system/fwupd-refresh.timer.
+    Removed /etc/systemd/system/fwupd.service.
+    unmask exit 0 at 2026-12-08T18:01:20-05:00
+    -- is-enabled: enabled static 
+
+- The full run's system journal holds 18 tailscaled lines in its window,
+  from a resident daemon that the run skill's list (extension,
+  login-session and fwupd lines) does not name. They are recorded here and
+  not quoted, because they carry network identifiers. In words (review
+  round 164, identifiers redacted): one change of network path at 17:56:00
+  (a relay reconnect, endpoints and a peer's path changed), then a
+  route-removal notice every 3 s until 17:56:54 and one rate-limit notice;
+  no login, session or SSH line. The daemon was already running, and the
+  smoke's window has none. The driver's BOARD
+  line reads "the replay's clock is simulated, so wall time, clocks and swap
+  enter no number".
+- The scratchpad file written in each window is that run's board record,
+  written in the launch's own command just before systemd-run.
+
+THE NUMBERS: src/scripts/v3_pilot_score.py over the two arms. Its log,
+results/raw/run_logs/v3_pilot_score/score.log (sha256 c0f423d8a7a940df...,
+sha256sum's), verbatim (copied by script):
+
+    # v3_pilot_score.py build 2922a005f20c1abf55caa44c16b0da730b25a976; --v2 results/raw/step2/v3_pilot_v2/pilot.jsonl --v3 results/raw/step2/v3_pilot_v3/pilot.jsonl --log results/raw/run_logs/v3_pilot_score/score.log
+    VALIDITY: both arms build 2922a005f20c (clean), results/raw/step2/v2_m3/models/L15_R600_text_s1.txt (sha256 3c0a706a8b90...), tau 0.54, the same settings; rule v2 {'lookback_s': 0.0, 'prompt_before_start': False, 'dedup_max_n': 0}, v3 {'lookback_s': 1.0, 'prompt_before_start': True, 'dedup_max_n': 5}; the pilot's 20 files with the same turns and finals; every turn follows its arm's rule
+    FILES 20; CIs: 95 % percentile bootstrap over files, 2000 resamples, seed 0, one set of draws for every number and both arms
+    FIRST-WORD SURVIVAL after a commit: v2 0.6452 [0.4211, 0.8148]; v3 0.8750 [0.7111, 1.0000]; v3 - v2 +0.2298 [+0.0667, +0.4381]
+    FIRST-WORD P after a commit (median): v2 0.9053 [0.5072, 0.9607]; v3 0.9946 [0.9784, 0.9991]; v3 - v2 +0.0894 [+0.0256, +0.4871]
+    STOPS AT THE FIRST WORD after a commit (P-stop or guard first): v2 0.2903 [0.1071, 0.5000]; v3 0.0000 [0.0000, 0.0000]; v3 - v2 -0.2903 [-0.5000, -0.1071]
+    CORRECT-COMMITTED FRACTION: v2 0.5237 [0.3458, 0.6674]; v3 0.6185 [0.4418, 0.7354]; v3 - v2 +0.0948 [+0.0035, +0.1888]
+    ARM v2: 52 offers, 31 after a commit (20 first words survive, 0 whose final unit was taken, 9 P-stops at the first word, 0 guard-first without one, 0 first words with no number token); 422 final scored words, 221 correct-committed; 230 commits, 221 correct, false-commit rate 0.0391; duplicate 0, unaligned 9, pending 0, blocked 0; words discarded 0, deduped 0; decoded audio 151.5 s
+    ARM v3: 53 offers, 32 after a commit (28 first words survive, 0 whose final unit was taken, 0 P-stops at the first word, 0 guard-first without one, 0 first words with no number token); 422 final scored words, 261 correct-committed; 272 commits, 261 correct, false-commit rate 0.0404; duplicate 0, unaligned 11, pending 0, blocked 0; words discarded 90, deduped 0; decoded audio 162.2 s
+    EXCLUDED v2: without the 0 offers whose first word's final unit was taken, 31 offers after a commit: survival 0.6452, median P 0.9053, stops at the first word 0.2903
+    EXCLUDED v3: without the 0 offers whose first word's final unit was taken, 32 offers after a commit: survival 0.8750, median P 0.9946, stops at the first word 0.0000
+    GO, Ali, 2026-12-08: "GO if first-word survival after a commit rises by ≥ 5 points and stops at the first word fall": first-word survival v3 - v2 = 28/32 - 20/31 = +0.229839, at least +0.05: True; stops at the first word v3 - v2 = 0/32 - 9/31 = -0.290323, below 0: True
+    DESCRIPTIVE: no registration and no hypothesis test; the one decision is the GO line, Ali's rule
+
+THE READING.
+- GO, on the GO line. First-word survival, v3 − v2, is 28/32 − 20/31 =
+  +0.229839, at least 0.05. The stops at the first word, v3 − v2, are 0/32
+  − 9/31 = -0.290323, below 0. As the pilot's entry sets out (its THE
+  GO/NO-GO: "GO: STEP 1, the pre-registration, without waiting on Ali"),
+  with the entry "V3 TO COMPLETION (Ali)", reading 8, STEP 1 follows.
+- Beside, descriptive, not gating:
+  - the survival difference's CI is [+0.0667, +0.4381] and the stops'
+    [-0.5000, -0.1071];
+  - the correct-committed fraction moves from 0.5237 to 0.6185, v3 − v2
+    +0.0948 [+0.0035, +0.1888];
+  - the first word's median P moves from 0.9053 to 0.9946;
+  - over 20 files and 31 and 32 offers after a commit, the CIs are wide.
+- Under the v3 rule, no offer after a commit stopped at its first word (0
+  of 32).
+- The dedup dropped no word on these 20 files ("deduped 0"). The v3 rule
+  discarded 90 words whose centre lay before the committed end. How the
+  change splits between λ, the prompt and the dedup is not shown.
+- Beside, per arm, no CI:
+  - false-commit rate 0.0391 (v2, 230 commits) and 0.0404 (v3, 272
+    commits);
+  - unaligned commits 9 and 11;
+  - decoded audio 151.5 s and 162.2 s, so v3 decodes 10.7 s more
+    (ARITHMETIC);
+  - no offer's first word had a final unit already taken in either arm, so
+    the EXCLUDED lines equal the main ones.
+- The pilot's entry, verbatim (copied by script, rewrapped):
+
+    Beside, not comparable (other files, another set): v2's scored loop on
+    the 574 selection files stopped at the first word in 560 of 1558 offers
+    after a commit, 0.3594 [0.3225, 0.3963] (02cc328).
+
+Reviewed before commit (round 164: 10 findings, 10 resolved).
