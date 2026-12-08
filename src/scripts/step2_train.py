@@ -62,6 +62,16 @@ declared there, before any fit.
   against each earlier source in turn), all and held out: the rows that
   recur round after round before a turn's first commit, and so weigh more.
 
+- v3's rounds (PRE-REGISTRATION of v3, 2026-12-08; Ali's "configuration by
+  held-out log-loss"): the same, but every declared configuration is fit
+  (no --configs), and the CHOSEN CONFIG line names the one with the lowest
+  held-out log-loss averaged over its three seeds, a tie to the first
+  declared (step 2's rule, its AMENDMENT of 2026-11-24, item 1); the MEDIAN
+  SEED line then names that configuration's median seed (M'(r)). With one
+  configuration there is no CHOSEN CONFIG line, as in v2. The fits of every
+  configuration made before v3 (step 2's, the retrained model's) logged
+  neither line; a rerun of one now prints both.
+
 Writes, under --out: manifest.json; models/<config>_s<seed>.txt;
 heldout/<config>_s<seed>.parquet (source, key, turn, hyp_index, word_index,
 label, p; source "step1" or "onpolicy", since the two share keys);
@@ -147,6 +157,23 @@ CONFIGS = [
     for text in (False, True)
 ]
 COLUMNS = ["utt", "turn", "hyp_index", "word_index", LABEL, "text_hash", *NUMERIC]
+
+
+def chosen_config(
+    logloss: dict[str, float], names: list[str], seeds: tuple[int, ...] | list[int]
+) -> tuple[str, dict[str, float]]:
+    """The configuration with the lowest held-out log-loss averaged over its
+    seeds, a tie to the first in `names` (step 2's rule, its AMENDMENT of
+    2026-11-24, item 1; v3's rounds re-choose it each fit)."""
+    means = {n: sum(logloss[f"{n}_s{sd}"] for sd in seeds) / len(seeds) for n in names}
+    best = min(means.values())
+    return next(n for n in names if means[n] == best), means
+
+
+def median_seed(ll: dict[int, float]) -> int:
+    """The seed whose held-out log-loss is the median of the three (a tie by seed)."""
+    ranked = sorted(ll, key=lambda sd: (ll[sd], sd))
+    return ranked[len(ranked) // 2]
 
 
 def guarded_out(labels: Path, corpus: str) -> set[tuple[str, int, int]]:
@@ -437,12 +464,19 @@ def main() -> None:
                 f"FIT {name}: {cfg['rounds']} rounds, {time.monotonic() - t0:.0f} s; held-out "
                 f"log-loss {logloss[name]:.6f} over {len(ph)} rows"
             )
-    if len(configs) == 1:
-        cname = str(configs[0]["name"])
-        ll = {sd: logloss[f"{cname}_s{sd}"] for sd in SEEDS}
-        ranked = sorted(SEEDS, key=lambda sd: (ll[sd], sd))
-        per_seed = ", ".join(f"s{sd} {ll[sd]:.6f}" for sd in SEEDS)
-        say(f"MEDIAN SEED {ranked[len(ranked) // 2]}; held-out log-loss, {cname}: {per_seed}")
+    names = [str(c["name"]) for c in configs]
+    if len(configs) > 1:
+        cname, means = chosen_config(logloss, names, SEEDS)
+        say(
+            f"CHOSEN CONFIG {cname}; the lowest held-out log-loss averaged over seeds "
+            f"{', '.join(map(str, SEEDS))}, a tie to the first declared: "
+            + ", ".join(f"{n} {means[n]:.6f}" for n in names)
+        )
+    else:
+        cname = names[0]
+    ll = {sd: logloss[f"{cname}_s{sd}"] for sd in SEEDS}
+    per_seed = ", ".join(f"s{sd} {ll[sd]:.6f}" for sd in SEEDS)
+    say(f"MEDIAN SEED {median_seed(ll)}; held-out log-loss, {cname}: {per_seed}")
     manifest = {
         "build": build,
         "lightgbm": lgb.__version__,

@@ -68,6 +68,20 @@ stream the registration names (S(0) for M(0), else the model's latest
 on-policy directory);
 the header says v2 true. Each round writes to its own --out.
 
+WITH --v3 (the v3 PRE-REGISTRATION, 2026-12-08; a round's relabel, r = 1 ..
+3): as --v2, under the v3 rule, scripts/v3_pilot_plan.RULES["v3"]: each
+hypothesis decodes from max(0, committed_end - 1.0 s); words whose centre
+lies before the committed end are discarded (ModelCommitter's
+fresh_by_centre); the prompt is the committed text before the decode start;
+whisper_streaming's dedup on the re-decoded words (twl.label_replay.replay's
+lookback_s, prompt_before_start and dedup_max_n); the tail guard stays.
+check_turn checks every turn with the lookback, the prompt and the dedup.
+Round 1, without --train-log, runs the registered M'(0), v2's M(3) seed 1
+(results/raw/step2/v2_m3, L15_R600_text, seed 1); with --train-log, the
+fit's CHOSEN CONFIG line must name --config and its MEDIAN SEED line --seed
+(step2_train.py, every configuration fit). A RULE line states the rule; the
+header says v3 true and records the rule. Not with --v2.
+
 Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 
     step2_relabel.py --models results/raw/step2/primary --config L63_R200_text --seed 2
@@ -109,7 +123,8 @@ from scripts.commit_labels import (
 )
 from scripts.la_operating_point import provenance
 from scripts.step2_closed_loop import predictor, sha
-from scripts.step2_v2_tau import M0, chosen_tau, flag, logged_args
+from scripts.step2_v2_tau import M0, M0_V3, chosen_tau, flag, lineage_v3, logged_args, v3_round
+from scripts.v3_pilot_plan import RULES, Rule
 from twl import clocks
 from twl.closed_loop import ModelCommitter
 from twl.commit import Word
@@ -175,6 +190,7 @@ def main() -> None:
     p.add_argument("--tau", type=float, required=True)
     p.add_argument("--score", type=Path, default=None, help="step2_score.py's log (not with --v2)")
     p.add_argument("--v2", action="store_true", help="a v2 round (PRE-REGISTRATION 4f473db)")
+    p.add_argument("--v3", action="store_true", help="a v3 round (the v3 PRE-REGISTRATION)")
     p.add_argument("--tau-log", type=Path, default=None, help="step2_v2_tau.py's log (with --v2)")
     p.add_argument("--train-log", type=Path, default=None, help="step2_train.py's log (--v2)")
     p.add_argument("--out", type=Path, required=True)
@@ -183,6 +199,10 @@ def main() -> None:
     p.add_argument("--limit", type=int, default=0, help="the first N files only: a smoke test")
     p.add_argument("--cap-s", type=float, default=12600.0, help="Ali's cap: 3.5 h")
     args = p.parse_args()
+    if args.v2 and args.v3:
+        raise SystemExit("--v2 and --v3 are two rules; give one")
+    v2like = args.v2 or args.v3  # the v2 rounds' model choice and checks
+    rule: Rule = RULES["v3"] if args.v3 else RULES["v2"]
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     build = subprocess.run(
         ["git", "describe", "--always", "--dirty", "--abbrev=40"],
@@ -231,10 +251,12 @@ def main() -> None:
     lock_fd = hold_run_lock(REPO / RUN_LOCK)  # the fence, both ways
 
     # ---- VALIDITY, before the first decode
-    if args.v2:
+    if v2like:
         if args.score or args.tau_log is None:
-            stop("--v2 takes --tau-log (and --train-log after round 1), not --score")
-        tau_c, st_dir, st_stem = chosen_tau(args.tau_log, args.models, args.config, args.seed)
+            stop("--v2 and --v3 take --tau-log (and --train-log after round 1), not --score")
+        tau_c, st_dir, st_stem = chosen_tau(
+            args.tau_log, args.models, args.config, args.seed, v3=args.v3
+        )
         if tau_c != args.tau:
             stop(f"{args.tau_log} chose tau {tau_c} for {args.config}_s{args.seed}, not {args.tau}")
         say(
@@ -244,26 +266,51 @@ def main() -> None:
         if args.train_log is not None:
             trl = args.train_log.read_text()
             ms = re.search(r"^MEDIAN SEED (\d+);", trl, re.M)
+            mc = re.search(r"^CHOSEN CONFIG (\S+);", trl, re.M)
             targv = logged_args(trl, "step2_train.py")
+            fitted = (
+                flag(targv, "--configs") == [] and mc is not None and mc.group(1) == args.config
+                if args.v3
+                else flag(targv, "--configs") == [args.config]
+            )
             if (
                 [Path(x).resolve() for x in flag(targv, "--out")] != [args.models.resolve()]
-                or flag(targv, "--configs") != [args.config]
+                or not fitted
                 or ms is None
                 or int(ms.group(1)) != args.seed
             ):
-                stop(f"{args.train_log}: not the round's fit, median seed {args.seed}")
+                stop(f"{args.train_log}: not the fit of {args.config}, median seed {args.seed}")
             who = f"the round's median seed by held-out log-loss ({args.train_log})"
+        elif args.v3:
+            if (args.models.resolve(), args.config, args.seed) != (
+                M0_V3[0].resolve(),
+                *M0_V3[1:],
+            ):
+                stop(f"without --train-log the model is M'(0), {M0_V3}; this run asks otherwise")
+            who = "M'(0), v2's M(3) seed 1 (the v3 PRE-REGISTRATION)"
         elif (args.models.resolve(), args.config, args.seed) != (M0[0].resolve(), *M0[1:]):
             stop(f"without --train-log the model is M(0), {M0}; this run asks for {args.models}")
         else:
             who = "M(0), the retrained model (4f473db)"
         say(
-            f"VALIDITY model choice (v2): {args.config}_s{args.seed}, {who}, at tau {args.tau} "
-            f"as {args.tau_log} chose it"
+            f"VALIDITY model choice ({'v3' if args.v3 else 'v2'}): {args.config}_s{args.seed}, "
+            f"{who}, at tau {args.tau} as {args.tau_log} chose it"
         )
+        if args.v3:  # before a run that cannot be re-run (the void rule)
+            r = 0 if args.train_log is None else v3_round(args.models)
+            try:
+                chain = lineage_v3(args.models, r)
+            except SystemExit as e:
+                stop(str(e))
+            if args.train_log is not None and r < 1:
+                stop(f"{args.models}: a train log, but not a v3 round's fit (r = {r})")
+            say(
+                f"VALIDITY lineage: {args.models} is M'({r}) of the v3 lineage; its v3 streams "
+                f"{[str(x) for x in chain] or 'none'}"
+            )
     elif args.score is None:
-        stop("--score is required without --v2")
-    score = "" if args.v2 else args.score.read_text()
+        stop("--score is required without --v2 or --v3")
+    score = "" if v2like else args.score.read_text()
     chosen = re.search(r"-> (\S+) \(lowest mean held-out log-loss", score)
     mseed = re.search(r"^MEDIAN SEED (\d+);", score, re.M)
     mtau = re.search(r"^PRIMARY guarded \(scored\): tau\* ([0-9.]+);", score, re.M)
@@ -273,9 +320,9 @@ def main() -> None:
         else None
     )
     asked = (args.config, args.seed, args.tau)
-    if not args.v2 and scored_as != asked:
+    if not v2like and scored_as != asked:
         stop(f"the scoring log scored {scored_as}; this run asks for {asked}")
-    if not args.v2:
+    if not v2like:
         say(f"VALIDITY model choice: {scored_as}, as the scoring log scored")
     cfg = load_config(CONFIG)
     settings = dataclasses.replace(replay_settings(cfg), runaway_guard=True)
@@ -289,8 +336,14 @@ def main() -> None:
     if model_identity(tiny_name) != prov["settings"]["models"]["hypothesis"]:  # type: ignore[index]
         stop("tiny is not the model step 1 used")
     say(f"VALIDITY replay: step 1's {CORPUS} settings and hypothesis model, guard on: {mine}")
-    if args.v2 and settings.tail_guard_s != GUARD_S:
+    if v2like and settings.tail_guard_s != GUARD_S:
         stop(f"the replay's tail guard {settings.tail_guard_s} is not the v2 rule's {GUARD_S}")
+    if v2like:
+        say(
+            f"RULE {'v3' if args.v3 else 'v2'}: lookback {rule.lookback_s} s; prompt before the "
+            f"decode start {rule.prompt_before_start}; dedup up to {rule.dedup_max_n} words; "
+            f"tail guard {settings.tail_guard_s} s; tau {args.tau}"
+        )
     manifest = json.loads((args.models / "manifest.json").read_text())
     source_sha = {str(f): sha(f) for f in (rows_path, utts_path)}
     for f, h in source_sha.items():
@@ -362,6 +415,8 @@ def main() -> None:
         "cap_s": args.cap_s,
         "label_files_sha256": source_sha,
         "v2": args.v2,
+        "v3": args.v3,
+        "rule": dataclasses.asdict(rule) if v2like else None,
         "snap": False,  # the AMENDMENT of 2026-11-30: snapping dropped
         "tau_log": str(args.tau_log) if args.tau_log else None,
         "train_log": str(args.train_log) if args.train_log else None,
@@ -416,8 +471,9 @@ def main() -> None:
                         predict=predict,
                         tau=args.tau,
                         tail_guard_s=settings.tail_guard_s,
-                        tail_cut=args.v2,
+                        tail_cut=v2like,
                         snap=False,  # dropped by the AMENDMENT of 2026-11-30 (Ali's (c))
+                        fresh_by_centre=rule.lookback_s > 0,
                     )
                     res = replay(
                         turn_audio(pcm, origin, endpoint),
@@ -427,17 +483,24 @@ def main() -> None:
                         endpoint - origin,
                         open_s=float(t["opens_s"]) - origin,
                         model=m,
+                        lookback_s=rule.lookback_s,
+                        prompt_before_start=rule.prompt_before_start,
+                        dedup_max_n=rule.dedup_max_n,
                     )
-                    if args.v2:
+                    if v2like:
                         try:  # the registration's VALIDITY, per turn as it is decoded
                             check_turn(
                                 {"hyps": res.hyps},
                                 args.tau,
                                 settings.tail_guard_s,
                                 settings.runaway_guard,
+                                lookback_s=rule.lookback_s,
+                                initial_prompt=settings.use_initial_prompt,
+                                prompt_before_start=rule.prompt_before_start,
+                                dedup_max_n=rule.dedup_max_n,
                             )
                         except ValueError as e:
-                            stop(f"{uid} turn {k}: not the v2 rule's: {e}")
+                            stop(f"{uid} turn {k}: not the {'v3' if args.v3 else 'v2'} rule's: {e}")
                     rows += [dict(r, utt=uid, turn=k, turn_origin_s=origin) for r in res.rows]
                     turn_recs.append(
                         {

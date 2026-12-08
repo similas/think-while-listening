@@ -54,9 +54,35 @@ runs share --models and the configuration, their seeds 0, 1 and 2; every
 turn's records follow the v2 rule (twl.step2_v2.check_turn); each run covers
 574 files and 15220 scored final words.
 
+WITH --v3 (the v3 PRE-REGISTRATION, 2026-12-08): the three verdict loops of
+M'(2) (step2_v2_tau.lineage_v3), each at its own tau chosen on S'(2) with v3's
+counting (step2_v2_tau.py --v3), scored as above with every turn counted,
+offered and calibrated by a word's centre (twl.step2_count's by_centre, the
+v3 rule's fresh words), the headers v3 (the rule RULES["v3"], not v2), every
+turn checked under the v3 rule (check_turn with the lookback, the prompt and
+the dedup), and the configuration the one the fit's train log chose (its
+CHOSEN CONFIG, the header's train_log).
+
+THE UNGUARDED SENSITIVITY (--v3; the v3 PRE-REGISTRATION's READING of Ali's
+STEP 4): the loops run with the runaway guard on and record no P on the
+hypotheses it drops; step 1's stream is the one stream decoded with the
+guard off, holds the 574 selection files and has logged unguarded anchors.
+The scored loop's model, off-policy on step 1's stream of the 574 files (its
+rows; counted as v3's committer, eligible by centre, the stream's fresh
+words by start; v2_decide, the tail guard's cut on), counted with the
+runaway guard off, LA-2 and the oracle unguarded on the same stream (checked
+against --anchors' unguarded ANCHORS line, a VALIDITY line before any
+verdict line; the log is written before the sensitivity runs): g =
+(model - LA-2) / (oracle - LA-2), its CI over files, at the scored loop's
+tau, and at tau re-chosen on the 574 by step 2's rule (the grid, LA-2's
+unguarded false-commit rate the limit; in-sample); beside, the same
+off-policy count with the guard on, at the loop's tau. With no tau meeting
+the limit, the model commits nothing (tau None), as in step 2. Sensitivity,
+no verdict; off-policy, so not g_cl nor step 2's g.
+
 Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 
-    step2_v2_score.py --runs RUN_S0 RUN_S1 RUN_S2 --tau-log TAU_LOG
+    step2_v2_score.py [--v3] --runs RUN_S0 RUN_S1 RUN_S2 --tau-log TAU_LOG
         --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log
         [--labels results/raw/commit_labels/num] [--log FILE]
 """
@@ -64,6 +90,7 @@ Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import random
@@ -76,11 +103,21 @@ from typing import Any
 from scripts.la_operating_point import BOOT
 from scripts.step2_closed_loop_score import FILES, WORDS, recorded
 from scripts.step2_score import SEL, SELECTION_FROM, counts_file, g_of, load, sha
-from scripts.step2_v2_tau import chosen_tau, lineage
+from scripts.step2_v2_tau import (
+    GRID,
+    chosen_tau,
+    counts_at,
+    lineage,
+    lineage_v3,
+    load_stream,
+    predict_p,
+    train_choice,
+)
+from scripts.v3_pilot_plan import RULES
 from twl.step2_count import Counts, count_turn, la2_decide, oracle_decide, prepare_turn
 from twl.step2_rules import ece, quantile, rate, verdict
 from twl.step2_stops import offers_of_turn
-from twl.step2_v2 import GUARD_S, check_turn
+from twl.step2_v2 import GUARD_S, check_turn, choose_tau
 
 LAG_BAR_S, ECE_BAR, BINS = 1.0, 0.05, 10
 MECH_BOUND, MECH_VALUE = 0.45, 0.30
@@ -98,11 +135,13 @@ def arg(header: dict[str, Any], flag: str) -> str:
     return a[a.index(flag) + 1]
 
 
-def calib_bins(turn: dict[str, Any]) -> tuple[list[list[float]], float, float, int]:
+def calib_bins(
+    turn: dict[str, Any], by_centre: bool = False
+) -> tuple[list[list[float]], float, float, int]:
     """One turn's calibration: per bin (count, sum p, sum y), and sum (p-y)^2,
     sum y and n, over the scored fresh words with a P and label_num 0 or 1 of
-    its offered, guard-kept hypotheses."""
-    prep = prepare_turn(turn, guarded=True)
+    its offered, guard-kept hypotheses (``by_centre``: a v3 loop's fresh words)."""
+    prep = prepare_turn(turn, guarded=True, by_centre=by_centre)
     recs: dict[int, dict[str, Any]] = {}
     h = 0
     for hyp in turn["hyps"]:
@@ -141,7 +180,11 @@ def main() -> None:
     ap.add_argument("--anchors", type=Path, required=True, help="step2_anchors.py's log")
     ap.add_argument("--labels", type=Path, default=Path("results/raw/commit_labels/num"))
     ap.add_argument("--log", type=Path, default=None)
+    ap.add_argument("--v3", action="store_true", help="v3's verdict loops (by centre)")
     args = ap.parse_args()
+    name = "v3" if args.v3 else "v2"
+    rule = RULES[name]
+    by_centre = args.v3
     build = subprocess.run(
         ["git", "describe", "--always", "--dirty", "--abbrev=40"],
         capture_output=True,
@@ -162,8 +205,14 @@ def main() -> None:
         recs = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
         h, files = recs[0]["header"], recs[1:]
         st = h["settings"]
+        if args.v3:
+            ruled = (
+                bool(h.get("v3")) and not h.get("v2") and h.get("rule") == dataclasses.asdict(rule)
+            )
+        else:
+            ruled = bool(h.get("v2")) and not h.get("v3")
         if (
-            not h.get("v2")
+            not ruled
             or h.get("snap") is not False
             or h.get("segments")
             or h.get("reproduce")
@@ -172,7 +221,7 @@ def main() -> None:
             or float(st["tail_guard_s"]) != GUARD_S
             or not st.get("runaway_guard")
         ):
-            raise SystemExit(f"{path}: not a clean, full, guarded v2 loop without snapping")
+            raise SystemExit(f"{path}: not a clean, full, guarded {name} loop without snapping")
         mf = Path(h["model_file"])
         if hashlib.sha256(mf.read_bytes()).hexdigest() != h["model_sha256"]:
             raise SystemExit(f"{mf}: sha256 differs from the run's")
@@ -180,15 +229,31 @@ def main() -> None:
         tau = float(h["tau"])
         if Path(arg(h, "--tau-log")).resolve() != args.tau_log.resolve():
             raise SystemExit(f"{path}: its tau log is not {args.tau_log}")
-        tau_c, sd, ss = chosen_tau(args.tau_log, models, config, seed)
+        tau_c, sd, ss = chosen_tau(args.tau_log, models, config, seed, v3=args.v3)
         if tau_c != tau:
             raise SystemExit(f"{path}: tau {tau}, the tau log's {tau_c}")
+        if args.v3:
+            fit_config, _median = train_choice(Path(str(h["train_log"])), models)
+            if fit_config != config:
+                raise SystemExit(f"{path}: {h['train_log']} chose {fit_config}, not {config}")
+        v3_kw: dict[str, Any] = (
+            {
+                "lookback_s": rule.lookback_s,
+                "initial_prompt": bool(st["use_initial_prompt"]),
+                "prompt_before_start": rule.prompt_before_start,
+                "dedup_max_n": rule.dedup_max_n,
+            }
+            if args.v3
+            else {}
+        )
         for r in files:
             for k, t in enumerate(r["turns"]):
                 try:
-                    check_turn(t, tau, GUARD_S, guarded=True)
+                    check_turn(t, tau, GUARD_S, guarded=True, **v3_kw)
                 except ValueError as e:
-                    raise SystemExit(f"{path}: {r['utt']} turn {k}: not the v2 rule's: {e}") from e
+                    raise SystemExit(
+                        f"{path}: {r['utt']} turn {k}: not the {name} rule's: {e}"
+                    ) from e
         runs.append(
             {"path": path, "models": models, "config": config, "seed": seed, "tau": tau,
              "files": files, "stream": f"{sd}/{ss}", "build": str(h["build"])[:7]}
@@ -197,17 +262,26 @@ def main() -> None:
         raise SystemExit("the three runs are not of one fit and configuration")
     if sorted(r["seed"] for r in runs) != [0, 1, 2]:
         raise SystemExit(f"the runs' seeds are {[r['seed'] for r in runs]}, not 0, 1, 2")
-    chain = lineage(runs[0]["models"], 3, runs[0]["config"])
-    say(
-        f"VALIDITY lineage: {runs[0]['models']} is M(3), fit on 65d5683's on-policy rows and "
-        f"S(1), S(2), S(3) = {', '.join(str(x) for x in chain)}, each a clean v2 relabel by "
-        "the round before's model"
-    )
+    if args.v3:
+        chain = lineage_v3(runs[0]["models"], 2)
+        say(
+            f"VALIDITY lineage: {runs[0]['models']} is M'(2), fit on M(3)'s on-policy rows and "
+            f"S'(1), S'(2) = {', '.join(str(x) for x in chain)}, each a clean v3 relabel by "
+            f"the round before's model; the configuration {runs[0]['config']}, its fit's "
+            "CHOSEN CONFIG"
+        )
+    else:
+        chain = lineage(runs[0]["models"], 3, runs[0]["config"])
+        say(
+            f"VALIDITY lineage: {runs[0]['models']} is M(3), fit on 65d5683's on-policy rows and "
+            f"S(1), S(2), S(3) = {', '.join(str(x) for x in chain)}, each a clean v2 relabel by "
+            "the round before's model"
+        )
     for r in runs:
         say(
-            f"VALIDITY {r['config']}_s{r['seed']}: {r['path']} (build {r['build']}, clean; v2; "
-            f"guarded; tail guard {GUARD_S} s); tau {r['tau']:.2f} as {args.tau_log} chose it on "
-            f"{r['stream']}; every turn follows the v2 rule (check_turn)"
+            f"VALIDITY {r['config']}_s{r['seed']}: {r['path']} (build {r['build']}, clean; "
+            f"{name}; guarded; tail guard {GUARD_S} s); tau {r['tau']:.2f} as {args.tau_log} "
+            f"chose it on {r['stream']}; every turn follows the {name} rule (check_turn)"
         )
 
     # ---- step 1's anchors, per file, in step 1's order
@@ -238,6 +312,16 @@ def main() -> None:
         f"correct-committed {got_a[2]}, the oracle {got_a[3]}: the anchors log's totals; "
         f"LA-2's false-commit rate {limit:.4f}"
     )
+    sens: dict[str, Any] | None = None
+    if args.v3:  # the sensitivity's checks, before any verdict line
+        sens = sensitivity_inputs(step1, order, anchors, args.labels)
+        u = sens["anchors"]
+        say(
+            f"VALIDITY unguarded anchors: on step 1's stream, LA-2 commits {u[0]} (correct "
+            f"{u[1]}), correct-committed {u[2]}, the oracle {u[3]}, unguarded: the anchors log's "
+            f"unguarded totals; LA-2's unguarded false-commit rate {sens['limit']:.4f}; step 1's "
+            f"stream holds the {len(order)} files, guarded and not"
+        )
     rng = random.Random(0)
     dr = [[rng.randrange(len(order)) for _ in order] for _ in range(BOOT)]
     la_cw = [c.correct_words for c in la2]
@@ -252,7 +336,9 @@ def main() -> None:
         for u in order:
             c = Counts()
             for k, t in enumerate(by_utt[u]["turns"]):
-                tc = count_turn(t, la2_decide(recorded(t)), guarded=True, memory=True)
+                tc = count_turn(
+                    t, la2_decide(recorded(t)), guarded=True, memory=True, by_centre=by_centre
+                )
                 c.add(tc)
                 c.credited_at.update({(k, j): v for j, v in tc.credited_at.items()})  # type: ignore[dict-item]
             per.append(c)
@@ -287,7 +373,8 @@ def main() -> None:
     bar_broken = s["fcr_ci"][0] > limit
     word = "NOT MET ON PRECISION" if bar_broken else verdict(s["g"], g_lo, g_hi)
     say(
-        f"VERDICT (v2, 4f473db; the median of three seeds' g_cl, E (a): {s['config']}_s"
+        f"VERDICT ({'v3, the v3 PRE-REGISTRATION' if args.v3 else 'v2, 4f473db'}; the median "
+        f"of three seeds' g_cl, E (a): {s['config']}_s"
         f"{s['seed']}): g_cl = {s['g']:.4f} [{g_lo:.4f}, {g_hi:.4f}] -> {word}"
     )
     say(
@@ -313,7 +400,7 @@ def main() -> None:
     pstop: list[int] = []
     gonly: list[int] = []
     for u in order:
-        offers = [o for t in by_utt[u]["turns"] for o in offers_of_turn(t, s["tau"])]
+        offers = [o for t in by_utt[u]["turns"] for o in offers_of_turn(t, s["tau"], by_centre)]
         a = [o for o in offers if o.context != "OPEN"]
         after.append(len(a))
         either.append(sum(1 for o in a if o.stop == "START" or o.guard_first))
@@ -377,7 +464,7 @@ def main() -> None:
         se = sy = 0.0
         nn = 0
         for t in by_utt[u]["turns"]:
-            tb, tse, tsy, tn = calib_bins(t)
+            tb, tse, tsy, tn = calib_bins(t, by_centre)
             for j in range(BINS):
                 for c in range(3):
                     b[j][c] += tb[j][c]
@@ -400,9 +487,121 @@ def main() -> None:
         f"0.05); base rate {base:.4f}; Brier model {brier:.4f}, constant predictor "
         f"{base * (1 - base):.4f}"
     )
-    if args.log:
-        args.log.parent.mkdir(parents=True, exist_ok=True)
-        args.log.write_text("\n".join(lines) + "\n")
+
+    def write_log() -> None:
+        if args.log:
+            args.log.parent.mkdir(parents=True, exist_ok=True)
+            args.log.write_text("\n".join(lines) + "\n")
+
+    if sens is not None:
+        write_log()  # the verdict's lines are kept whatever the sensitivity does
+        try:
+            unguarded_sensitivity(s, sens, order, dr, say)
+        except (SystemExit, Exception) as e:  # a check or a bug: the log says so
+            say(f"STOP (the unguarded sensitivity): {type(e).__name__}: {e}")
+            write_log()
+            raise SystemExit(1) from e
+    write_log()
+
+
+def sensitivity_inputs(  # type: ignore[no-untyped-def]
+    step1, order: list[str], anchors: list[str], labels: Path
+) -> dict[str, Any]:
+    """THE UNGUARDED SENSITIVITY's inputs, checked: LA-2 and the oracle on step
+    1's stream, both guard settings (the unguarded totals against the anchors
+    log's unguarded line), and step 1's stream of the files, prepared both ways
+    (fresh words by start, the v3 committer eligible by centre)."""
+    la2u = [counts_file(f, False, lambda k, f=f: la2_decide(f.la2[False][k])) for f in step1]
+    orcu = [counts_file(f, False, lambda k: oracle_decide(), memory=False) for f in step1]
+    line = next((x for x in anchors if x.startswith("ANCHORS unguarded (sensitivity):")), "")
+    ma = re.search(r"LA-2 commits (\d+) \(correct (\d+);", line)
+    mw = re.search(r"LA-2 correct committed (\d+)/(\d+) = \S+ \[[^\]]+\]; oracle (\d+)/(\d+)", line)
+    got = (
+        sum(c.commits for c in la2u),
+        sum(c.correct_commits for c in la2u),
+        sum(c.correct_words for c in la2u),
+        sum(c.correct_words for c in orcu),
+    )
+    if ma is None or mw is None:
+        raise SystemExit("the anchors log has no unguarded ANCHORS line")
+    if got != (int(ma.group(1)), int(ma.group(2)), int(mw.group(1)), int(mw.group(3))):
+        raise SystemExit(f"step 1's unguarded anchors {got}, not the anchors log's")
+    prepared = {}
+    rows: dict[str, Any] = {}
+    for guarded in (False, True):
+        sorder, prep, rows = load_stream(
+            labels, SEL, set(order), fresh_by_centre=False, count_v3=True, guarded=guarded
+        )
+        if sorted(sorder) != sorted(order):
+            raise SystemExit(f"step 1's stream does not hold the {len(order)} selection files")
+        prepared[guarded] = (sorder, prep)
+    return {
+        "anchors": got,
+        "limit": rate(got[1], got[0]),
+        "la2": {
+            False: la2u,
+            True: [counts_file(f, True, lambda k, f=f: la2_decide(f.la2[True][k])) for f in step1],
+        },
+        "oracle": {
+            False: orcu,
+            True: [counts_file(f, True, lambda k: oracle_decide(), memory=False) for f in step1],
+        },
+        "prepared": prepared,
+        "rows": rows,
+    }
+
+
+def unguarded_sensitivity(  # type: ignore[no-untyped-def]
+    s: dict[str, Any], sens: dict[str, Any], order: list[str], dr: list[list[int]], say
+) -> None:
+    """THE UNGUARDED SENSITIVITY (see the module docstring), in step 1's order."""
+    man = json.loads((s["models"] / "manifest.json").read_text())
+    text = bool(next(c for c in man["configs"] if c["name"] == s["config"])["text"])
+    p = predict_p(s["models"], s["config"], s["seed"], sens["rows"], text)
+    sweeps: dict[bool, dict[float, list[Counts]]] = {}
+    for guarded in (False, True):
+        sorder, prep = sens["prepared"][guarded]
+        sweeps[guarded] = {}
+        for tau in GRID if not guarded else [s["tau"]]:
+            by_u = dict(zip(sorder, counts_at(sorder, prep, p, tau), strict=True))
+            sweeps[guarded][tau] = [by_u[u] for u in order]
+    la2u, orcu = sens["la2"][False], sens["oracle"][False]
+    la2g, orcg = sens["la2"][True], sens["oracle"][True]
+    limit_u = sens["limit"]
+    points = []
+    for tau, fc in sweeps[False].items():
+        words = sum(c.words for c in fc)
+        cc, cm = sum(c.correct_commits for c in fc), sum(c.commits for c in fc)
+        points.append((tau, sum(c.correct_words for c in fc) / words, rate(cc, cm)))
+    t_re = choose_tau(points, limit_u)
+    for cond, guarded, tau, la, orc in (
+        (f"UNGUARDED (sensitivity), at the scored loop's tau {s['tau']:.2f}", False, s["tau"],
+         la2u, orcu),
+        ("UNGUARDED (sensitivity), tau re-chosen on the 574 at LA-2's unguarded limit "
+         f"{limit_u:.4f} (step 2's rule, in-sample): tau {t_re}", False, t_re, la2u, orcu),
+        (f"GUARDED (beside), at the scored loop's tau {s['tau']:.2f}", True, s["tau"], la2g,
+         orcg),
+    ):  # fmt: skip
+        mf = sweeps[guarded][tau] if tau is not None else [Counts(words=c.words) for c in la]
+        m = [c.correct_words for c in mf]
+        la_cw = [c.correct_words for c in la]
+        or_cw = [c.correct_words for c in orc]
+        words = sum(c.words for c in mf)
+        if words != WORDS:
+            raise SystemExit(f"{cond}: {words} words, not {WORDS}")
+        point = g_of(sum(m), sum(la_cw), sum(or_cw))
+        lo, hi = pct(
+            [g_of(sum(m[i] for i in d), sum(la_cw[i] for i in d), sum(or_cw[i] for i in d))
+             for d in dr]
+        )  # fmt: skip
+        cc, cm = sum(c.correct_commits for c in mf), sum(c.commits for c in mf)
+        say(
+            f"{cond}: off-policy on step 1's stream of the {len(order)} files, {s['config']}_s"
+            f"{s['seed']} eligible by centre: g = {point:.4f} [{lo:.4f}, {hi:.4f}] -> "
+            f"sensitivity, no verdict; model correct-committed {sum(m)}, LA-2 {sum(la_cw)}, "
+            f"oracle {sum(or_cw)} ({'guarded' if guarded else 'unguarded'}), of {words} words; "
+            f"model commits {cm}, false-commit rate {rate(cc, cm):.4f}"
+        )
 
 
 if __name__ == "__main__":

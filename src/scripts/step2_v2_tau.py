@@ -40,6 +40,16 @@ commit rate, commits), then the TAU line: the tau chosen, its correct-
 committed fraction and false-commit rate with 95 % percentile bootstrap CIs
 over the 271 files (2000 resamples, seed 0), or a STOP line (exit 1).
 
+WITH --v3 (the v3 PRE-REGISTRATION, 2026-12-08): the model is counted as the
+v3 rule's committer, its eligibility by a word's centre (twl.step2_count's
+by_centre: fresh and eligible when the centre lies at or after the later of
+the recorded committed end and its own last commit's end). The fresh words
+are the stream's own, by the rule the stream was recorded under, so that
+they index its rows: by centre on a v3 stream (its header's v3 true), by
+start on S(3), the v2 stream tau'(1) is chosen on for M'(0). A v3 stream is
+counted only with --v3, and with --v3 a v2 stream only for M'(0)
+(results/raw/step2/v2_m3). The COUNTING line states both.
+
 Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 
     step2_v2_tau.py --models DIR --config L15_R600_text --seeds 0 [1 2]
@@ -51,6 +61,7 @@ Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import random
@@ -66,6 +77,7 @@ import pyarrow.parquet as pq
 
 from scripts.la_operating_point import BOOT, provenance
 from scripts.step2_train import features, read_rows
+from scripts.v3_pilot_plan import RULES
 from twl.step2_count import Counts, Prepared, count_prepared, prepare_turn
 from twl.step2_rules import rate
 from twl.step2_v2 import GUARD_S, choose_tau, v2_decide
@@ -76,6 +88,11 @@ GRID = [round(0.50 + 0.01 * k, 2) for k in range(50)]
 M0 = (Path("results/raw/step2/retrained"), "L15_R600_text", 0)
 S0 = (Path("results/raw/commit_labels/num"), CORPUS)
 ONPOLICY_STEM = f"{CORPUS}.onpolicy"
+# the v3 PRE-REGISTRATION: M'(0), v2's M(3) seed 1, whose tau'(1) is chosen on S(3)
+M0_V3_DIR = Path("results/raw/step2/v2_m3")
+M0_V3 = (M0_V3_DIR, "L15_R600_text", 1)
+# v2's verdict taus for M(3), the pilot's 0.54 among them (seed 1)
+V2_TAU_LOG = Path("results/raw/run_logs/20261201_v2_tau4/tau.log")
 
 
 def logged_args(text: str, script: str) -> list[str]:
@@ -157,12 +174,98 @@ def lineage(models: Path, r: int, config: str) -> list[Path]:
     return dirs[1:]
 
 
-def chosen_tau(tau_log: Path, models: Path, config: str, seed: int) -> tuple[float, Path, str]:
+def train_choice(train_log: Path, models: Path) -> tuple[str, int]:
+    """A v3 round's fit (step2_train.py over every configuration, --out
+    models): its CHOSEN CONFIG and MEDIAN SEED. Stops otherwise."""
+    text = train_log.read_text()
+    argv = logged_args(text, "step2_train.py")
+    mc = re.search(r"^CHOSEN CONFIG (\S+);", text, re.M)
+    ms = re.search(r"^MEDIAN SEED (\d+);", text, re.M)
+    if (
+        [Path(x).resolve() for x in flag(argv, "--out")] != [models.resolve()]
+        or flag(argv, "--configs") != []
+        or mc is None
+        or ms is None
+    ):
+        raise SystemExit(f"{train_log}: not a fit of every configuration into {models}")
+    return mc.group(1), int(ms.group(1))
+
+
+def _onpolicy_dirs(m: Path) -> list[Path]:
+    ops = json.loads((m / "manifest.json").read_text()).get("onpolicy") or []
+    ops = [ops] if isinstance(ops, dict) else ops
+    return [Path(str(o["dir"])) for o in ops]  # as recorded (relative): logs carry no home path
+
+
+def v3_round(models: Path) -> int:
+    """r for a model of the v3 lineage: 0 for M'(0), else the number of its
+    on-policy directories past M(3)'s (lineage_v3 checks them)."""
+    if models.resolve() == M0_V3_DIR.resolve():
+        return 0
+    return len(_onpolicy_dirs(models)) - len(_onpolicy_dirs(M0_V3_DIR))
+
+
+def lineage_v3(models: Path, r: int) -> list[Path]:
+    """Stop unless models is M'(r), the v3 rounds' fit (the v3 PRE-REGISTRATION,
+    2026-12-08): M'(0) is v2's M(3) (results/raw/step2/v2_m3; its seed 1 runs);
+    M'(r), r >= 1, was fit on M(3)'s on-policy directories in M(3)'s order and
+    then S'(1), ..., S'(r), each S'(j) a clean, full v3 relabel (the rule
+    RULES["v3"]) by M'(j-1)'s model file: for j = 1 M'(0)'s L15_R600_text seed
+    1; after, the configuration and seed its train log chose (CHOSEN CONFIG,
+    MEDIAN SEED), M'(j-1) itself of this lineage. Returns [S'(1), ..., S'(r)]."""
+    if r == 0:
+        if models.resolve() != M0_V3_DIR.resolve():
+            raise SystemExit(f"{models} is not M'(0), {M0_V3_DIR}")
+        return []
+
+    base, dirs = _onpolicy_dirs(M0_V3_DIR), _onpolicy_dirs(models)
+    if len(dirs) != len(base) + r or [x.resolve() for x in dirs[: len(base)]] != [
+        x.resolve() for x in base
+    ]:
+        raise SystemExit(f"{models}: on-policy directories {dirs}, not M(3)'s then S'(1..{r})")
+    v3s = dirs[len(base) :]
+    rule = dataclasses.asdict(RULES["v3"])
+    for j, sj in enumerate(v3s, 1):
+        h = relabel_header(sj)
+        argv = [str(x) for x in h["args"]]  # type: ignore[attr-defined]
+        prev = Path(flag(argv, "--models")[0])
+        config, seed = str(h["config"]), int(str(h["seed"]))
+        if j == 1:
+            want = (M0_V3[1], M0_V3[2])
+            if h.get("train_log"):
+                raise SystemExit(f"S'(1) {sj}: a train log; M'(0) is not refit")
+        else:
+            if not h.get("train_log"):
+                raise SystemExit(f"S'({j}) {sj}: no train log for M'({j - 1})")
+            want = train_choice(Path(str(h["train_log"])), prev)
+        mf = prev / "models" / f"{config}_s{seed}.txt"
+        if (
+            not h.get("v3")
+            or h.get("v2")
+            or h.get("rule") != rule
+            or h.get("snap") is not False
+            or str(h["build"]).endswith("-dirty")
+            or h.get("limit")
+            or (config, seed) != want
+            or h["model_sha256"] != sha(mf)
+        ):
+            raise SystemExit(f"S'({j}) {sj}: not a clean, full v3 relabel by {mf}")
+        if [x.resolve() for x in lineage_v3(prev, j - 1)] != [x.resolve() for x in v3s[: j - 1]]:
+            raise SystemExit(f"S'({j}) {sj}: its model {prev} is not M'({j - 1}) of this lineage")
+    return v3s
+
+
+def chosen_tau(
+    tau_log: Path, models: Path, config: str, seed: int, v3: bool = False
+) -> tuple[float, Path, str]:
     """A clean step2_v2_tau.py log's tau for config_s{seed}, checked: the same
-    --models (resolved), no STOP line, and chosen on the stream the registration
-    names for that model (stream_of). Returns the tau and that stream."""
+    --models (resolved), no STOP line, chosen on the stream the registration
+    names for that model (stream_of), and counted under the asked rule (--v3 in
+    the log's arguments if and only if ``v3``). Returns the tau and that stream."""
     text = tau_log.read_text()
     argv = logged_args(text, "step2_v2_tau.py")
+    if ("--v3" in argv) != v3:
+        raise SystemExit(f"{tau_log}: counted under {'v3' if '--v3' in argv else 'v2'}, not asked")
     if [Path(x).resolve() for x in flag(argv, "--models")] != [models.resolve()]:
         raise SystemExit(f"{tau_log}: its --models is not {models}")
     if re.search(r"^STOP", text, re.M):
@@ -187,10 +290,20 @@ def pct(vals: list[float]) -> tuple[float, float]:
 
 
 def load_stream(
-    d: Path, stem: str, held: set[str]
+    d: Path,
+    stem: str,
+    held: set[str],
+    *,
+    fresh_by_centre: bool = False,
+    count_v3: bool = False,
+    guarded: bool = True,
 ) -> tuple[list[str], dict[str, list[Prepared]], dict[str, np.ndarray]]:
     """A stream's held-out files: their utt ids in order, their prepared turns
-    (guarded) and their rows."""
+    (guarded, unless ``guarded`` is False: the v3 unguarded sensitivity, on
+    step 1's unguarded stream) and their rows. ``fresh_by_centre``: the
+    stream's own rule for its fresh words (a v3 stream's), so that they index
+    its rows; ``count_v3``: the counted committer is v3's, eligible by centre
+    (Prepared.by_centre)."""
     utts = [
         u
         for u in pq.read_table(
@@ -198,7 +311,13 @@ def load_stream(
         ).to_pylist()
         if str(u["utt"]) in held
     ]
-    prep = {str(u["utt"]): [prepare_turn(t, guarded=True) for t in u["turns"]] for u in utts}
+    prep = {
+        str(u["utt"]): [
+            dataclasses.replace(prepare_turn(t, guarded, fresh_by_centre), by_centre=count_v3)
+            for t in u["turns"]
+        ]
+        for u in utts
+    }
     r = read_rows(d, stem)
     keep = np.array([str(u) in held for u in r["utt"]], dtype=bool)
     return sorted(prep), prep, {k: v[keep] for k, v in r.items()}
@@ -225,7 +344,7 @@ def counts_at(
     tau: float,
 ) -> list[Counts]:
     """Per file, in order: the v2 rule off-policy at tau (v2_decide), counted as
-    step 2 counts (guarded, with memory)."""
+    step 2 counts (with memory; guarded as the prepared turns are)."""
     out = []
     for u in order:
         c = Counts()
@@ -251,6 +370,7 @@ def main() -> None:
     ap.add_argument("--held-out", type=Path, required=True, help="the split's manifest.json")
     ap.add_argument("--anchors", type=Path, required=True, help="the held-out anchors log")
     ap.add_argument("--log", type=Path, default=None)
+    ap.add_argument("--v3", action="store_true", help="count as the v3 rule's committer")
     args = ap.parse_args()
     build = subprocess.run(
         ["git", "describe", "--always", "--dirty", "--abbrev=40"],
@@ -307,7 +427,18 @@ def main() -> None:
     ops = manifest.get("onpolicy") or []
     ops = [ops] if isinstance(ops, dict) else ops
     source = next((str(o["source"]) for o in ops if Path(str(o["dir"])) == d), "step1")
-    order, prep, rows = load_stream(d, stem, held)
+    st_header = provenance(rows_path).get("onpolicy") or {}
+    stream_v3 = bool(st_header.get("v3"))  # type: ignore[union-attr]
+    if stream_v3 and not args.v3:
+        raise SystemExit(f"{d}/{stem}: a v3 stream, counted only with --v3")
+    if args.v3 and not stream_v3 and args.models.resolve() != M0_V3_DIR.resolve():
+        raise SystemExit(f"--v3 on a v2 stream is for M'(0) ({M0_V3_DIR}) only")
+    if args.v3:  # v2's tau logs carry no such line
+        say(
+            "COUNTING: v3, eligible by centre; the stream's fresh words by "
+            f"{'centre' if stream_v3 else 'start'}, as it was recorded"
+        )
+    order, prep, rows = load_stream(d, stem, held, fresh_by_centre=stream_v3, count_v3=args.v3)
     if len(order) != len(held):
         raise SystemExit(f"the stream holds {len(order)} of the {len(held)} held-out files")
     say(
@@ -386,6 +517,12 @@ def main() -> None:
             f"{c_hi:.4f}]; false-commit rate {fcr:.4f} [{f_lo:.4f}, {f_hi:.4f}] ({com} commits); "
             f"THE LIMIT {limit:.4f}; {len(order)} files"
         )
+        if args.v3 and not stream_v3:
+            v2_tau, _sd, _ss = chosen_tau(V2_TAU_LOG, args.models, args.config, seed)
+            say(
+                f"BESIDE {args.config}_s{seed}: the pilot's tau {v2_tau:.2f}, chosen with v2's "
+                f"counting ({V2_TAU_LOG}); tau'(1) is the TAU line's"
+            )
     finish(0)
 
 
