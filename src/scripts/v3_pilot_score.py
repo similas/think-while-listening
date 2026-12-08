@@ -2,10 +2,13 @@
 
 Ali, 2026-12-03: "Report the four numbers side by side. If first-word survival
 and stops don't move, say so and v3 stops there." No registration and no
-verdict: whether they moved is Ali's call. Reads the two arms v3_pilot.py
-wrote, on the same 20 files, and prints for each arm, over the offers AFTER A
-COMMIT (twl.step2_stops: an offered hypothesis the runaway guard keeps, with
-a scored fresh word, after the model committed earlier in its turn):
+hypothesis test; the one decision is the GO line, Ali's rule of 2026-12-08:
+"GO if first-word survival after a commit rises by ≥ 5 points and stops at
+the first word fall", applied to the pooled shares, exactly (``go_line``).
+Reads the two arms v3_pilot.py wrote, on the same 20 files, and prints for
+each arm, over the offers AFTER A COMMIT (twl.step2_stops: an offered
+hypothesis the runaway guard keeps, with a scored fresh word, after the model
+committed earlier in its turn):
 - FIRST-WORD SURVIVAL: the share whose first scored fresh word survives:
   its number unit aligns to a final unit (twl.step2_stops.Offer.
   survives_first) that no earlier commit in the turn reached (not
@@ -55,6 +58,7 @@ import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -204,6 +208,38 @@ def stops(o: Offer) -> bool:
     return o.stop == "START" or o.guard_first
 
 
+GO_RULE = (
+    'Ali, 2026-12-08: "GO if first-word survival after a commit rises by ≥ 5 points and stops '
+    'at the first word fall"'
+)
+GO_RISE = Fraction(5, 100)
+
+
+def pooled(pick: Callable[[Offer], bool], fs: Sequence[FileStats]) -> tuple[int, int]:
+    """The offers after a commit that `pick` holds for, and all of them."""
+    offs = [o for s in fs for o in s.after]
+    return sum(map(pick, offs)), len(offs)
+
+
+def go_line(v2: Sequence[FileStats], v3: Sequence[FileStats]) -> str:
+    """Ali's go/no-go on the pooled shares' differences, v3 - v2, as exact
+    fractions, so no rounding decides it: GO iff survival rises by at least
+    0.05 and the stops at the first word fall. An arm with no offer after a
+    commit has no share: STOP."""
+    (k2, n2), (k3, n3) = pooled(survives, v2), pooled(survives, v3)
+    (j2, _), (j3, _) = pooled(stops, v2), pooled(stops, v3)
+    if not (n2 and n3):
+        return f"STOP, {GO_RULE}: an arm has no offer after a commit (v2 {n2}, v3 {n3})"
+    ds = Fraction(k3, n3) - Fraction(k2, n2)
+    dt = Fraction(j3, n3) - Fraction(j2, n2)
+    go = ds >= GO_RISE and dt < 0
+    return (
+        f"{'GO' if go else 'STOP'}, {GO_RULE}: first-word survival v3 - v2 = {k3}/{n3} - "
+        f"{k2}/{n2} = {float(ds):+.6f}, at least +0.05: {ds >= GO_RISE}; stops at the first "
+        f"word v3 - v2 = {j3}/{n3} - {j2}/{n2} = {float(dt):+.6f}, below 0: {dt < 0}"
+    )
+
+
 NUMBERS: list[tuple[str, Stat]] = [
     ("FIRST-WORD SURVIVAL after a commit", share(survives)),
     ("FIRST-WORD P after a commit (median)", median_p),
@@ -325,9 +361,10 @@ def main() -> None:
     say(beside("v3", s3))
     say(excluded("v2", s2))
     say(excluded("v3", s3))
+    say(go_line(s2, s3))
     say(
-        "DESCRIPTIVE: no registration and no verdict; whether first-word survival and the "
-        "stops moved is Ali's call"
+        "DESCRIPTIVE: no registration and no hypothesis test; the one decision is the GO line, "
+        "Ali's rule"
     )
 
 

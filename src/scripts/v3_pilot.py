@@ -5,7 +5,7 @@ first, no registration needed, descriptive: 20 held-out test-clean files, M(3)
 seed 1 at τ 0.54, v2 rule vs v3 rule, same files". THE V3 RULE: "each
 hypothesis decodes from max(0, committed_end - L), L = 1.0 s; words whose
 centre lies before committed_end are discarded; the tail guard stays;
-everything else as v2." (his minus sign written "-"). A measured run under
+everything else as v2." (Ali's minus sign written "-"). A measured run under
 the freeze-lift entry that names it; the run skill's launcher, the box quiet.
 Each arm is one invocation: ``--rule v2``, then ``--rule v3``, the order
 that entry fixes.

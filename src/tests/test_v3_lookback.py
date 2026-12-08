@@ -26,6 +26,7 @@ from scripts.v3_pilot_score import (
     check_headers,
     excluded,
     file_stats,
+    go_line,
     recorded,
     side_by_side,
     survives,
@@ -33,8 +34,8 @@ from scripts.v3_pilot_score import (
 from twl.closed_loop import ModelCommitter
 from twl.commit import Word
 from twl.label_replay import ReplaySettings, replay
-from twl.step2_count import count_turn, la2_decide
-from twl.step2_stops import offers_of_turn
+from twl.step2_count import Counts, count_turn, la2_decide
+from twl.step2_stops import Offer, offers_of_turn
 from twl.step2_v2 import check_turn, prompt_text, repeated_prefix
 from twl.survival_labels import HypWord, fresh_words, is_fresh
 
@@ -293,9 +294,12 @@ def test_the_files_are_20_of_the_271_held_out_drawn_by_seed_0() -> None:
         pilot_files(keys(HELD_OUT - 1))
 
 
-def arm(rule: str, p: float = 1.0, shift: float = -0.15) -> dict[str, object]:
-    """One file's record under the rule, as v3_pilot.py writes it."""
-    lookback = RULES[rule].lookback_s
+def arm(
+    rule: str, p: float = 1.0, shift: float = -0.15, r: Rule | None = None
+) -> dict[str, object]:
+    """One file's record under the rule (RULES[rule], or r), as v3_pilot.py writes it."""
+    r = r or RULES[rule]
+    lookback = r.lookback_s
     m = (
         v3_model(p)
         if lookback
@@ -304,7 +308,10 @@ def arm(rule: str, p: float = 1.0, shift: float = -0.15) -> dict[str, object]:
         )
     )
     dec = Shifting(shift)
-    out = replay(pcm(AUDIO_S), TRUTH, dec, SETTINGS, EP, model=m, lookback_s=lookback)
+    out = replay(
+        pcm(AUDIO_S), TRUTH, dec, SETTINGS, EP, model=m, lookback_s=lookback,
+        prompt_before_start=r.prompt_before_start, dedup_max_n=r.dedup_max_n,
+    )  # fmt: skip
     final = [{"text": w.text, "start_s": w.start_s, "end_s": w.end_s} for w in TRUTH]
     turn = {"origin_s": 0.0, "opens_s": 0.2, "endpoint_s": EP, "final_words": final}
     return {"utt": f"{CORPUS}:0", "turns": [{**turn, "hyps": out.hyps}]}
@@ -323,7 +330,33 @@ def test_each_arm_is_read_under_its_own_rule() -> None:
     with pytest.raises(ValueError, match="without a lookback"):
         file_stats(arm("v3"), 0.5, RULES["v2"], 0.3)
     with pytest.raises(ValueError, match="no deduped_words recorded"):
+        file_stats(arm("v3", r=Rule(1.0)), 0.5, Rule(1.0, dedup_max_n=5), 0.3)
+    # v3's records under the bare lookback, then under the lookback with the dedup only
+    with pytest.raises(ValueError, match=r"^hypothesis \d+: words deduped without the dedup$"):
+        file_stats(arm("v3"), 0.5, Rule(1.0), 0.3)
+    with pytest.raises(ValueError, match=r"^hypothesis \d+: prompt '.*', the rule's '.*'$"):
         file_stats(arm("v3"), 0.5, Rule(1.0, dedup_max_n=5), 0.3)
+
+
+def pooled_arm(n: int, survive: int, stop: int) -> list[FileStats]:
+    """One file whose n offers after a commit have `survive` first words that
+    survive and `stop` prefixes stopped at the first word."""
+    offs = [
+        Offer("START" if i < stop else "END", "after", 0.5, False, False, i < survive)
+        for i in range(n)
+    ]
+    return [FileStats(offs, Counts(), n, 0.0)]
+
+
+def test_go_line_is_ali_s_rule_exactly() -> None:
+    v2 = pooled_arm(20, 6, 8)
+    # 7/20 - 6/20 is 0.05 exactly, though 0.35 - 0.30 < 0.05 in floats
+    assert 7 / 20 - 6 / 20 < 0.05
+    assert go_line(v2, pooled_arm(20, 7, 7)).startswith("GO, ")
+    assert go_line(v2, pooled_arm(20, 7, 8)).startswith("STOP, ")  # the stops did not fall
+    assert go_line(v2, pooled_arm(21, 7, 7)).startswith("STOP, ")  # 7/21 - 6/20 < 0.05
+    assert go_line(v2, pooled_arm(0, 0, 0)).startswith("STOP, ")
+    assert "at least +0.05: True; " in go_line(v2, pooled_arm(20, 7, 8))
 
 
 def test_decoded_audio_leaves_out_frozen_hypotheses() -> None:
@@ -340,8 +373,9 @@ def test_decoded_audio_leaves_out_frozen_hypotheses() -> None:
 
 
 def test_survival_and_the_excluded_line_leave_out_taken_first_words() -> None:
-    # 0.25 s late, committed words come back first and are committed again
-    s = file_stats(arm("v3", shift=0.25), 0.5, RULES["v3"], 0.3)
+    # 0.25 s late, committed words come back first and are committed again (no dedup)
+    bare = Rule(1.0)
+    s = file_stats(arm("v3", shift=0.25, r=bare), 0.5, bare, 0.3)
     taken = sum(o.taken_first for o in s.after)
     assert taken > 0
     line = excluded("v3", [s])

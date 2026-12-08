@@ -4,9 +4,9 @@ Shared by the driver (v3_pilot.py) and the scorer (v3_pilot_score.py), and
 standard library only, so that both, and the tests, read one definition.
 Ali, 2026-12-03: "20 held-out test-clean files, M(3) seed 1 at τ 0.54, v2
 rule vs v3 rule, same files"; the v3 rule's L = 1.0 s. Two options of the
-v3 rule are his to choose (the prompt over the lookback, and whisper_streaming's
-dedup; twl.step2_v2.prompt_text and repeated_prefix): RULES holds his answer,
-and until then the rule as he wrote it, both off.
+v3 rule are Ali's to choose (the prompt over the lookback, and whisper_streaming's
+dedup; twl.step2_v2.prompt_text and repeated_prefix): RULES holds Ali's answer,
+4 (b) and 5 (b), both on (NOTES, "2026-12-03 — DECISIONS on d7b91a4 (Ali)").
 
 THE FILES (``pilot_files``): of the held-out keys of M(3)'s training
 manifest, the 271 test-clean ones, sorted; a sample of 20 drawn by
@@ -32,7 +32,9 @@ class Rule:
     dedup_max_n: int = 0  # whisper_streaming's dedup of 1 to n repeated committed words
 
 
-RULES = {"v2": Rule(0.0), "v3": Rule(1.0)}  # Ali's L = 1.0 s
+# Ali's L = 1.0 s; Ali's 4 (b) and 5 (b) of 2026-12-03 ("DECISIONS on d7b91a4"), applied when
+# v3 starts (2026-12-08): the prompt before the decode start, whisper_streaming's dedup of 1 to 5
+RULES = {"v2": Rule(0.0), "v3": Rule(1.0, prompt_before_start=True, dedup_max_n=5)}
 LOOKBACK_S = {k: r.lookback_s for k, r in RULES.items()}
 
 

@@ -77,41 +77,51 @@ silence.
 A gitignored launcher/driver snapshot pair in `results/raw/script_snapshots/`
 (copied from the last run's pair, its diff read before launch). The launcher
 arms `thermal_watchdog.py` on the driver's pid, writes `ARMED`, starts the
-driver with `setsid`, and restarts twl-llama after a full run that stopped it.
-A smoke first, waited on and read after its unit exits (its VALIDITY lines, no
-STOP line, its header); then the full run, not waited on:
+driver with `setsid`, and restarts twl-llama after a full run that stopped it
+(not in the v3 phase: twl-llama stays stopped, Ali, 2026-12-08). A smoke
+first, read after its unit exits (its VALIDITY lines, no STOP line, its
+header); then the full run. Before 2026-12-08 the smoke was waited on
+(`--wait`). In the v3 phase every run, the smoke included, is launched
+without `--wait`, after its own box routine, and followed as the fence below
+sets out (NOTES "2026-12-08 — V3 TO COMPLETION (Ali)", reading 2):
 
 ```bash
-L=results/raw/run_logs/<name>_smoke; mkdir -p "$L"
-systemd-run --user --slice=twl.slice --unit=twl-<name>-smoke --collect --wait \
+MODE=smoke  # or full
+L=results/raw/run_logs/<name>_${MODE}; mkdir -p "$L"
+systemd-run --user --slice=twl.slice --unit=twl-<name>-${MODE} --collect \
   --working-directory=/home/ali/think-while-listening \
-  /bin/bash -c "exec bash results/raw/script_snapshots/<name>_launch.sh smoke >> $L/launch.log 2>&1 < /dev/null"
+  /bin/bash -c "exec bash results/raw/script_snapshots/<name>_launch.sh ${MODE} >> $L/launch.log 2>&1 < /dev/null"
 ```
 
 A driver monitor's "STOP: the watchdog ... is gone" after "=== done" is the
-monitor's poll during the twl-llama start: expected, it stops nothing.
+monitor's poll during teardown (the twl-llama start, before v3; in v3 a poll
+between the watchdog's exit and the unit's end): expected, it stops nothing
+and is not a validity failure.
 
-## The box routine, before the smoke (every measured run)
+## The box routine, before every launch (every measured run, smoke and full)
 
 - twl-llama (the thesis's server, :8093) stopped: `bash src/scripts/llama_server.sh stop`.
-- THE SWAP ROUTINE (Ali's GO of 97628c5): tell Ali "Clear swap now"; he runs
-  `sudo swapoff -a && sudo swapon -a`, and the smoke follows his "swap
-  cleared". Read: `/proc/swaps` shows 0 used; `swapon --show` lists only
+- THE SWAP ROUTINE (Ali's GO of 97628c5). Since 2026-12-08 (NOTES "V3 TO
+  COMPLETION (Ali)", reading 3) it is run here, the sudoers rule allowing
+  it without a password: `sudo -n /sbin/swapoff -a && sudo -n /sbin/swapon
+  -a`, each exit code recorded. Before that, Ali ran it on "Clear swap
+  now". Read: `/proc/swaps` shows 0 used; `swapon --show` lists only
   `/swapfile` (zram off); the kernel journal's "Adding ... swap on
-  /swapfile" at his time is its only swap line.
+  /swapfile" at the routine's time is its only swap line.
 - THE FWUPD MASK (Ali's HARDEN 4, NOTES "2026-12-03 — DECISIONS on 02cc328
-  (Ali)", reading 2): with the swap routine Ali runs
-  `sudo systemctl mask --now fwupd-refresh.timer fwupd.service`; the board
-  reads both "masked" (`systemctl is-enabled`) and fwupd.service inactive.
-  After the run's checks he unmasks them
-  (`sudo systemctl unmask fwupd-refresh.timer fwupd.service`). The OS's
+  (Ali)", reading 2): with the swap routine,
+  `sudo -n /bin/systemctl mask --now fwupd-refresh.timer fwupd.service`
+  (Ali ran it before 2026-12-08); the board reads both "masked"
+  (`systemctl is-enabled`) and fwupd.service inactive. After each run's
+  checks, `sudo -n /bin/systemctl unmask fwupd-refresh.timer
+  fwupd.service`, its exit code recorded. The OS's
   firmware-metadata refresh started inside three measured runs (247e022),
   and its daemon stays resident; it is D-Bus-activated, so a stop without the
   mask lasts only until a client calls it.
 - The run lock free (`flock -n results/raw/.run.lock`), spotifyd up, tj below
   65 C, the tree clean at the launch build with `make check` green.
 - The message's HH:MM: the launch plus the expected run time plus the
-  twl-llama start, rounded up to the minute.
+  twl-llama start (none in the v3 phase), rounded up to the minute.
 
 ## The fence — "NO WRITES TO THE REPO AND NO PROCESSES, until run_complete is written"
 
@@ -135,7 +145,7 @@ HH:MM", then silence until the unit exits." As recorded there:
   the first act is to read whether the unit has exited; if it has not, say
   so and stop.
 - The time cannot be read without touching the box. A message from Ali
-  asking for the result is his word that HH:MM has passed (his 2 (b),
+  asking for the result is Ali's word that HH:MM has passed (Ali's 2 (b),
   2026-12-01): the after-run checks begin on it, the first act as above. Any
   other message is answered without touching the box, as before (its time
   cannot be read).
@@ -143,15 +153,44 @@ HH:MM", then silence until the unit exits." As recorded there:
   unit has exited (the launcher stops both processes itself if the watchdog
   is not armed).
 
+In the v3 phase (Ali, 2026-12-08: "Use scheduled wakeups to check the unit's
+exit"; NOTES "2026-12-08 — V3 TO COMPLETION (Ali)", reading 2), the one
+message is followed by a scheduled wakeup, and the turn ends.
+- The wakeup's read is Ali's exception of 2026-12-08 to the fence above:
+  not a breach. Each wakeup's time, from the session's record, is listed in
+  the run's results entry.
+- The first wakeup is at HH:MM; then every 10 min for a run expected under
+  an hour, every 30 min for a longer one.
+- A wakeup's one act is `systemctl --user show <unit> -p LoadState -p
+  ActiveState`. Any ActiveState other than inactive or failed (active,
+  activating, deactivating, reloading) is "still running": it schedules the
+  next wakeup and ends the turn. The bullet "After HH:MM … if it has not,
+  say so and stop" does not apply in v3: when Ali asks for the result, the
+  reply reads the unit's state as a wakeup does; if it still runs, the
+  reply says so and the wakeup schedule goes on.
+- The first wakeup that finds the unit still running past twice the
+  expected time sends Ali one line saying so, once per run; it changes
+  nothing on the box, and the unit runs on.
+- A unit launched with `--collect` is unloaded once it exits. `show` then
+  reads LoadState=not-found and the defaults, Result=success and
+  ExecMainStatus=0, whatever the run did. So the wakeup decides only
+  "still running" or "not". The exit is read in the after-run checks:
+  launch.log's ARMED and "watchdog exit N" lines, the driver's lines, and
+  `journalctl --user -u <unit>`'s start and exit lines, which also tell a
+  unit that never started from one that ran and exited.
+- On a disconnect, work resumes from NOTES' last entry and the unit's
+  state, never from memory.
+
 ## After the run
 
 THE FENCE CHECK (since f6f2ac8). Its window runs from the full run's launch to
-the watchdog's exit. Each read is marked "read by hand" in the entry.
+the watchdog's exit; in v3, each run's, the smoke's included, from its own
+launch. Each read is marked "read by hand" in the entry.
 - Before any git command: `stat -c '%y' .git` (the driver's start touches it).
 - `find . -path ./.git -prune -o -type f -newermt START ! -newermt END -print`
   lists only the run's own logs and output and the run lock; after the window,
   only the watchdog's files, `launch.log` and `results/raw/llama-server.log`
-  (the twl-llama start), until the checks.
+  (the twl-llama start; in v3 it must not change), until the checks.
 - `find .git -newermt START ! -newermt END` lists only `.git` itself;
   `.git/index` and `HEAD` predate the launch.
 - The scratchpad: no file newer than the launch.

@@ -17629,3 +17629,304 @@ grid, 42 of the 116 files have at least one variant that is not one region.
 
 Reviewed before commit (round 161: 10 findings, 10 resolved; round 162: 5
 findings, 5 resolved).
+
+## 2026-12-08 — V3 TO COMPLETION (Ali): standing authorizations for every v3 measured run, the v3 rule with whisper_streaming's prompt and dedup, the pilot's go/no-go, the thesis chapters paused. Before the first v3 run
+
+Ali's message, verbatim (copied by script from the session transcript):
+
+> finish and complete what you are doing right now and then : tadaaaa ::
+>
+> V3 — RUN TO COMPLETION. This is the key piece of the thesis. You run it end to end without waiting on me, surviving disconnects, and stop only for a safety trip, a validity-check failure, or the pilot's no-go. The thesis chapters pause until v3 is scored.
+>
+> STANDING AUTHORIZATIONS (recorded in NOTES before the first run):
+> - GO for every v3 measured run: the pilot, each relabel, each verdict loop, with the freeze lifted for each and the 3.5 h cap on relabels.
+> - The box routine is yours now: sudoers allows swapoff -a, swapon -a, and the fwupd mask/unmask without a password. Run it before every launch, record it, unmask after the checks. zram stays off. twl-llama stays stopped for the whole phase.
+> - Every run is a systemd user unit in twl.slice. After each launch: one message "running until HH:MM", then nothing on the box, in the repo or the scratchpad until the unit exits. Use scheduled wakeups to check the unit's exit; on a disconnect, resume from NOTES' last entry and the unit's state, never from memory.
+> - A run voided by an invariant is reported and not re-run; the phase continues with the next registered step unless the void breaks a dependency, in which case stop and report.
+>
+> V3 RULE: each hypothesis decodes from max(0, committed_end − λ), λ = 1.0 s; words whose centre lies before committed_end are discarded; the prompt is the committed text before the decode start (Q4 (b)); whisper_streaming's dedup on the re-decoded words (Q5 (b)); the tail guard stays; everything else as v2.
+>
+> STEP 0 — PILOT (descriptive, go/no-go, ~15 min): 20 held-out test-clean files, M(3) seed 1 at τ 0.54, v2 rule vs v3 rule, same files. Report first-word survival after a commit, first-word P, prefix stops at the first word, correct-committed fraction, side by side. GO if first-word survival after a commit rises by ≥ 5 points and stops at the first word fall; otherwise STOP and report — that is a result, not a failure of the phase.
+>
+> STEP 1 — PRE-REGISTRATION, committed before any v3 code touches the stream: v2's registration carried forward with the v3 rule in place of v2's, and these predictions, Ali's, verbatim from 2026-11-30: primary g_cl ≥ 0.5 (HOLDS / MEETS / BELOW PREDICTION / FALSIFIED as registered), precision bar as d8797b2; mechanism: first-word stops after a commit ≤ 0.30, falsified if the CI lies entirely above 0.45 (from v2's 0.3594); convergence: |gap| ≤ 0.05 by the last round, falsified if its CI lies entirely above 0.10; lag ≥ 1.0 s earlier than LA-2; ECE ≤ 0.05. Rounds R = 2 (the v2 streams converged by round 2), starting from M(3) seed 1, τ chosen on the 271 held-out files, configuration by held-out log-loss, three seeds, median by g_cl; verdict = three loops on the 574 at each seed's own τ, the median loop scored. Ali approved, 2026-12-08. Reviewer before commit.
+>
+> STEP 2 — the code: the v3 rule in the replay and loop drivers, per-turn checks, tests; committed before the first relabel.
+>
+> STEP 3 — relabel 1, fit M(1), τ(2); relabel 2, fit M(2), τ(3); relabel 3 for the convergence; the three verdict loops. Each with its own freeze-lift entry, smoke run, result entry, reviewer.
+>
+> STEP 4 — score: verdict, mechanism, convergence, secondaries, the unguarded sensitivity; the P and stop records read as registered; ledger rows; RESULTS.md; the thesis's committer section and the paper's Limitations sentence updated; tables regenerated; CI compile; both Overleaf projects pushed.
+>
+> STEP 5 — the comprehensive summary per the reporting rule, plus: the one sentence the thesis will say about v3, and what you would try next if it fell short.
+>
+> Expected box time ~12 h plus reviews. Report at the pilot, at each round's τ, at each loop, and at the end. Nothing else runs on the box until STEP 5.
+
+MY READINGS, each stated so Ali can correct it:
+
+1. ORDER. "finish and complete what you are doing right now" is the TTFA
+   offset (decision 1 (b) of 2026-12-08): its registration, its run and its
+   results entry come first. Then v3, STEP 0 to STEP 5. Every chapter edit
+   pauses until v3 is scored: the Chapter 4 residency n fix, Chapter 3, and
+   the offset's Chapter 3 and Chapter 7 sentences (its registration's
+   reading 3). The offset's run and its results entry are not chapter work.
+2. THE FENCE AS THIS MESSAGE AMENDS IT. After each launch, the smoke's
+   included: one message "running until HH:MM", then nothing on the box, in
+   the repository or in the scratchpad until the unit exits. Ali: "Use
+   scheduled wakeups to check the unit's exit".
+   - A scheduled wakeup does one thing: it reads `systemctl --user show
+     <unit> -p LoadState -p ActiveState`. If the unit still runs, it
+     schedules the next wakeup and ends the turn.
+   - The units are launched with `--collect`, so an exited unit is unloaded
+     and `show` gives defaults (Result=success, ExecMainStatus=0) whatever
+     the run did. The wakeup therefore decides only whether the unit still
+     runs. The exit itself is read in the after-run checks, as the run skill
+     sets them out: launch.log's ARMED and "watchdog exit N" lines, the
+     driver's lines, and the unit's journal (`journalctl --user -u <unit>`),
+     whose start and exit lines tell a unit that never started from one
+     that ran.
+   - On a disconnect, work resumes from NOTES' last entry and the unit's
+     state, never from memory.
+   - A wakeup's read is the only act inside a run window. It is Ali's
+     exception to the fence, not a breach. Each wakeup's time, from the
+     session's record, is listed in the run's results entry.
+   - The first wakeup is at HH:MM; then every 10 min for a run expected
+     under an hour, every 30 min for a longer one. Any ActiveState other
+     than inactive or failed counts as still running. The first wakeup that
+     finds the unit still running past twice the expected time sends Ali
+     one line saying so, once per run; it changes nothing on the box, and
+     the unit runs on.
+3. THE BOX ROUTINE IS MINE. The sudoers rule, as `sudo -n -l` lists it
+   (copied by script, 2026-12-08):
+       (root) NOPASSWD: /sbin/swapoff -a, /sbin/swapon -a, /bin/systemctl mask --now fwupd-refresh.timer fwupd.service, /bin/systemctl unmask fwupd-refresh.timer fwupd.service
+   Before every launch:
+   - `sudo -n /sbin/swapoff -a && sudo -n /sbin/swapon -a`, with /proc/swaps
+     at 0 used afterwards;
+   - `sudo -n /bin/systemctl mask --now fwupd-refresh.timer fwupd.service`,
+     with the board reading both units "masked";
+   - zram off (`swapon --show` lists only /swapfile).
+   The freeze-lift entry names the routine; it is committed first, as the
+   launch build, so each command's exit code and the reads are recorded in
+   the run's results entry. `sudo -n /bin/systemctl unmask
+   fwupd-refresh.timer fwupd.service` follows the after-run checks, its
+   exit code recorded there too. twl-llama stays stopped for the whole phase. The v3
+   launchers do not start it after a full run, as the v2 launchers did.
+4. EACH MEASURED RUN of v3 has Ali's GO by this message, the freeze lifted
+   for it, and the 3.5 h cap on relabels. Each run still gets its own entry
+   before its launch: the freeze lifted, its build, its files, its
+   snapshots, its board. Each gets a smoke first, a results entry after,
+   and a reviewer round before each commit.
+5. STOP ONLY FOR:
+   - a safety trip: the thermal watchdog's breach, or an OOM;
+   - a validity-check failure: a check the driver, check_turn or a scorer
+     prints fails (a VALIDITY line that fails, a driver's STOP line, a
+     lineage check). The monitor's "STOP: the watchdog ... is gone" after
+     "=== done" is teardown, not a failure (the run skill);
+   - the pilot's no-go.
+   A VOID is another class: a run voided by an invariant of the board (swap
+   traffic that makes it INVALID, a fence-check breach) is reported and not
+   re-run. The phase then continues with the next registered step, unless
+   the void breaks a dependency, and then I stop and report. The
+   dependencies: a voided pilot has no GO line, and STEP 1 needs the GO; a
+   relabel's stream feeds the next round; the verdict is the median of
+   three loops and needs all three. The runaway guard is part of the rule,
+   not a trip: its discards are counted, as in v2.
+6. THE PILOT'S GO, on v3_pilot_score.py's GO line. That line applies the
+   rule to the pooled shares over the offers after a commit, as exact
+   fractions, so no rounding decides it. GO if and only if both hold:
+   - first-word survival, v3 − v2, is at least 0.05, which is 5 points;
+   - the stops at the first word, v3 − v2, is below 0.
+   These are point estimates. Their CIs, on the FIRST-WORD SURVIVAL and
+   STOPS AT THE FIRST WORD lines, are reported beside them and do not gate,
+   because the pilot is descriptive and Ali's rule names none. Otherwise:
+   STOP, report, and v3 ends there, as a result. An arm with no offer after
+   a commit has no share, so the line reads STOP: "otherwise STOP".
+7. THE V3 RULE, Ali's:
+   - λ = 1.0 s;
+   - centre-before-committed-end words discarded;
+   - the prompt is the committed text before the decode start (4 (b) of
+     "2026-12-03 — DECISIONS on d7b91a4 (Ali)": twl.step2_v2.prompt_text
+     with before_s);
+   - whisper_streaming's dedup, of 1 to 5 repeated committed words, when
+     the first new word starts within 1 s of the committed end (5 (b);
+     twl.step2_v2.repeated_prefix);
+   - the tail guard stays, and everything else is as in v2.
+   In code: v3_pilot_plan.RULES["v3"] = Rule(1.0, prompt_before_start=True,
+   dedup_max_n=5), the pilot's v3 arm. The v2 arm is v2's rule, unchanged.
+8. REPORTS: at the pilot, at each round's τ, at each loop and at the end.
+   Each is the comprehensive summary of the reporting rule. Between the
+   reports the phase does not wait on Ali.
+
+Reviewed before commit (round 159: 13 findings, 13 resolved; round 160: 11
+findings, 11 resolved; round 163: 3 findings, 3 resolved).
+
+## 2026-12-08 — THE FREEZE LIFTED FOR THE V3 LOOKBACK PILOT, STEP 0 (M(3) seed 1 at 0.54, 20 held-out test-clean files, the v2 rule then the v3 rule), by Ali's standing GO of the entry above; its rule, its snapshots, its board and its go/no-go. Before its launch
+
+Ali's message, quoted in "2026-12-03 — DECISIONS on 02cc328 (Ali)": "Pilot
+first, no registration needed, descriptive: 20 held-out test-clean files,
+M(3) seed 1 at τ 0.54, v2 rule vs v3 rule, same files: first-word survival
+after a commit, first-word P, prefix stops at the first word,
+correct-committed fraction." Ali's message of 2026-12-08 (the entry
+above) makes it STEP 0 of v3, with the GO: "GO if first-word survival
+after a commit rises by ≥ 5 points and stops at the first word fall;
+otherwise STOP and report". This entry lifts the freeze for the pilot's
+smoke and its two runs only, and fixes what Ali's messages leave open.
+Descriptive and unregistered; the go/no-go is read as the entry above,
+reading 6, sets out.
+
+- THE RULES. v2: the verdict loops' rule as amended (4f473db; the
+  AMENDMENT of 2026-11-30): the longest prefix of fresh words with P >=
+  tau, cut at the 0.3 s tail guard, no snapping, the runaway guard on,
+  tiny's segmented decode. v3, Ali's: "each hypothesis decodes from
+  max(0, committed_end − L), L = 1.0 s; words whose centre lies before
+  committed_end are discarded; the tail guard stays; everything else as
+  v2." With Ali's 4 (b) and 5 (b) of "2026-12-03 — DECISIONS on d7b91a4
+  (Ali)", repeated in Ali's message of 2026-12-08: the prompt is the
+  committed text before the decode start, and whisper_streaming's dedup
+  runs on the re-decoded words, as (d) and (e) below describe their second
+  readings. RULES["v3"] = Rule(1.0, prompt_before_start=True,
+  dedup_max_n=5), set by this entry's commit.
+- HOW THE CODE READS "EVERYTHING ELSE AS V2" (twl.label_replay.replay's
+  lookback_s; twl.survival_labels.is_fresh; ModelCommitter's
+  fresh_by_centre; check_turn's lookback_s; by_centre in twl.step2_count
+  and twl.step2_stops):
+  (a) "Discarded" literally: a decoded word whose centre lies before the
+      committed end leaves the hypothesis. The record keeps it apart
+      ("discarded_words"); the runaway guard, the feature rows (the
+      whole-hypothesis longest run and compression ratio included), the
+      P, the stop, the tail guard, the shadow LA-2, the remainder behind
+      the agreement feature and the counts see only the words kept, so
+      that, as in v2, the hypothesis is its words from the committed end.
+      A word straddling the committed end with its centre after it is
+      kept. The segment-level features (seg_avg_logprob, no_speech_prob)
+      are the decoder's own per segment and cover the lookback's audio
+      where a segment begins in it; they cannot be split.
+  (b) The issuer is told the decoded span as its buffer ("how much audio
+      the next decode would see"), and the simulated clock advances by
+      that span's modelled cost, so the lookback's extra decode time is
+      paid; an unpaid lookback would give v3 decode time for free. It is
+      told the uncommitted audio as before, so its 1.0 s minimum before
+      an issue is unchanged. The 0.2 s minimum decode applies to the
+      decoded span; it is below 1.0 s either way. A v3 record's buffer_s
+      is that decoded span.
+  (c) The features keep v2's definitions, as M(3) was trained: the rows'
+      buffer_s is still the time from the committed end to the issue, not
+      the decoded span (the record's buffer_s).
+  (d) THE PROMPT, ALI'S 4 (b), the second reading: the code runs either
+      reading (scripts/v3_pilot_plan.py's RULES; twl.step2_v2.prompt_text).
+      As written, v2's code: the committed text's tail, so its last words
+      and the decode's first second can be the same words. The other: the
+      committed text before the decode start (its 200-character tail, as
+      v2's), as whisper_streaming's prompt() takes the committed text before
+      its buffer (whisper_online.py, main, read 2026-12-03: its loop starts
+      at k = len(commited) - 1, so it also always leaves out the last
+      committed word, and it cuts by whole words; neither is copied).
+  (e) THE DEDUP, ALI'S 5 (b), the second reading: as written, none. A
+      committed word decoded again with its centre after the committed end
+      (as when its new times sit later by more than half its length) is
+      kept, can come first, and can be committed twice; the count credits
+      its final unit once (count_prepared's duplicate rule). Committed
+      again, it moves the committed end to its later end, so a next word
+      whose centre lies before that end is discarded; that loss shows in the
+      correct-committed fraction, not in the duplicate count. The other:
+      whisper_streaming's HypothesisBuffer.insert, which drops the first new
+      words that repeat the last 1 to 5 committed ones still inside the
+      decoded audio, when the first new word starts within 1 s of the
+      committed end (twl.step2_v2.repeated_prefix; the dropped words
+      recorded as "deduped_words"). Two departures: the words are compared
+      by key (lowercase, punctuation stripped), where whisper_streaming
+      compares the text as decoded; and the dedup runs on the words (a)
+      keeps, where whisper_streaming first keeps those starting after the
+      committed end less 0.1 s (whisper_online.py:376).
+  check_turn checks every v3 record for (a), the decode start, the prompt
+  and the dedup as the arm's rule sets them. Without a lookback the code
+  is v2's as before: the decode starts at the committed end and no decode
+  start is recorded (src/tests/test_v3_lookback.py; the earlier tests pass
+  unchanged).
+- THE FILES (scripts/v3_pilot_plan.py, pilot_files): of the held-out keys
+  of results/raw/step2/v2_m3/manifest.json, the 20 drawn from its 271
+  test-clean ones (sorted) by random.Random(0), sorted. As `v3_pilot.py
+  --models results/raw/step2/v2_m3 --list-files` prints them (copied by
+  script), librispeech-test-clean:
+  1221-135766-0006; 1580-141083-0040; 1995-1837-0025; 2094-142345-0018;
+    260-123286-0001; 260-123286-0024; 4446-2271-0015; 4970-29095-0010;
+    4992-23283-0012; 5105-28240-0017; 5142-36377-0013; 5639-40744-0003;
+    672-122797-0021; 6930-76324-0002; 7021-79730-0000; 7127-75946-0004;
+    8455-210777-0006; 8455-210777-0039; 8463-294828-0035; 8555-284449-0003
+  They are held out from M(3)'s training, not from tau's choice: tau 0.54
+  was chosen on the 271 files they are drawn from (the tau line below,
+  "271 files"). Both arms share it.
+- THE MODEL: results/raw/step2/v2_m3/models/L15_R600_text_s1.txt (sha256
+  3c0a706a8b90ec2d..., sha256sum's), the scored v2 loop's model, at
+  tau 0.54, the tau log's line (copied by script): "TAU L15_R600_text_s1: tau 0.54; correct-committed 0.4490 [0.4096, 0.4864]; false-commit rate 0.0457 [0.0361, 0.0555] (2537 commits); THE LIMIT 0.0473; 271 files". Both arms
+  are new runs: no record holds M(3) seed 1 on test-clean (relabel 4 ran
+  seed 2; the verdict loops ran on the 574 selection files).
+- THE ORDER: one unit per mode. In it, the v2 arm, then the v3 arm; the v3
+  arm starts only if the v2 arm exits 0. The full run writes
+  results/raw/step2/v3_pilot_v2/ and results/raw/step2/v3_pilot_v3/, its
+  logs results/raw/run_logs/v3_pilot_full/pilot_v2.log and pilot_v3.log.
+  The smoke, --limit 2 (the first two files), writes the same names with
+  _smoke and is never scored. None of these exists now (ls, saved).
+- THE SNAPSHOTS (results/raw/script_snapshots/, gitignored):
+  v3_pilot_launch.sh (sha256 0216534cec052058..., after the twl-llama
+  start was removed; e03b9510f58e40b6... before) and v3_pilot.sh (sha256
+  b3932f733f4a9165...; sha256sum's), from the second v2 loop's pair
+  (v2_loop_s1_launch.sh, v2_loop_s1.sh). The launcher changes only its
+  names and its first comment line; the driver runs v3_pilot.py once per
+  arm, in order, in place of step2_closed_loop.py, and after each arm
+  prints the VALIDITY, RULE, STOP, DONE, SMOKE, ABORTED, Traceback and
+  Error lines that arm added to driver_py.log, which holds the driver's
+  output and any traceback (diff, read by hand).
+  The units: twl-v3-pilot-smoke and twl-v3-pilot-full, systemd-run --user
+  in twl.slice. The launcher's last act, starting twl-llama after a full
+  run, is removed from the snapshot before the launch: twl-llama stays
+  stopped for the whole phase (Ali, 2026-12-08). The sha256 above is
+  the edited launcher's.
+- THE BOARD, the run skill's box routine, mine now (the entry above, reading
+  3): twl-llama stopped; the swap routine (`sudo -n /sbin/swapoff -a && sudo
+  -n /sbin/swapon -a`, /proc/swaps 0 used) and the fwupd mask
+  (fwupd-refresh.timer and fwupd.service masked, unmasked after the checks);
+  zram off; the run lock free; tj below 65 C; the tree clean at the launch
+  build, make check green. Then the smoke, launched as the full run is:
+  without --wait, one message "running until HH:MM", and the fence as the
+  entry above, reading 2, amends it. Its HH:MM is an estimate, read by hand:
+  Ali's "~15 min" for the pilot's 40 file-arms is about 23 s each
+  (ARITHMETIC); the smoke's four, with each arm's start-up of the models,
+  are put at 5 min. Its lines are read after it exits (VALIDITY, RULE and
+  DONE for both arms, no STOP). Then the routine again and the full run, the
+  same way. The full run's HH:MM comes from the smoke's per-file time.
+- THE NUMBERS, after the fence check: src/scripts/v3_pilot_score.py on the
+  two arms. Per arm, over the offers after a commit: first-word survival
+  (the first scored fresh word's unit aligns to a final unit that no
+  earlier commit in the turn reached: twl.step2_stops.Offer.taken_first,
+  so a committed word decoded again does not count as surviving),
+  first-word P (median), stops at the first word (a P-stop or the guard
+  first, v2's mechanism); over the 20 files' final scored words, the
+  correct-committed fraction. Each with its 95 % CI over files (2000
+  resamples, seed 0, one set of draws for all), and the paired difference
+  v3 − v2 with its CI. Beside, per arm: the offers whose first word's
+  final unit was taken, the three offer numbers without them (EXCLUDED),
+  the duplicate commits, the words discarded and deduped, and the audio
+  decoded (the offered hypotheses' spans; a frozen one is never
+  decoded). Over 20 files the CIs will be wide. Descriptive: no
+  hypothesis test; the one decision is the GO line.
+  THE GO/NO-GO (Ali, 2026-12-08), on the scorer's GO line (the entry
+  above, reading 6): GO iff first-word survival after a commit, v3 − v2,
+  is at least 0.05 and the stops at the first word, v3 − v2, are below 0,
+  on the pooled shares as exact fractions (an arm with no offer after a
+  commit: STOP). GO: STEP 1, the
+  pre-registration, without waiting on Ali. Otherwise: STOP and report;
+  v3 ends there, as a result. Beside, not comparable (other files, another
+  set): v2's
+  scored loop on the 574 selection files stopped at the first word in 560
+  of 1558 offers after a commit, 0.3594 [0.3225, 0.3963] (02cc328).
+- NO CAP. Scheduled wakeups read the unit's state (the entry above,
+  reading 2). A wakeup that finds the unit still active past twice the
+  estimate sends Ali one line saying so; it changes nothing on the box,
+  and the unit runs on.
+- THE BUILD: the pilot's code is e0393bb ("Add the v3 lookback and its
+  pilot", reviewed in rounds 117 and 119). This entry's commit sets
+  scripts/v3_pilot_plan.py's RULES to Ali's answers on (d) and (e), adds
+  the scorer's GO line (go_line, tested), and brings the run skill to the
+  2026-12-08 routine and wakeups. The launch build is that commit.
+
+Reviewed before commit (round 159: 13 findings, 13 resolved; round 160: 11
+findings, 11 resolved; round 163: 3 findings, 3 resolved).
