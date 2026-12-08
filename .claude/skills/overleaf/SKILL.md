@@ -96,7 +96,8 @@ with (a) now; NOTES "2026-12-03 — DECISIONS on 71f5031 (Ali)"):
 
 - THE CI COMPILE, `.github/workflows/compile.yml`, on GitHub Actions, which
   Ali enables. On each push to `main` that touches `paper/`, `thesis/`,
-  `results/figures/`, the summary script or the workflow, it compiles both in
+  `presentation/`, `results/figures/`, the summary script or the workflow, it
+  compiles the paper, the thesis and the slides (decision 5 (a), 2026-12-08) in
   the pinned TeX Live image and commits `compile/<commit>/summary.txt` and the
   gzipped logs (`<doc>.main.log.gz`, `<doc>.main.blg.gz`,
   `<doc>.latexmk.out.gz`) to the branch `compile-reports`. At most one run

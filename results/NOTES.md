@@ -17045,3 +17045,60 @@ fails against the old guard (run on a scratch copy).
 
 Reviewed before commit (round 150: 14 findings, 14 resolved; round 151:
 4 findings, 4 resolved; round 152: 1 finding, 1 resolved).
+
+## 2026-12-08 — DECISIONS on c51c189 (Ali): the TTFA wording reworded and its offset to be measured offline, one line of margin on page 4, the sensitivity kept, two runs left unmarked, the slides compiled in CI
+
+Ali's message, copied by script from the session transcript:
+
+> 1 (b): reword now; measure the offset offline (Silero over the files vs the recorded endpoint per turn, per arm) — a script over recorded audio, no live run; register what it will report before it runs. 2 (b). 3 (a). 4 (a). 5 (a).
+> Then the Chapter 4 residency n fix, then Chapter 3.
+
+The options are those of the report on c51c189 (decisions 1 to 5). As read:
+1. (b): the paper's and the slides' TTFA sentences are reworded now (below);
+   the offset between the end of speech the logs place (the endpoint minus
+   the settle time) and each file's own end of speech is measured offline:
+   Silero over the files against the endpoint recorded per turn, per arm,
+   by a script over recorded audio, with no live run. What it reports is
+   registered in its own entry, committed before it runs.
+2. (b): one line of margin before the end of the short paper's content
+   (it ended on the last line of page 4 at d3589cd). Applied here; the CI
+   compile measures it.
+3. (a): \ResidencyFull stays as a labelled sensitivity. No change.
+4. (a): runs 8db855 and 4f614e stay unmarked; NOTES lists them as not
+   marked (entry "DECISIONS 4 (b) AND 5 (b) APPLIED"). No change.
+5. (a): the CI compile builds the slides too. Applied here.
+Then the Chapter 4 residency n fix, then Chapter 3.
+
+APPLIED HERE:
+- paper/main.tex, the short build's system paragraph: "the time to first
+  audio from the true end of speech" becomes "from the detected end of
+  speech", and "the audio the recognizer holds at the endpoint" becomes
+  "the audio held at the endpoint", so the paragraph cannot grow.
+- paper/main.tex, the extended build: TTFA is "from the end of speech as
+  the detector places it (the endpoint minus $s$)"; the setup's
+  measurement item says so, that a detector hearing the end late shortens
+  the measured TTFA by as much, and that every comparison pairs arms on
+  the same files under the same detector.
+- presentation/main.tex, the note on the TTFA slide: "from the end of
+  speech as the detector places it (the endpoint minus the settle time)".
+- The one line (2 (b)), from the short build's "Is the gate enough?"
+  paragraph: "finite-horizon" (the extended build keeps it), "Under the
+  measured costs" and one "own" go; "a gain from decoding back to back"
+  shortens to "from decoding back to back". No claim leaves.
+- .github/workflows/compile.yml: the slides are the third document
+  (paths, the compile loop, the summary, the logs, the artifact, the
+  report's message and the failing check). src/scripts/compile_summary.py's
+  docstring and the overleaf skill's "Compiling" text say so. No step
+  mounts $RUNNER_TEMP.
+NOT CHANGED, for Ali's decision (in the report on this commit): the paper
+says a 10-token draft "fits before the endpoint" up to f* (the short
+build's "When a draft still fits" and the extended build's section of the
+same name). The registered window ends at the end of speech the logs place
+(fstar_score.py's docstring: "window = D - (the partial's decode done ...),
+i.e. speech left after it lands; D = speech_end_est"), a settle time before
+the endpoint; the thesis's Chapter 5 says "the speech left after the
+decode of what has been heard".
+
+Reviewed before commit (round 154: 1 finding, resolved: the trim had
+dropped "from decoding back to back", the attribution of the no-bound
+gain; it stays and "finite-horizon" goes instead. Round 155: 0 findings).

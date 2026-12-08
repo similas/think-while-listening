@@ -94,8 +94,9 @@
   \alert{Which speculation should the listening window be spent on?}
   \note{
     \begin{itemize}
-    \item TTFA: time to first audio, from the true end of speech (known to
-      the file source) to the first reply audio.
+    \item TTFA: time to first audio, from the end of speech as the detector
+      places it (the endpoint minus the settle time) to the first reply
+      audio.
     \item \TTFAMulti\,ms is the median TTFA of the reactive pipeline without
       partial decodes (REACTIVE-NOPARTIAL) on the 80 seeded multi-step items,
       three runs. Its n in turns is printed on Fig.~1; its scorer prints no

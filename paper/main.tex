@@ -327,7 +327,8 @@ our tax comes from a process that does not run.
 \ifextended
 A turn ends when the voice-activity detector declares the endpoint, a settle
 time after the last speech. Let $D$ be the audio the recognizer holds at the
-endpoint. Time to first audio (TTFA), from the true end of speech, is
+endpoint. Time to first audio (TTFA), from the end of speech as the detector
+places it (the endpoint minus $s$), is
 \begin{equation}
 \mathrm{TTFA} = s + F(D - C) + L + S + O,
 \end{equation}
@@ -373,8 +374,8 @@ estimated fraction $\hat f$. Our rule estimates both from a point prior on
 utterance length and from in-pipeline timings.
 \else
 A turn ends when the voice-activity detector declares the endpoint, a settle
-time after the last speech. With $D$ the audio the recognizer holds at the
-endpoint, the time to first audio from the true end of speech is
+time after the last speech. With $D$ the audio held at the endpoint, the time
+to first audio from the detected end of speech is
 $\mathrm{TTFA} = s + F(D - C) + L + S + O$, with $s$ the settle time, $C$ the
 audio committed before the endpoint, $F$ the final decode of the uncommitted
 tail, $L$ the language model's first token, $S$ the synthesizer's first chunk
@@ -508,8 +509,10 @@ to select the listener's configuration and to test preemption
 \item Audio enters through the microphone's delivery path at real time, one
   file per turn. The next file starts only after the reply has finished and a
   quiet period has passed, so turns never overlap.
-\item TTFA is measured from the true end of speech, known to the file source,
-  to the first reply audio.
+\item TTFA is measured from the end of speech as the detector places it,
+  the endpoint minus the settle time, to the first reply audio. A detector
+  that hears the end of speech late shortens the measured TTFA by as much;
+  every comparison pairs arms on the same files under the same detector.
 \item In the main comparisons, arms are compared on the same items. Each
   item's value is its median over three runs, the difference is taken per
   item, and the 95\% confidence interval is a percentile bootstrap over items.
@@ -769,13 +772,13 @@ would not spend. Ungated and unfrozen, the mechanism changed TTFA by
 \PtwoDiff{} ($n=\PtwoN$), against a baseline run three days earlier; our first
 registered test of the listener failed on it.
 
-\textbf{Is the gate enough?}\label{sec:planner} A finite-horizon dynamic
-program calibrated from the logs changes the simulated median TTFA by
+\textbf{Is the gate enough?}\label{sec:planner} A dynamic program
+calibrated from the logs changes the simulated median TTFA by
 \PlannerDPDiff{} against the gate at its duty bound, and by
-\PlannerNoDutyDiff{} without the bound, a gain from decoding back to back.
-Under the measured costs the gate is close to the planner's optimum at the
-median; the planner was not run live, and its own interval for the gate's
-saving misses the value measured on the same items.
+\PlannerNoDutyDiff{} without the bound, from decoding back to back. The
+gate is close to the planner's optimum at the median; the planner was not
+run live, and its interval for the gate's saving misses the value measured
+on the same items.
 \fi
 
 \ifextended

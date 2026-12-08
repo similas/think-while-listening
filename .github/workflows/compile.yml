@@ -1,6 +1,7 @@
 # The CI compile (Ali's decision 1 (c), 2026-12-03). LaTeX is never compiled on
 # the box (Ali, 2026-09-15; the Makefile). On each push to main that touches them,
-# this job compiles the paper and the thesis in a pinned TeX Live image and
+# this job compiles the paper, the thesis and (Ali's decision 5 (a), 2026-12-08)
+# the slides in a pinned TeX Live image and
 # commits each build's summary (src/scripts/compile_summary.py) and its logs to
 # the branch compile-reports, under compile/<commit>/. The box reads them with
 # `git fetch origin compile-reports` over SSH (.claude/skills/overleaf,
@@ -13,6 +14,7 @@ on:
     paths:
       - "paper/**"
       - "thesis/**"
+      - "presentation/**"
       - "results/figures/**"
       - "src/scripts/compile_summary.py"
       - ".github/workflows/compile.yml"
@@ -56,9 +58,9 @@ jobs:
       # A failed build is recorded and reported, not fatal here: the last step
       # fails the job once the report is pushed. Only the checkout is mounted:
       # never mount $RUNNER_TEMP, where the checkout keeps the job's token.
-      - name: Compile the paper and the thesis
+      - name: Compile the paper, the thesis and the slides
         run: |
-          for doc in paper thesis; do
+          for doc in paper thesis presentation; do
             status=0
             docker run --rm -e "max_print_line=$MAX_PRINT_LINE" -v "$PWD:/w" -w "/w/$doc" "$TEXLIVE_IMAGE" \
               latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex \
@@ -72,12 +74,12 @@ jobs:
           mkdir -p "$out"
           {
             echo "COMPILE $GITHUB_SHA; image $TEXLIVE_IMAGE; run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT"
-            for doc in paper thesis; do
+            for doc in paper thesis presentation; do
               python3 src/scripts/compile_summary.py --doc "$doc" --exit "$(cat "$doc/latexmk.exit")" \
                 --max-print-line "$MAX_PRINT_LINE"
             done
           } > "$out/summary.txt"
-          for doc in paper thesis; do
+          for doc in paper thesis presentation; do
             for f in main.log main.blg latexmk.out; do
               if [ -f "$doc/$f" ]; then gzip -c "$doc/$f" > "$out/$doc.$f.gz"; fi
             done
@@ -91,6 +93,7 @@ jobs:
           path: |
             paper/main.pdf
             thesis/main.pdf
+            presentation/main.pdf
           if-no-files-found: warn
           retention-days: 14
 
@@ -116,7 +119,7 @@ jobs:
             git update-index --add --cacheinfo "100644,$blob,compile/$GITHUB_SHA/$(basename "$f")"
           done
           tree=$(git write-tree)
-          msg="Compile ${GITHUB_SHA::7}: paper exit $(cat paper/latexmk.exit), thesis exit $(cat thesis/latexmk.exit)"
+          msg="Compile ${GITHUB_SHA::7}: paper exit $(cat paper/latexmk.exit), thesis exit $(cat thesis/latexmk.exit), slides exit $(cat presentation/latexmk.exit)"
           if [ -n "$parent" ]; then
             commit=$(git commit-tree "$tree" -p "$parent" -m "$msg")
           else
@@ -128,3 +131,4 @@ jobs:
         run: |
           test "$(cat paper/latexmk.exit)" = 0
           test "$(cat thesis/latexmk.exit)" = 0
+          test "$(cat presentation/latexmk.exit)" = 0
