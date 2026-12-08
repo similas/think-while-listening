@@ -17102,3 +17102,199 @@ decode of what has been heard".
 Reviewed before commit (round 154: 1 finding, resolved: the trim had
 dropped "from decoding back to back", the attribution of the no-bound
 gain; it stays and "finite-horizon" goes instead. Round 155: 0 findings).
+
+## 2026-12-08 — REGISTRATION: the TTFA offset, the logged end of speech against Silero replayed over the files
+
+Decision 1 (b) of "2026-12-08 — DECISIONS on c51c189 (Ali)". Script:
+src/scripts/ttfa_offset.py, tests in src/tests/test_ttfa_offset.py. This
+entry is committed before the script first runs on real data. During
+development I timed one replay of results/raw/audio/sixteen/turn_02.wav
+(0.14 s per variant) and printed its states. No logged turn has been
+compared with any replay.
+
+WHAT IS MEASURED. Every TTFA is audio_out_first − speech_end_est, and
+speech_end_est = vad_user_stopped − stop_secs (src/twl/observer.py). Both
+VAD marks are stamped on the wall clock when the observer first sees the
+frame. The file harness fed each WAV's PCM to the VAD in 20 ms chunks, so
+the live detector saw the file's samples. The replay runs pipecat's
+SileroVADAnalyzer over the same file on the audio's own clock, with the
+run's own VAD parameters, taken from git show <run commit>:<run config>.
+Per turn:
+
+    offset = vad_user_stopped (logged; vad_user_started = 0)
+             − (QUIET entry − SPEAKING entry) in the replay, ms of audio
+
+- The reference end of speech is the replay's: the point where Silero, at
+  the live settings (confidence 0.7, min_volume 0.6, 32 ms windows, the
+  0.8 s hangover), ends the speech.
+- The detector's own placement against the acoustic end of speech is in
+  both the logged and the replayed end, so it cancels. It stays unmeasured.
+- The onset is the shared zero, because its own lag is not observable.
+- So the offset is the handling lag at the endpoint minus the handling lag
+  at the onset.
+- If offset > 0, the logged end of speech is later than the replayed one,
+  and the measured TTFA is shorter by the offset. TTFA from the replayed
+  end = logged TTFA + offset, exactly per turn.
+
+THE REPLAY, PRIMARY: the live condition (round 156's finding 2).
+- FileFrameSource sends every chunk to the VAD from the stream's start, and
+  nothing while the turn gate waits (src/twl/transport.py; the turn gate is
+  passed at every run's commit). So the 512-sample window sits where the
+  file's start chunk in the timeline puts it: start_chunk × 320 mod 512
+  samples.
+- The replay's lead silence is 1000 ms plus 20 ms per window phase, chosen
+  congruent with that (mod 8 chunks).
+- Silero's state resets every 5 s of wall clock (silero.voice_confidence
+  reads time.time(); the replay points it at the audio clock). The gate's
+  wait, for the reply and then its quiet, puts the first reset on the
+  file's first window. Round 156's basis for this, an uncommitted review
+  script over origin_ns, covered all 792 plays of the 24 indexed runs. It
+  had one hand-set input, the onset's offset into the file (0.25 s), and the
+  result was the same from 0.1 s to 1.5 s. The smallest margin past the 5 s
+  mark was 0.34 s. The replay does the same, then resets every 5 s of
+  audio.
+- Tail silence is 2000 ms, with a fresh analyzer.
+- A file counts in a run if this variant finds exactly one complete speech
+  region. The offset, the exclusions and the fidelity check are this
+  variant's.
+
+SENSITIVITY. The 8 × 5 grid: every window phase, with the clock starting at
+0, 1, 2, 3 or 4 s, so the first reset falls 4, 3, 2, 1 or 0 s into the file
+(less 20 ms per window phase).
+- Per file, the grid gives the median of QUIET − SPEAKING over its
+  one-region variants, and their spread (max − min).
+- It is printed as a second paired offset per comparison ("sensitivity,
+  paired offset on the grid's median"), and as the count of files with a
+  variant that is not one region.
+- The 23 runs without origin_ns, whose first reset is not checked, are
+  what this covers. Round 157 found that no chunk is dropped before the VAD
+  at any run's commit, so the timeline's start chunk fixes the window phase
+  exactly; only the reset phase is uncertain.
+
+VERSIONS. The script refuses to run unless the installed pipecat-ai 0.0.108,
+onnxruntime 1.23.2 and numpy 2.2.6 match what every run recorded. All 47
+runs record these. Each run's VAD config is read at its commit and checked
+against its recorded config_hash, the sha256 of the exact bytes. Two pass2
+runs, 106290 and 1f1168, were recorded on a dirty tree. For them the commit
+is read without "-dirty", and their configs match their hashes. All 47
+runs match (a check by script, 2026-12-08).
+
+POPULATION. The claims' own run lists, read from paper_sources and
+overlap_penalties. Each difference is treatment − baseline, the sign of
+every macro named here.
+
+| comparison | treatment − baseline | runs | macro |
+|---|---|---|---|
+| p3_multi | STOP − NOPARTIAL (pass 2k, multi_step) | 3 + 3 | \PthreeDiff |
+| p3_dev | STOP − NOPARTIAL (pass 2k, dev) | 3 + 3 | \DevTTFADiff |
+| pass2 | COMMIT-WL − NOPARTIAL | 3 + 3 | \PtwoDiff |
+| p9c | STOP − RACE | 3 + 3 | \PnineDiff |
+| residency | RESIDENT − UNLOADED | 3 + 2 | \ResidencyTTFA |
+| residency_full | RESIDENT − UNLOADED | 3 + 3 | \ResidencyFull |
+| partials_dev | CANONICAL − NOPARTIAL | 3 + 3 | \PartialsDev |
+| thinker | speculating turns with tokens, still running / finished − the same item's reactive turns, same run | 11 | \ThinkerOverlap, \ThinkerFinished |
+
+MAPPING turns to files.
+- Runs on code from 8bac0aa on (p2k, p9c, p1r: 24 runs) use "utterance",
+  the playing file's 1-based index.
+- Earlier runs (pass2, the policy runs, canonical and no-partial dev: 23
+  runs) are aligned by transcript with pass2_score.align, keyed by
+  timeline position, so a file played twice is two positions.
+- Before 8bac0aa, "utterance" held another number. Eight policy runs repeat
+  16 values over 63 plays of 16 distinct files. The three runs of
+  2026-09-18 at 10:11, 10:18 and 10:24 hold one value over 51 plays.
+
+TURN EXCLUSIONS. Each is counted per comparison:
+- invalid, warm-up or washout;
+- missing marks;
+- unmapped;
+- live split: the timeline position gave more than one turn in that run;
+- file changed: the timeline's chunk count differs from the file's;
+- replay split or replay incomplete, in the primary variant;
+- no arm (thinker).
+
+STATISTICS.
+- Per arm and item (file): the median over turns across the arm's runs.
+- Per arm: the median of the item medians, with a 95% percentile bootstrap
+  over items (4000 resamples, seed 0; overlap_penalties.boot).
+- Paired, treatment − baseline, over common items, for three quantities:
+  the offset, the logged TTFA and the TTFA from the replayed end.
+- Thinker, as overlap_penalties.thinker: a speculating turn with tokens
+  produced (spec.tokens_produced), still running or finished at the
+  endpoint (spec.cancelled), minus the median of the same item's reactive
+  turns in the same run. This is computed for the offset, the logged TTFA,
+  the TTFA from the replayed end and the grid's offset, with a bootstrap
+  over turns.
+- Overall: the median, p10 and p90 of the offset over every distinct
+  included turn.
+
+FIDELITY.
+- A turn agrees with the replay when its logged count of vad_resumed marks,
+  between onset and endpoint, equals the primary replay's count.
+- Below 80% agreement, a comparison's offset is reported as NOT MEASURED
+  (the replay does not reproduce the live detector), and no correction is
+  read from it.
+- A median per-turn grid spread above 64 ms flags the comparison as
+  IMPRECISE, as does a comparison where no turn has a spread. It is still
+  reported with its CI. A turn whose file has no one-region grid variant
+  has no spread: it is counted on the fidelity line ("turns without one")
+  and left out of the spread's median and p90.
+- Diagnostic only, with no reading attached: the hangover lag, which is
+  (logged vad_user_stopped − last logged vad_stopping) − the primary
+  replay's hangover.
+
+OUTPUT, in this order:
+- the build line ("# ttfa_offset.py build …"), the title line ("TTFA
+  OFFSET: …") and the replay line;
+- the primary-replays line, with the grid's count;
+- the mapping line;
+- per comparison:
+  - "[key] bears on \<macro>; runs; included turns";
+  - "[key] excluded: …";
+  - "[key] fidelity: …, k turns without one; ok | IMPRECISE | NOT MEASURED";
+  - per arm, "turns, items, offset <median> [CI]; hangover lag";
+  - "[key] paired offset T − B: … n=… items";
+  - "[key] paired TTFA T − B: logged …; from the replayed end … n=… items";
+  - "[key] sensitivity, paired offset on the grid's median: …";
+  - for the thinker instead, four lines per group, with n in turns;
+- "ALL included turns, distinct: n=…; offset median, p10, p90".
+
+THE READING, fixed now.
+1. The offset per arm is reported as measured, with its CI, whatever its
+   size or sign.
+2. For each comparison, the reading uses the paired offset difference
+   itself. Per turn, the TTFA from the replayed end is the logged TTFA plus
+   the offset. Medians of item medians are not additive, so the two printed
+   paired TTFA differences differ by about the paired offset difference,
+   not exactly.
+   - If the paired offset difference's CI excludes 0, the thesis prints the
+     logged and the replayed-end differences side by side and names the
+     shift.
+   - If it includes 0, the thesis gives the CI and says only that the
+     offset did not differ detectably between the arms at this n.
+   A sensitivity line that disagrees with the primary in sign, or in
+   whether its CI excludes 0, is reported beside it.
+3. Chapter 7 says: "How far that mark lies from each file's own end of
+   speech is not measured: a detector that hears the speech end late
+   shortens the measured TTFA by as much." What becomes measured is how far
+   the logged mark lies from where Silero at the live settings ends the
+   speech in each file, which is the handling lag. Where that end lies
+   against the acoustic end of speech stays unmeasured. Chapter 3 and
+   Chapter 7 say both, whatever the result shows.
+4. No claim macro changes because of this result. Citing it in the paper is
+   Ali's decision.
+5. The script's populations are its own. Its logged differences can differ
+   from the macros, whose scorers apply their own filters (for example,
+   p9c drops items ever opened unready, and overlap_penalties drops
+   transcripts more than 0.25 WER from their item). The comparison that
+   bears on a macro is the paired offset difference, not the logged
+   difference printed here.
+
+RUN. Ali's words: "a script over recorded audio, no live run". It runs as a
+systemd user unit on four processes, and nothing else runs meanwhile. Wall
+time is about 10 min (estimate: round 156's hand estimate of about 35 min
+of CPU, spread over four processes). The log goes to
+results/raw/ttfa_offset/ttfa_offset.log. A results entry follows.
+
+Reviewed before commit (round 156: 11 findings, 11 resolved; round 157: 5
+findings, 5 resolved; round 158: 1 finding, resolved).
