@@ -18500,3 +18500,132 @@ Reviewed before commit (round 165: 11 findings, 11 resolved; round 166: 8
 findings, 8 resolved; round 167: 10 findings, 10 resolved, five on this
 entry and five on STEP 2's code; round 168: 3 findings, all on STEP 2's
 code, none on this entry).
+
+## 2026-12-08 — V3 CODE COMMITTED (849afdc) AND TAU'(1) CHOSEN: 0.53 for M'(0) on S(3)'s 271 held-out files, counted as v3's committer (the pilot's 0.54 was v2's counting; one false commit decides it); relabel 1 next
+
+STEP 1, the pre-registration, is a766829. STEP 2, its code, is 849afdc ("Add
+the v3 rule to the relabel, loop, tau and scorers"; reviewed in rounds 167
+to 169). The --v3 flag of step2_relabel.py and step2_closed_loop.py (the
+lookback, the prompt and the dedup, fresh by centre, check_turn per turn,
+the lineage checked by step2_v2_tau.lineage_v3 before the first decode);
+step2_v2_tau.py --v3 (eligibility by centre, the stream's own fresh words);
+the configuration choice in step2_train.py (CHOSEN CONFIG); the verdict
+scorer's and the convergence scorer's --v3, the unguarded sensitivity in the
+former. make check: 633 passed, 22 skipped. The 21 script-level tests of
+src/tests/test_v3_scoring.py skip there (the gate's venv has no pyarrow or
+lightgbm); in twl-learn all 22 pass (the console, read by hand).
+
+V2 UNCHANGED, by reproduction: from the tree before round 169's last fix
+(R2: the sensitivity's wrapper also catches Exception, reached only under
+--v3, so the reproduction holds for 849afdc), step2_v2_score.py,
+step2_v2_convergence.py and step2_v2_tau.py were run on the argv their
+recorded logs' first lines carry, without --log (twl-learn, python -B). Each
+output equals its log less the build line, through the last line:
+20261202_v2_score (16 lines), 20261202_v2_convergence (7), 20261201_v2_tau4
+(161); each exited 0 (the console, read by hand) and wrote nothing to
+stderr. The three logs were not rewritten: their mtimes are 2026-12-02
+16:10, 2026-12-02 16:11 and 2026-12-01 14:00, and their sha256 begin
+5d7d7638a3e9a083, a26a57ebc41bb473 and 24b03279a58991f7.
+
+TAU'(1), as the registration's THE ROUNDS reads it (a READING, to be
+corrected by Ali if wrong): step2_v2_tau.py --v3, build 849afdc, clean,
+results/raw/run_logs/20261208_v3_tau1/tau.log (sha256 a59f451c9e842908...).
+Its lines, copied by script:
+    COUNTING: v3, eligible by centre; the stream's fresh words by start, as it was recorded
+    VALIDITY: results/raw/step2/v2_m3's held-out files are results/raw/step2/retrained/manifest.json's; 271 held-out librispeech-test-clean files in the stream results/raw/commit_labels/v2_s3/librispeech-test-clean.onpolicy; THE LIMIT, LA-2 on them (step 1's stream, results/raw/run_logs/20261130_step2_anchors_test_clean_heldout/anchors.log): 90/1901 = 0.0473; tail guard 0.3 s
+    VALIDITY L15_R600_text_s1: the stream's files are among those it was fit with (source onpolicy3); its P on the stream reproduces its 5861 held-out predictions of that source (largest difference 0.0e+00)
+    TAU L15_R600_text_s1: tau 0.53; correct-committed 0.4542 [0.4151, 0.4922]; false-commit rate 0.0471 [0.0375, 0.0570] (2570 commits); THE LIMIT 0.0473; 271 files
+    BESIDE L15_R600_text_s1: the pilot's tau 0.54, chosen with v2's counting (results/raw/run_logs/20261201_v2_tau4/tau.log); tau'(1) is the TAU line's
+
+ONE FALSE COMMIT DECIDES 0.53 AGAINST 0.54. The two counts' lines at 0.53
+and 0.54, copied by script (v3's from the log above; v2's from
+results/raw/run_logs/20261201_v2_tau4/tau.log):
+    v3: PARETO L15_R600_text_s1 tau 0.53: correct-committed 2449/5392 = 0.4542; false-commit rate 121/2570 = 0.0471
+    v2: PARETO L15_R600_text_s1 tau 0.53: correct-committed 2454/5392 = 0.4551; false-commit rate 122/2576 = 0.0474
+    v3: PARETO L15_R600_text_s1 tau 0.54: correct-committed 2416/5392 = 0.4481; false-commit rate 115/2531 = 0.0454
+    v2: PARETO L15_R600_text_s1 tau 0.54: correct-committed 2421/5392 = 0.4490; false-commit rate 116/2537 = 0.0457
+At 0.53, v2's counting has 122/2576 = 0.04736, just above THE LIMIT 90/1901
+= 0.04734, and v3's 121/2570 = 0.04708, below it (ARITHMETIC): with v3's
+eligibility by centre, 6 fewer commits there, 1 fewer not correct (net
+counts). The registration's FRESH BY CENTRE says where the two can differ on
+S(3): only through the model's memory, a word straddling the end of its own
+last commit. Wider eligibility can mean fewer commits: the prefix passes
+over an ineligible word (twl.step2_count.prefix_stop), and a straddling word
+that becomes eligible with P below tau stops it. Over the grid the two
+counts differ at 6 of the 50 taus, by -6 to +1 commits (+1 at 0.55; the two
+logs' PARETO lines, by script). The margin is one false commit; this count
+does not show that the rule commits more cautiously in general.
+
+THE READING STANDS: Ali's standing instruction is to run to completion
+without waiting, so relabel 1 runs at 0.53. The report at this tau goes to
+Ali before the smoke's launch, and leads with the one-false-commit margin
+and the other reading, 0.54. Ali can stop relabel 1 at any point; a
+correction to 0.54 before its full run costs no run, and after it costs that
+run.
+
+Next: relabel 1, M'(0) at 0.53 under the v3 rule, by the entry below.
+
+Reviewed before commit (round 170: 5 findings, 5 resolved, with the
+entry below).
+
+## 2026-12-08 — THE FREEZE LIFTED FOR V3 RELABEL 1 (M'(0), v2's M(3) seed 1, at tau'(1) 0.53 under the v3 rule, test-clean's 2620 files), by Ali's standing GO; its snapshots and its board. Before its launch
+
+Ali's standing GO (the entry "2026-12-08 — V3 TO COMPLETION (Ali)", its
+quote copied by script):
+    - GO for every v3 measured run: the pilot, each relabel, each verdict loop, with the freeze lifted for each and the 3.5 h cap on relabels.
+
+- THE RUN (the registration a766829, THE ROUNDS, RELABEL 1):
+  step2_relabel.py --models results/raw/step2/v2_m3 --config L15_R600_text
+  --seed 1 --tau 0.53 --v3 --tau-log
+  results/raw/run_logs/20261208_v3_tau1/tau.log, without --train-log (M'(0)
+  is not refit), over step 1's librispeech-test-clean turns, finals and utt
+  ids (2620 files), guarded, its rows S'(1) in
+  results/raw/commit_labels/v3_s1, its log
+  results/raw/run_logs/v3_relabel1_full/relabel.log. The driver's own checks
+  before the first decode: the tau log's tau for the seed, counted under v3
+  (chosen_tau's v3), M'(0) without a train log, lineage_v3 at r = 0, the
+  replay's settings and tiny step 1's, the tail guard 0.3 s, the RULE line;
+  check_turn on every turn as it is decoded, the first departure a STOP. Its
+  cap: 3.5 h (--cap-s 12600, the default).
+- THE SNAPSHOTS (results/raw/script_snapshots/, gitignored):
+  v3_relabel1_launch.sh (sha256 4a232bf82c97b085...) from the pilot's
+  launcher, its names and first comment line changed; v3_relabel1.sh (sha256
+  8fef6ef197e3228c...) from v2's relabel 4 driver, its names, its first
+  comment's model description, seed, tau, rule flag, tau log and output
+  changed, its --train-log and v2's smoke2 case removed (diff, read by
+  hand). The launcher starts no twl-llama (Ali, 2026-12-08). Units
+  twl-v3-relabel1-smoke and twl-v3-relabel1-full, systemd-run --user in
+  twl.slice.
+- NOTHING AT THE OUTPUTS: results/raw/commit_labels/v3_s1*,
+  results/raw/run_logs/v3_relabel1* do not exist (ls, read by hand).
+- FIRST, the report at tau'(1) (the entry above, THE READING STANDS), before
+  the smoke's launch.
+- THE BOARD, the run skill's box routine before each launch: twl-llama
+  stopped; the swap routine and the fwupd mask (unmasked after the checks);
+  zram off; the run lock free; tj below 65 C; the tree clean at this entry's
+  commit, make check green. The smoke first (--limit 3, the first three
+  files, results/raw/commit_labels/v3_s1_smoke, never used): its VALIDITY,
+  RULE and DONE lines and no STOP, read after its unit exits. Then the
+  routine again and the full run, one message "running until HH:MM", and the
+  fence with scheduled wakeups (reading 2 of the entry quoted above), the
+  first at HH:MM, then every 30 min.
+- HH:MM, estimates read by hand: v2's relabel 4 smoke ran 17 s from ARMED to
+  the watchdog's exit, so the smoke is put at 2 min. Its full run's driver
+  took 7607 s; the pilot's v3 arm decoded 162.2 s of audio to the v2 arm's
+  151.5 s on the same files (its score log's ARM lines, copied by script),
+  1.071 times (ARITHMETIC), so the full run is put at 7607 × 1.071 ≈ 8140 s,
+  about 2 h 16 min (ARITHMETIC), plus the start-up, rounded up. The ratio is
+  the higher of two: the pilot's arms took 58 s (v2) and 59 s (v3) on the
+  same 20 files (its driver_py.log DONE lines, copied by script); and 7607 s
+  is the shortest of v2's four relabels (7607 to 7793 s). The smoke's
+  per-file time is read before the full launch. The smoke has its own
+  message "running until HH:MM" and wakeups every 10 min; the full run's,
+  every 30 min. Twice the full estimate, about 4 h 31 min, lies past the cap
+  (12600 s), so the cap acts before that line to Ali could.
+- AFTER IT: the fence check, the unmask, a results entry, the reviewer, a
+  commit; then THE FIT of M'(1) (step2_train.py, every configuration, on
+  M(3)'s rows and S'(1), the split of results/raw/step2/retrained), tau'(2)
+  on S'(1)'s 271 held-out files, and the report at that tau.
+
+Reviewed before commit (round 170: 5 findings, 5 resolved, with the
+entry above).
