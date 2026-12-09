@@ -19766,3 +19766,64 @@ files, one per seed of M'(2)'s configuration, seed 0 at 0.52, seeds 1 and 2
 at 0.51; the scored loop the g_cl-median.
 
 Reviewed before commit (round 180: 14 findings, 14 resolved; round 181: 13 findings, 13 resolved; round 182: 3 findings, 3 resolved; round 183: 2 findings, 2 resolved).
+
+## 2026-12-09 — ALI'S RULINGS ON THE FIVE ITEMS: (i) not a breach; (ii) (a), the TTFA-offset replay stands, qualified; (iii) and (iv) lesser breaches, recorded; (v) not a breach, so git status and worktree diffs are read-only under the carve-out and my reading (5) gives way; the run skill and the reviewer's brief follow
+
+Ali, 2026-12-09 14:41:37, during relabel 3, on the five items (i) to (v) put
+in f087ed4's entry ("2026-12-09 — ALI'S RULINGS: a carve-out for
+simulated-clock runs ...") and listed again, numbered 1 to 5, in my reports
+of 14:08:42 and 14:11:53; Ali's answers 1 to 5 are items (i) to (v) (the
+session's record, copied by script, as written):
+
+    1. Not a breach. 2. (a). 3. Lesser breach, recorded. 4. Lesser breach, recorded. 5. Not a breach — git status and diffs are read-only under the carve-out as extended.
+    Continue: relabel 3's report, the window steps, then the three verdict loops.
+
+My recommendations as sent at 14:08:42 (copied by script), beside Ali's
+rulings:
+    1. My read-only shell before your 12:14 clarification. I recommend: not a breach.
+    2. The TTFA-offset replay. I recommend (a): it stands, qualified on the argument recorded with it.
+    3. My refused python3 call. I recommend: a lesser breach; it ran nothing.
+    4. My seven polls of the running unit and the scratchpad reads. I recommend: a lesser breach.
+    5. The `git status` calls and worktree diffs. I recommend: a lesser breach.
+
+RECORDED:
+- (i) my read-only shell and one NOTES read before 12:14:06: not a breach,
+  as recommended.
+- (ii) the TTFA-offset replay of 2026-12-08: (a), as recommended; it stands,
+  qualified on the argument recorded with it (that the replay imported none
+  of the edited code and that load moves its wall time, not its output). The
+  thesis carries it from 36c5253 (by script): Ch3's breach list, "it stands,
+  qualified, on that argument by the author's decision.", and Ch7's fence
+  caveat, "...stands, qualified, on the argument recorded with it, that load
+  moves its wall time and not its output, by the author's decision."
+- (iii) my python3 call at 11:45:21, refused before it ran: lesser breach,
+  recorded, as recommended.
+- (iv) my seven polls of the running unit, the tail of its launch logs, and
+  the scratchpad reads at 12:35:40 to 12:35:41: lesser breach, recorded, as
+  recommended. Reading (4) is unchanged by the ruling: beside a run, the
+  unit and the run's logs are read only at a wakeup or when Ali asks for the
+  result, and the scratchpad is not touched.
+- (v) the six git status calls and the worktree git diffs during relabel 2:
+  not a breach, against my recommendation of a lesser breach. Ali's reason:
+  "git status and diffs are read-only under the carve-out as extended". So
+  my reading (5) of f087ed4's entry (no git status and no git diff against
+  the worktree during a run) gives way: under the carve-out as extended,
+  both are read-only. The session still calls git with --no-optional-locks:
+  with it, git status skips its opportunistic index update (RelNotes 2.15.0;
+  rounds 177 and 178). Whether a worktree git diff honours the flag is not
+  established (round 178). The ruling stands either way.
+- STILL OPEN, put to Ali in the entry above: my python3 call at 13:43:37, 5
+  s after relabel 3's launch, which ran; recommendation there.
+- THE RUN SKILL, from this commit, four changes: (1) reading (5) marked as
+  superseded by ruling (v); (2) the carve-out's read-only shell names git
+  status and worktree diffs; (3) reading (4) marked as unchanged by ruling
+  (iv); (4) a bullet with the session's wakeup reading from the entry above
+  (THE WAKEUPS): during a run, every turn of mine ends by scheduling the
+  next due act again; between the launch and the "running until" message
+  nothing runs but the wakeup's scheduling; and the wakeup tool's result as
+  a clock on a real-clock run, put to Ali. The skill's two citations of
+  f087ed4's entry now give its full title's head, since this entry's title
+  begins the same way. THE REVIEWER'S BRIEF (item 11) drops reading (5)'s
+  ban and cites ruling (v).
+
+Reviewed before commit (round 181: 13 findings, 13 resolved; round 182: 3 findings, 3 resolved; round 183: 2 findings, 2 resolved).

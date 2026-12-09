@@ -184,14 +184,34 @@ message is followed by a scheduled wakeup, and the turn ends.
   state, never from memory.
 - Placeholder hops (the wakeup tool's limit is 3600 s per hop) and a line
   written after one are not a breach (Ali, 2026-12-09: "the wakeup lines
-  are not a breach"; NOTES "2026-12-09 — ALI'S RULINGS").
+  are not a breach"; NOTES, f087ed4's entry "2026-12-09 — ALI'S RULINGS: a
+  carve-out for simulated-clock runs …").
+- The session's reading from v3 relabel 3, to be corrected by Ali if wrong
+  (NOTES "2026-12-09 — V3 RELABEL 3 DONE", THE WAKEUPS): by inference, a
+  pending wakeup lives in the harness process that scheduled it, and a
+  disconnect of the editor ends its extension host after a grace time, and
+  the wakeup with it. So, during a run, every turn of mine ends by
+  scheduling the next due act (hop or read) again; a firing that is not the
+  one due does nothing but schedule the next due act again; if no turn
+  comes at all, the read waits for Ali's next message, as in relabel 1.
+  On a simulated-clock run the delay comes from the clock read under the
+  carve-out (date); on a real-clock run the rule waits for Ali's ruling
+  below. Between the launch and the "running until" message nothing runs
+  but the wakeup's scheduling; every read, check and draft is done before
+  the launch, as the bullet "No wait process either" above already orders.
+  Whether the wakeup tool's result ("Next wakeup scheduled for HH:MM:SS (in
+  N s)") may serve as the clock on a real-clock run is put to Ali; until
+  Ali rules, it does not.
 
 Ali's carve-out for runs on a SIMULATED clock (2026-12-09 11:39, extended
-at 12:14 and, at Ali's word, recorded as a clarification; NOTES "2026-12-09
-— ALI'S RULINGS"): during a relabel or a closed loop, these are permitted
+at 12:14 and, at Ali's word, recorded as a clarification; NOTES, f087ed4's
+entry "2026-12-09 — ALI'S RULINGS: a carve-out for simulated-clock runs
+…"): during a relabel or a closed loop, these are permitted
 beside the run:
 - text-only edits under thesis/ and paper/;
-- reviewer rounds, and read-only shell (grep, sed, git show/diff/log);
+- reviewer rounds, and read-only shell (grep, sed, git show/diff/log;
+  git status and worktree diffs included, by Ali's ruling (v) of 14:41,
+  NOTES "2026-12-09 — ALI'S RULINGS ON THE FIVE ITEMS");
 - commits and pushes, their hooks' read-only secret scan included.
 Writes elsewhere, scripts, make, python and any regeneration on the box
 stay out; CI compiles off-box. Runs on the REAL clock keep the full fence.
@@ -203,10 +223,15 @@ Overleaf push writes dist/overleaf/ and its clone under ~/.cache, so it
 waits for a window between units. (4) The silence above is relaxed only as
 far as the carve-out goes; the unit's state and the run's logs are read
 only at a wakeup, or when Ali asks for the result (above), and the
-scratchpad is not touched. (5) No git status and no git diff against the worktree
-during a run (both can write the index; round 177); every other read-only
-git call is `git --no-optional-locks …`. (6) The programs Ali named (grep,
-sed, git show/diff/log) are examples of read-only programs; what is read
+scratchpad is not touched (unchanged by Ali's ruling (iv) of 14:41).
+(5) Superseded by Ali's ruling (v) of 14:41 ("git status and diffs are
+read-only under the carve-out as extended"): the reading barred git status
+and worktree diffs during a run; it no longer applies. Git calls still take
+`--no-optional-locks`: with it, git status skips its opportunistic index
+update (RelNotes 2.15.0; rounds 177 and 178). Whether a worktree git diff
+honours the flag is not established (round 178). The ruling stands either
+way. (6) The programs Ali named (grep, sed, git show/diff/log) are
+examples of read-only programs; what is read
 decides, not which program reads it. The results entry lists what ran
 beside the run, from the session's and the subagents' records, by script,
 after the run; a report sent during the run makes no claim about what did
