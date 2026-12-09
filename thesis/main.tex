@@ -101,14 +101,14 @@ Ali Salimi Sadr
 A cascaded voice agent on an edge device answers seconds after the user
 stops speaking. The usual remedy, starting the language model on partial
 transcripts, assumes compute spent while the user speaks is
-otherwise idle. On a unified-memory system-on-chip it does not. On a
+otherwise idle. On a unified-memory system-on-chip it is not. On a
 Jetson Orin Nano, this thesis measures that silence, prices
 the two ways of spending the listening window, and builds a rule to
 allocate it. The recognizer's final decode is the largest stage after speech
 at every length tested: \SttShareMulti\% of the stage sum on spoken
 multi-step math problems, against \LlmShareMulti\% for the language model's
-first token. An inert process of the model's size slows the recognizer, as its
-huge-page fallbacks rise. A reply draft still decoding at the endpoint costs
+first token. An inert process of the language model's size slows the
+recognizer, whose huge-page fallbacks rise. A reply draft still decoding at the endpoint costs
 \ThinkerOverlap{} ($n=\ThinkerOverlapN$ turns). Here a draft becomes usable only near the utterance's end,
 where it no longer fits; a pre-registered test closed that line. Committing agreed recognizer hypotheses during speech attacks
 the largest stage. With a feasibility gate and a freeze of the

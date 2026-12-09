@@ -194,13 +194,13 @@ reading not registered as a test it beat the rule.
   failed on the share of its commits that were wrong. A score on the rule's
   transcripts had not carried over to the model's own. The excess wrong
   commits came from words committed at the very end of the audio heard so
-  far, and a rule fixed in advance chose the next design from that.
-\item \textbf{Second failure.} That design committed only at the ends of
+  far, and a rule fixed in advance chose the next variant from that.
+\item \textbf{Second failure.} That variant committed only at the ends of
   the recognizer's segments, the phrase-sized pieces its transcripts come
   in. It made few enough wrong commits, but committed
   fewer correct words than the rule, and its prediction failed too. Records
-  of where the model stopped committing shaped the third version.
-\item \textbf{The third version} was retrained on transcripts it had produced
+  of where the model stopped committing shaped the second design.
+\item \textbf{The second design, v2,} was retrained on transcripts it had produced
   itself, and stopped committing words at the very end of the audio heard so
   far. We registered that it would close at least half the gap. It closed
   \VtwoGcl{} ($n=\SelFiles$ files), entirely below the 0.25 that falsifies
@@ -213,7 +213,7 @@ reading not registered as a test it beat the rule.
 That reading was not registered as a test, and four limits go with it
 wherever it is cited (Chapter~\ref{ch:allocator}). It compares the model on
 its own transcripts with the rule on the rule's. It is in-sample: earlier
-looks at the same files shaped the third version. It is one verdict on two
+looks at the same files shaped the second design. It is one verdict on two
 changes made together, and which change did what is not shown. And it is a
 replay on a simulated clock, not a live wait, with the sealed test set still
 unread. One of three training seeds does not show it.
@@ -261,7 +261,7 @@ and the gain is measured.
   shows the simple gate close to its best at the median.
 \item \textbf{A learned committer} judged on its own transcripts, with three
   registered predictions that failed and one unregistered reading in which
-  the third version beats the rule
+  the second design, v2, beats the rule
   (Section~\ref{sec:intro-committer}).
 \item \textbf{A record}: every prediction written down before its data, every
   verdict kept, the failures beside the successes.
