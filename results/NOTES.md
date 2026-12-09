@@ -20073,3 +20073,125 @@ is not scored alone: the scorer takes the three loops at once, and the
 scored loop is the one whose g_cl is the median of the three (a766829).
 
 Reviewed before commit (round 185: 8 findings, 8 resolved).
+
+## 2026-12-09 — THE FREEZE LIFTED FOR THE SECOND V3 VERDICT LOOP (M'(2) seed 1 at 0.51, the 574 selection files), by Ali's standing GO; its snapshots and its board. Before its launch
+
+Ali's standing GO for every v3 measured run (NOTES "2026-12-08 — V3 TO
+COMPLETION (Ali)") lifts the freeze for each, recorded before each launch;
+Ali's order of 14:41:37 (the session's record, copied by script: "Continue:
+relabel 3's report, the window steps, then the three verdict loops.") sets
+the sequence. This entry is the record for the second loop, seed 1, its
+smoke and its run only; the other seeds each get their own entry after the
+previous loop's results entry, as v2's did.
+- IN SEQUENCE: the results entry of loop s0 (above) precedes this one. THE
+  VERDICT, as a766829 registers it: three guarded closed loops over the 574
+  selection files, one per seed of M'(2)'s configuration, each at its own
+  tau; the scored loop is the one whose g_cl point is the median of the
+  three, and its CI is the verdict's.
+- THE PREVIOUS LOOP, loop s0 (its results entry, 3d982d0; its logs, by
+  script): no STOP line, no ABORTED line and no traceback in its smoke's or
+  its run's driver logs, and no void; its smoke's DONE line and its run's
+  DONE and watchdog lines, copied by script:
+    DONE: 3 files in 11 s; tj max 60.0 C, now 59.1 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +17; results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl
+    DONE: 574 files in 2536 s; tj max 65.6 C, now 65.2 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +14; results/raw/step2/v3_loop_s0/closed_loop.jsonl
+    watchdog exit 0 2026-12-09T17:36:47-05:00
+  Its watchdog exit fell before its HH:MM (17:39); from the guarding line to
+  the exit 2543 s (ARITHMETIC), under the 2624 s HH:MM is set from, so the
+  basis stands.
+- CHANGED FROM LOOP s0'S PROCEDURE (round 185, between the units): the
+  launch command reads the clock before systemd-run, not after it, and its
+  tree check calls git with --no-optional-locks; the fence script
+  (scratchpad/v3/r4/fence.sh) prints its own sha256 and .git's times before
+  any git call, and calls git with --no-optional-locks; it now takes its
+  window's start from the unit's own start (launch.log's watchdog guarding
+  line), not from the launch command's clock read. It runs from its
+  snapshot, results/raw/script_snapshots/v3_loop_fence.sh (gitignored;
+  sha256 1f5fbdc97a01010d..., equal to the scratchpad copy, by script). The
+  rest is loop s0's: against loop s0's own snapshots (by script),
+  v3_loop_s1.sh changes 9 lines and v3_loop_s1_launch.sh 7, each the same
+  line with the seed's names, seed and tau, or a comment (7 of them).
+- THE LOOP: step2_closed_loop.py --v3 with --models results/raw/step2/v3_m2
+  --config L15_R600_text --seed 1 --tau 0.51 --anchors
+  results/raw/run_logs/20261124_step2_anchors/anchors.log (sha256
+  02cfe9c69269b46e...) --tau-log
+  results/raw/run_logs/20261209_v3_tau3/tau.log --train-log
+  results/raw/run_logs/20261209_v3_fit2/train.log, on the 574 selection
+  files (the anchors log's), the model file
+  results/raw/step2/v3_m2/models/L15_R600_text_s1.txt (sha256
+  19b138b37bdd56be...). Its tau, the tau log's line, copied by script:
+    TAU L15_R600_text_s1: tau 0.51; correct-committed 0.5734 [0.5395, 0.6050]; false-commit rate 0.0471 [0.0384, 0.0562] (3245 commits); THE LIMIT 0.0473; 271 files
+  chosen on S'(2)'s 271 held-out files against THE LIMIT, LA-2 on them,
+  90/1901 = 0.0473. From the fit's log, copied by script: the CHOSEN CONFIG
+  line's head, "CHOSEN CONFIG L15_R600_text", and "MEDIAN SEED 0; held-out
+  log-loss, L15_R600_text: s0 0.234404, s1 0.234635, s2 0.234328" (the
+  configuration is the fit's; seed 0 is the log-loss median, which relabel 3
+  ran; each verdict loop runs its own seed). The full run writes
+  results/raw/step2/v3_loop_s1/ (its log
+  results/raw/run_logs/v3_loop_s1_full/closed_loop.log); the smoke, --limit
+  3, writes results/raw/step2/v3_loop_s1_smoke/, never scored. Neither
+  exists now, nor either log directory (by script; the loop refuses an
+  existing closed_loop.jsonl).
+- THE PRE-CHECKS, the loop's own functions run by me at 16:09:14, no run
+  active (the session's record; their output copied by script):
+    chosen_tau 0 (0.52, PosixPath('results/raw/commit_labels/v3_s2'), 'librispeech-test-clean.onpolicy')
+    chosen_tau 1 (0.51, PosixPath('results/raw/commit_labels/v3_s2'), 'librispeech-test-clean.onpolicy')
+    chosen_tau 2 (0.51, PosixPath('results/raw/commit_labels/v3_s2'), 'librispeech-test-clean.onpolicy')
+    lineage [PosixPath('results/raw/commit_labels/v3_s1'), PosixPath('results/raw/commit_labels/v3_s2')]
+    train_choice ('L15_R600_text', 0)
+  The loop repeats the lineage, the configuration and the tau as VALIDITY
+  lines before its first decode; it does not check the median seed
+  (train_choice's second value is discarded), since each loop runs its own
+  seed.
+- THE SNAPSHOTS (results/raw/script_snapshots/, gitignored):
+  v3_loop_s1_launch.sh (sha256 4fc10b83e0130b41...) and v3_loop_s1.sh
+  (sha256 1e405695517991df...; by script). The driver is v2's first loop's
+  (v2_loop_s0.sh) with 11 lines changed and one added (by script): its
+  header comment, its names (v3_loop_s1), and its arguments (--v3, M'(2),
+  seed 1, tau 0.51, v3's tau log, and --train-log added); the arming wait,
+  the dirty-tree refusal, the watchdog monitor, the process-group check and
+  its STOP and "=== done" lines are v2's, unchanged. The launcher is relabel
+  3's (v3_relabel3_launch.sh) with its header comment and its names changed
+  (7 lines, by script); as in every v3 launcher, it does not start twl-llama
+  (Ali, 2026-12-08). The units: twl-v3-loop-s1-smoke and
+  twl-v3-loop-s1-full, systemd-run --user in twl.slice, --collect. The
+  driver carries the relabels' watchdog monitor, so a STOP line after "===
+  done" may appear, and is expected, as in v2's loops.
+- NO CAP: step2_closed_loop.py has none, as for v2's loops. HH:MM = the
+  launch plus 44 min: v2's longest loop from the watchdog's guarding line to
+  its exit, 2615 s (its launch.log; v2's three: 2573, 2605, 2615 s), scaled
+  by v3's longest relabel against v2's (each run's DONE line, 7821 s against
+  7793 s), by script: 2615 x 7821 / 7793 = 2624 s, rounded up to the minute.
+  The read's wakeup is at HH:MM, then every 10 min (a run expected under an
+  hour); the first that finds it running past twice the expected time sends
+  Ali one line, and the unit runs on. By the session's reading in relabel
+  3's results entry (THE WAKEUPS), every turn of mine during the run ends by
+  scheduling the next due act again; a firing that is not the one due does
+  nothing but schedule the next due act again; and if no turn comes at all,
+  the read waits for Ali's next message.
+- THE BUILD: src/ is unchanged since c2f0d30, relabel 3's build (git diff
+  c2f0d30..HEAD -- src, empty, by script); make check green at the launch
+  build, its commit recorded with the board.
+THE BOARD, as for relabel 3: twl-llama stopped and no llama-server process;
+swapoff -a and swapon -a; zram off; fwupd masked; the run lock free;
+spotifyd up; tj below 65 C (the loop's own BOARD line stops at 65 C); the
+power mode and the clocks as the loop's BOARD line logs them (MAXN_SUPER,
+not pinned); the tree clean. THE SMOKE, launched as a unit, with its one
+message, "running until HH:MM", HH:MM the launch plus 1 min (v2's three
+smokes ran 18 s each from the guarding line to the watchdog's exit, their
+DONE "3 files in 11 s"; by script), and read after it exits: its VALIDITY
+lines and RULE line, no STOP line from the loop (so check_turn passed on
+every turn), its header v3 true, the rule v3's, snap false, tau 0.51, limit
+3, the model file L15_R600_text_s1.txt (sha256 19b138b37bdd56be...), the tau
+log and train log as above; its fence over its window. Then fwupd unmasked,
+the routine run again, and the full loop with one message, "running until
+HH:MM"; the wakeup prompts are built before the launch, and between the
+launch and that message nothing runs but the wakeup's scheduling. Beside the
+run, the simulated-clock carve-out as Ali gave, extended and ruled on it
+(f087ed4's entry, "2026-12-09 — ALI'S RULINGS: a carve-out for
+simulated-clock runs ...", and the rulings entry above). The fence's window
+ends at the watchdog's exit.
+AFTER IT: the fence check, the unmask, a results entry listing what ran
+beside the run from the records by script and repeating the build check
+against the launch build, the reviewer, a commit; then seed 2's lift entry.
+
+Reviewed before commit (round 186: 7 findings, 7 resolved; its seed-0 form, the second reviewer: 9 findings, 9 resolved, and its verify: 3 findings, 3 resolved).
