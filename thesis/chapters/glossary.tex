@@ -22,6 +22,9 @@
 \item[cascaded voice agent] A chain of a voice-activity detector, a speech
   recognizer, a language model and a speech synthesizer.
   Section~\ref{sec:cascade}.
+\item[closed loop] A replay in which the committer under test commits as
+  the stream is replayed, so each later hypothesis starts from its own
+  commits. Section~\ref{sec:replay}.
 \item[co-resident process] A process that holds memory beside the
   recognizer without necessarily running. Section~\ref{sec:shared}.
 \item[commit] In the recognizer's sense, to fix words two consecutive
@@ -60,9 +63,10 @@
   it can finish, and for the listener commit, before the endpoint the
   duration prior predicts. Sections~\ref{sec:speculation}
   and~\ref{sec:design}.
-\item[fence] The rule that nothing else runs on the board between a
-  measured run's start and its teardown: no edits, builds, tests or analysis.
-  Section~\ref{sec:protocol}.
+\item[fence] The rule that nothing in the repository changes and nothing
+  else runs on the board between a measured run's start and its teardown: no
+  edits, builds, tests or analysis, with the exceptions of
+  Section~\ref{sec:fence}.
 \item[final, final decode] The transcription of the uncommitted audio at the
   endpoint, by the larger recognizer, and the time it takes.
   Section~\ref{sec:streaming-asr}.
@@ -97,10 +101,12 @@
   whole segments and keeps a tail guard. Section~\ref{sec:streaming-asr}.
 \item[notebook, lab] The file to which registrations, corrections and
   decisions are appended and never edited in place (\texttt{NOTES}).
-  Sections~\ref{sec:prereg} and~\ref{sec:protocol}.
+  Sections~\ref{sec:prereg} and~\ref{sec:provenance}.
 \item[occupancy tax] The slowdown of the recognizer's final decode caused by
   co-resident processes that hold memory. Sections~\ref{sec:shared}
   and~\ref{sec:tax}.
+\item[off-policy evaluation] Scoring a committer on hypotheses that another
+  committer's commits shaped. Section~\ref{sec:replay}.
 \item[onset] The moment the voice-activity detector declares that the user
   has started, after \CfgVadStartS\,s of speech. Section~\ref{sec:vad}.
 \item[orphaned hypothesis] A hypothesis still decoding at the endpoint.
@@ -125,6 +131,10 @@
   still makes partial decodes at fixed points, and commits none of their
   text; \emph{without partial decodes} it makes none, and it is the
   listener's baseline. Section~\ref{sec:streaming-asr}.
+\item[replay] Decoding audio files as the listener would, with each word's
+  timestamps added, on a simulated clock, to judge what a design commits
+  without a live run; no replay number is a TTFA.
+  Section~\ref{sec:replay}.
 \item[reply draft] A reply the thinker starts from the transcript so far;
   \emph{usable} if the final reply begins the way it begins.
   Sections~\ref{sec:speculation} and~\ref{sec:usable}.
@@ -134,6 +144,10 @@
   and an end time. Section~\ref{sec:streaming-asr}.
 \item[settle time] How long the detector waits without speech before it
   declares the endpoint. Section~\ref{sec:vad}.
+\item[simulated clock] A replay's clock: audio arrives on it at real time,
+  and each decode advances it by the time an affine model of decode time,
+  fitted to two early live runs, gives for that much audio, not by the time
+  the decode took. Section~\ref{sec:replay}.
 \item[speculation] Work started before its input is final, kept if the input
   confirms it. Section~\ref{sec:speculation}.
 \item[split turn] One utterance that a pause longer than the settle time
@@ -193,7 +207,8 @@ $\phi_0$, $\phi_1$ & a decode's fixed cost (ms) and its cost per second of
 $c$ & the listener's overlap penalty: ms of final decode per s of overlap &
   Sec.~\ref{sec:speculation} \\
 $f$ & the fraction of the utterance heard (of its words in the prefix probe,
-  of its audio in the window) & Sec.~\ref{sec:speculation} \\
+  of its audio in the window; the two agree only if the words are spread
+  evenly over the audio, Sec.~\ref{sec:fstar}) & Sec.~\ref{sec:speculation} \\
 $\hat f$ & the fraction heard as the allocator estimates it from the
   duration prior & Sec.~\ref{sec:design} \\
 $p_{\mathrm{usable}}(f)$ & the probability that a reply draft started at $f$
