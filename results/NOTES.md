@@ -19273,3 +19273,209 @@ RECORDED:
   section); the reviewer's brief carries reading (5).
 
 Reviewed before commit (round 177: 19 findings; round 178 on the fixes: 11 findings, applied).
+
+## 2026-12-09 — THE FIT OF M'(2): L15_R600_text chosen again by held-out log-loss, its median seed 0; TAU'(3) 0.52 for it on S'(2)'s 271 held-out files, four false commits under THE LIMIT; seeds 1 and 2 at 0.51, seed 1's under THE LIMIT by less than one false commit; one failed start of the fit, no output or log written; relabel 3 next
+
+THE FIT of M'(2), by the registration's THE FIT OF M'(r) and THE ROUNDS
+(RELABEL 2: "Fit M'(2)"): step2_train.py, build f087ed4, clean, in twl-learn
+(python -B), every configuration (no --configs), on M(3)'s four on-policy
+directories, S'(1) and S'(2), the split of
+results/raw/step2/retrained/manifest.json; its log
+results/raw/run_logs/20261209_v3_fit2/train.log (sha256
+59fb8aba675e5717...), its output results/raw/step2/v3_m2; exit 0 (the
+command's exit status, echoed into the session's record, by script),
+"5m14.454s" of wall time. Its 24 FIT lines sum to 277 s (by script). Its
+lines, copied by script:
+    VALIDITY split: the held-out files equal results/raw/step2/retrained/manifest.json's (1101; 271 of librispeech-test-clean)
+    ROWS librispeech-test-clean.onpolicy (results/raw/commit_labels/v3_s2): 56511 label rows of 2503 files; kept 52870 (label 0/1, guard's dropped); no file added to the split
+    SPLIT: files 11012, held out 1101; training rows 560213, held-out rows 59516
+    CHOSEN CONFIG L15_R600_text; the lowest held-out log-loss averaged over seeds 0, 1, 2, a tie to the first declared: L15_R200_notext 0.243093, L15_R200_text 0.235479, L15_R600_notext 0.241805, L15_R600_text 0.234455, L63_R200_notext 0.241503, L63_R200_text 0.236020, L63_R600_notext 0.242223, L63_R600_text 0.237184
+    MEDIAN SEED 0; held-out log-loss, L15_R600_text: s0 0.234404, s1 0.234635, s2 0.234328
+So M'(2) is results/raw/step2/v3_m2, L15_R600_text seed 0: the lowest mean
+held-out log-loss, 0.234455, against the next configuration's, L15_R200_text
+0.235479, a gap of 0.001024 (ARITHMETIC); the seed between the other two by
+held-out log-loss (s2 0.234328, s0 0.234404, s1 0.234635). The CHOSEN line's
+eight means agree with the means of their FIT lines within the two
+printings' rounding, 1e-6 (by script). The registration's READING (the
+configuration re-chosen) and v2's fixed L15_R600_text give the same model
+again; the seed READING stands as registered (median by held-out log-loss).
+
+A FAILED START, before it (the session's record, by script): at 13:17:11 I
+started the same fit without PYTHONPATH=src and with its output discarded;
+it printed "exit 1" one second later. Its cause was not read (the output was
+discarded); by inference an import failure, since fit 1's command set
+PYTHONPATH=src and the rerun with it ran. Of what was checked, nothing was
+written: my check at 13:17:16, made for that purpose, found no log
+directory, no train.log, no results/raw/step2/v3_m2 and an empty git status
+(its output, by script), and the rerun's first command, at 13:17:31, listed
+neither output again; -B writes no bytecode. The rerun is the fit above.
+
+THE TREE: thesis edits (Chapters 5 to 8 and the abstract) were in the
+working tree, unreviewed. I stashed them (git stash, the session's record,
+by script, at 13:17:07) so the fit and the tau ran on a clean build, and
+restored them at 13:25:04, after the tau, and after the pre-check and the
+snapshots of the next entry; the stash list was empty after.
+
+THE FENCE for the fit and the tau (the session's and the subagents' records,
+by script): between the fit's command at 13:17:31 and its result at
+13:22:46, and between the tau's command at 13:23:07 and its result at
+13:24:05, no other act of mine and none of any subagent.
+
+S'(2) IN THE FIT, descriptive (the fit's six REPEATED lines, copied by
+script; the comparison is mine):
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/onpolicy; descriptive, Ali's 3 (a)): of 64045 kept rows, 14709 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 1449
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/v2_s1; descriptive, Ali's 3 (a)): of 58219 kept rows, 22507 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 2121
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/v2_s2; descriptive, Ali's 3 (a)): of 59525 kept rows, 54289 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 5453
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/v2_s3; descriptive, Ali's 3 (a)): of 59815 kept rows, 56649 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 5473
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/v3_s1; descriptive, Ali's 3 (a)): of 52946 kept rows, 14824 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 1559
+    REPEATED librispeech-test-clean.onpolicy (results/raw/commit_labels/v3_s2; descriptive, Ali's 3 (a)): of 52870 kept rows, 49370 equal a kept row of an earlier test-clean source at the same position (label, text_hash, every feature bit for bit); held out 4983
+Kept rows that equal an earlier source's row at the same position
+(ARITHMETIC): 65d5683's on-policy rows 23.0%, S(1) 38.7%, S(2) 91.2%, S(3)
+94.7%, S'(1) 28.0%, S'(2) 93.4%; 3500 of S'(2)'s 52870 equal none. S'(2)
+differs from S'(1) in the model's fit and seed and in the tau, and in one
+structural way: it is the first v3 stream with an earlier stream under the
+same rule (S'(1)) to match against, where S'(1) had none; v2's streams show
+the same step (S(1) 38.7%, S(2) 91.2%). These counts do not separate these
+causes.
+
+TAU'(3), by THE ROUNDS (RELABEL 2: "The verdict's tau for each of M'(2)'s
+three seeds on S'(2)'s 271 held-out files; the log-loss-median seed's is
+tau'(3)"): step2_v2_tau.py --v3, build f087ed4, clean,
+results/raw/run_logs/20261209_v3_tau3/tau.log (sha256 5f3a9ed583e0fc06...),
+exit 0 (by script, as above), "0m57.333s" of wall time. Its lines, copied by
+script:
+    COUNTING: v3, eligible by centre; the stream's fresh words by centre, as it was recorded
+    VALIDITY: results/raw/step2/v3_m2's held-out files are results/raw/step2/retrained/manifest.json's; 271 held-out librispeech-test-clean files in the stream results/raw/commit_labels/v3_s2/librispeech-test-clean.onpolicy; THE LIMIT, LA-2 on them (step 1's stream, results/raw/run_logs/20261130_step2_anchors_test_clean_heldout/anchors.log): 90/1901 = 0.0473; tail guard 0.3 s
+    VALIDITY L15_R600_text_s0: the stream's files are among those it was fit with (source onpolicy5); its P on the stream reproduces its 5217 held-out predictions of that source (largest difference 0.0e+00)
+    TAU L15_R600_text_s0: tau 0.52; correct-committed 0.5686 [0.5331, 0.6022]; false-commit rate 0.0460 [0.0371, 0.0553] (3214 commits); THE LIMIT 0.0473; 271 files
+    VALIDITY L15_R600_text_s1: the stream's files are among those it was fit with (source onpolicy5); its P on the stream reproduces its 5217 held-out predictions of that source (largest difference 0.0e+00)
+    TAU L15_R600_text_s1: tau 0.51; correct-committed 0.5734 [0.5395, 0.6050]; false-commit rate 0.0471 [0.0384, 0.0562] (3245 commits); THE LIMIT 0.0473; 271 files
+    VALIDITY L15_R600_text_s2: the stream's files are among those it was fit with (source onpolicy5); its P on the stream reproduces its 5217 held-out predictions of that source (largest difference 0.0e+00)
+    TAU L15_R600_text_s2: tau 0.51; correct-committed 0.5718 [0.5365, 0.6046]; false-commit rate 0.0470 [0.0380, 0.0561] (3235 commits); THE LIMIT 0.0473; 271 files
+TAU'(3) IS 0.52, seed 0's, the log-loss-median seed (the fit's MEDIAN SEED
+line). Seeds 1 and 2 are at 0.51; they are the verdict's taus for the loops
+of those seeds (THE VERDICT: "each at its own tau"). Seed 0's PARETO lines
+at 0.51 and 0.52, copied by script:
+    PARETO L15_R600_text_s0 tau 0.51: correct-committed 3113/5392 = 0.5773; false-commit rate 155/3268 = 0.0474
+    PARETO L15_R600_text_s0 tau 0.52: correct-committed 3066/5392 = 0.5686; false-commit rate 148/3214 = 0.0460
+At 0.52, 148/3214 = 0.04605, under THE LIMIT 90/1901 = 0.04734; up to
+152/3214 = 0.04729 would still meet it, 153/3214 = 0.04760 would not, so the
+margin is 4 false commits among the same 3214 commits; at 0.51, 155/3268 =
+0.04743, over it, and one false commit fewer, 154/3268 = 0.04712, would have
+met it (ARITHMETIC). Every tau from 0.52 up meets THE LIMIT, and 0.52 has
+the largest correct-committed among those that do (the PARETO lines, by
+script), so the tau rule picks 0.52.
+THE OTHER SEEDS' MARGINS, at the taus their verdict loops will use (their
+PARETO lines at their tau and 0.01 below, copied by script):
+    PARETO L15_R600_text_s1 tau 0.50: correct-committed 3113/5392 = 0.5773; false-commit rate 158/3271 = 0.0483
+    PARETO L15_R600_text_s1 tau 0.51: correct-committed 3092/5392 = 0.5734; false-commit rate 153/3245 = 0.0471
+    PARETO L15_R600_text_s2 tau 0.50: correct-committed 3138/5392 = 0.5820; false-commit rate 158/3296 = 0.0479
+    PARETO L15_R600_text_s2 tau 0.51: correct-committed 3083/5392 = 0.5718; false-commit rate 152/3235 = 0.0470
+Seed 1 at 0.51: 153/3245 = 0.04715; one more false commit, 154/3245 =
+0.04746, would be over THE LIMIT, so it is under by less than one false
+commit. Seed 2 at 0.51: 152/3235 = 0.04699; 153/3235 = 0.04730 would still
+meet it, 154/3235 = 0.04760 would not: a margin of one (ARITHMETIC). Each
+seed's line 0.01 below is over THE LIMIT (by script).
+
+WHAT THE TAU LINE MEASURES. 0.5686 is M'(2)'s correct-committed, counted
+offline on S'(2)'s held-out hypotheses, which M'(1) produced at 0.51 under
+the v3 rule. tau'(2)'s line, copied by script:
+    TAU L15_R600_text_s0: tau 0.51; correct-committed 0.5729 [0.5383, 0.6058]; false-commit rate 0.0472 [0.0383, 0.0563] (3242 commits); THE LIMIT 0.0473; 271 files
+It is M'(1)'s count on S'(1). The two lines count different models on
+different streams, so they do not compare the models. gap(1) of the
+registered convergence is M'(1) at tau'(2) off-policy on S'(1) against its
+closed loop on S'(2), and gap(2) M'(2) at tau'(3) on S'(2) against relabel
+3's S'(3); both are scored with the verdict, not here.
+
+THE REPORT at tau'(3) goes to Ali before relabel 3's smoke. Next: relabel 3,
+M'(2) at 0.52 under the v3 rule, by the entry below.
+
+Reviewed before commit (round 179: 7 findings, applied).
+
+## 2026-12-09 — THE FREEZE LIFTED FOR V3 RELABEL 3 (M'(2), L15_R600_text seed 0, at tau'(3) 0.52 under the v3 rule, test-clean's 2620 files), by Ali's standing GO; its snapshots and its board. Before its launch
+
+Ali's standing GO (the entry "2026-12-08 — V3 TO COMPLETION (Ali)", its
+quote copied by script):
+    - GO for every v3 measured run: the pilot, each relabel, each verdict loop, with the freeze lifted for each and the 3.5 h cap on relabels.
+
+- THE RUN (the registration a766829, THE ROUNDS, copied by script: "-
+  RELABEL 3 (B (b) carried): M'(2), the log-loss-median seed, at tau'(3),
+  stream S'(3), for the convergence only; its rows train nothing."):
+  step2_relabel.py --models results/raw/step2/v3_m2 --config L15_R600_text
+  --seed 0 --tau 0.52 --v3 --tau-log
+  results/raw/run_logs/20261209_v3_tau3/tau.log --train-log
+  results/raw/run_logs/20261209_v3_fit2/train.log, over step 1's
+  librispeech-test-clean turns, finals and utt ids (2620 files), guarded,
+  its rows S'(3) in results/raw/commit_labels/v3_s3, its log
+  results/raw/run_logs/v3_relabel3_full/relabel.log. The driver's own checks
+  before the first decode, as relabel 2's: the tau log's tau for the seed,
+  counted under v3; the train log is the fit of results/raw/step2/v3_m2 over
+  every configuration, its CHOSEN CONFIG and MEDIAN SEED the run's; v3_round
+  and lineage_v3; the replay's settings and hypothesis model (tiny) as step
+  1's, the tail guard 0.3 s, the RULE line; check_turn on every turn as it
+  is decoded, the first departure a STOP. Its cap: 3.5 h (--cap-s 12600, the
+  default). Its rows train nothing; they serve the convergence, gap(2).
+- CHECKED BEFOREHAND through the same functions (step2_v2_tau's chosen_tau
+  with v3, v3_round, lineage_v3), at 13:24:36; their output, copied by
+  script:
+      chosen_tau (0.52, PosixPath('results/raw/commit_labels/v3_s2'), 'librispeech-test-clean.onpolicy')
+      v3_round 2
+      lineage [PosixPath('results/raw/commit_labels/v3_s1'), PosixPath('results/raw/commit_labels/v3_s2')]
+  The train log's argv has --out results/raw/step2/v3_m2 and no --configs,
+  and its CHOSEN CONFIG and MEDIAN SEED lines are the entry above's (by
+  script).
+- THE SNAPSHOTS (results/raw/script_snapshots/, gitignored):
+  v3_relabel3_launch.sh (sha256 4ba2add81ea822f4...) and v3_relabel3.sh
+  (sha256 38d09e2817bf2e67...), made from relabel 2's pair by sed: the run's
+  name in the log directory, the driver's banner line (echo "=== v3 relabel
+  3 ..."), the unit name in the launcher's usage comment, the launcher's
+  attach check (the driver's name it matches before the watchdog's proof of
+  attachment), the first comment lines, the model, tau, tau log, train log
+  and outputs changed (diff, read by hand; by script, no name of relabel 2's
+  inputs or outputs is left in either). The launcher starts no twl-llama.
+  Units twl-v3-relabel3-smoke and twl-v3-relabel3-full, systemd-run --user
+  in twl.slice.
+- NOTHING AT THE OUTPUTS: results/raw/commit_labels/v3_s3* and
+  results/raw/run_logs/v3_relabel3* did not exist at 13:24:37 (ls, the
+  session's record, by script).
+- FIRST, the report at tau'(3) (the entry above), before the smoke's launch.
+- THE BOARD, the run skill's box routine before each launch: twl-llama
+  stopped; the swap routine and the fwupd mask (unmasked after the checks);
+  zram off; the run lock free; tj below 65 C; the tree clean at this entry's
+  commit, make check green. The thesis edits restored at 13:25:04 (Chapters
+  5 to 8 and the abstract) are reviewed and committed, with make check,
+  before the board, in this entry's commit or one before it; nothing is
+  stashed through the launch. The smoke first (--limit 3,
+  results/raw/commit_labels/v3_s3_smoke, never used): its VALIDITY, RULE and
+  DONE lines and no STOP, read after its unit exits. Then the routine again
+  and the full run, one message "running until HH:MM", and the fence with
+  scheduled wakeups.
+- HH:MM, estimates read by hand: relabel 2's smoke's driver line, copied by
+  script, "DONE: 3 files, 50 rows in 8 s; tj max 59.8 C; swap traffic since
+  the start pswpin +0, pswpout +0", so the smoke is put at 2 min. Relabel
+  2's full run ran from its launch, 10:29:37, to "watchdog exit 0
+  2026-12-09T12:39:19-05:00" (its launch.log, copied by script), 2:09:42
+  (ARITHMETIC), so the full run is put at 2 h 15 min. Twice that lies past
+  the cap (3 h 30 min), so the cap acts before a line to Ali could.
+- THE WAKEUPS, as for relabel 2: hops of at most 3600 s before HH:MM, each
+  with no command; the read at HH:MM, then every 30 min. Their lines are not
+  a breach (Ali, 2026-12-09). Each hop's and wakeup's time is listed in the
+  results entry.
+- BESIDE THE RUN, by Ali's carve-out for simulated-clock runs, extended at
+  12:14 and, at Ali's word, recorded as a clarification, and the session's
+  readings recorded with it (NOTES "2026-12-09 — ALI'S RULINGS"): text-only
+  edits under thesis/ and paper/, reviewer rounds, read-only shell, commits
+  and pushes; no python, make, script or write elsewhere; no git status and
+  no git diff against the worktree, every other git call with
+  --no-optional-locks; the unit and the run's logs read only at a wakeup, or
+  when Ali asks for the result (the run skill); the scratchpad not touched;
+  no Overleaf push. A report sent during the run makes no claim about what
+  did not run.
+- AFTER IT: the fence check, the unmask, a results entry listing what ran
+  beside the run from the records, the reviewer, a commit. Then THE VERDICT
+  by its own entry: three guarded closed loops over the 574 selection files,
+  one per seed of M'(2)'s configuration, each at its own tau (seed 0 at
+  0.52, seeds 1 and 2 at 0.51; the entry above), the scored loop the one
+  whose g_cl point is the median of the three.
+
+Reviewed before commit (round 179: 7 findings, applied).
