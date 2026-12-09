@@ -137,7 +137,9 @@ Neither is ever hidden.
 Ali's standing rule, effective 2026-11-30 (NOTES, 3d493e0): "during a
 measured run you do nothing on the box and nothing in the repository or the
 scratchpad — no reads, no edits, no drafts. One message "running until
-HH:MM", then silence until the unit exits." As recorded there:
+HH:MM", then silence until the unit exits." As recorded there (beside a
+run on a SIMULATED clock, see Ali's carve-out at the end of this section;
+how far it relaxes this rule is the session's reading (4) there):
 - No wait process either: after the launch message, end the turn. (The
   rule's consequence: every read, check and draft is done before the full
   run's launch.)
@@ -180,6 +182,35 @@ message is followed by a scheduled wakeup, and the turn ends.
   unit that never started from one that ran and exited.
 - On a disconnect, work resumes from NOTES' last entry and the unit's
   state, never from memory.
+- Placeholder hops (the wakeup tool's limit is 3600 s per hop) and a line
+  written after one are not a breach (Ali, 2026-12-09: "the wakeup lines
+  are not a breach"; NOTES "2026-12-09 — ALI'S RULINGS").
+
+Ali's carve-out for runs on a SIMULATED clock (2026-12-09 11:39, extended
+at 12:14 and, at Ali's word, recorded as a clarification; NOTES "2026-12-09
+— ALI'S RULINGS"): during a relabel or a closed loop, these are permitted
+beside the run:
+- text-only edits under thesis/ and paper/;
+- reviewer rounds, and read-only shell (grep, sed, git show/diff/log);
+- commits and pushes, their hooks' read-only secret scan included.
+Writes elsewhere, scripts, make, python and any regeneration on the box
+stay out; CI compiles off-box. Runs on the REAL clock keep the full fence.
+The session's readings, recorded there and to be corrected by Ali if wrong:
+(1) make check runs python, so it does not run inside the run; it runs at
+the next window between units, before the next commit there. (2) Fits and
+tau choices are not simulated-clock runs and keep the full fence. (3) An
+Overleaf push writes dist/overleaf/ and its clone under ~/.cache, so it
+waits for a window between units. (4) The silence above is relaxed only as
+far as the carve-out goes; the unit's state and the run's logs are read
+only at a wakeup, or when Ali asks for the result (above), and the
+scratchpad is not touched. (5) No git status and no git diff against the worktree
+during a run (both can write the index; round 177); every other read-only
+git call is `git --no-optional-locks …`. (6) The programs Ali named (grep,
+sed, git show/diff/log) are examples of read-only programs; what is read
+decides, not which program reads it. The results entry lists what ran
+beside the run, from the session's and the subagents' records, by script,
+after the run; a report sent during the run makes no claim about what did
+not run.
 
 ## After the run
 
