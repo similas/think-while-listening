@@ -1,129 +1,219 @@
-% Chapter 5. Every number is a macro (generated/numbers.tex).
+% Chapter 5. The value of thinking while listening. Every measured value is a
+% macro (generated/numbers.tex); registered values (the predicted f*, the
+% 30% gate) are typed as registered, and the 900 ms horizon is a design value of
+% the trigger scorer. Each section opens with
+% the question it answers and closes with the answer in one sentence. The
+% fraction heard, f, has two senses here, stated where they meet (Section 5.3).
 \chapter{The Value of Thinking While Listening}
 \label{ch:value}
 
-Chapter~\ref{ch:cost} priced the thinker's speculation. This chapter asks what
-it buys. The answer is a negative, and the aim is to state it precisely: on
-this task a reply draft is rarely usable at any point where it can still
-finish, and when it becomes usable, little time is left. The two triggers we
-evaluated could not be shown to tell the cases apart; whether any trigger
-could remains open.
+Chapter~\ref{ch:cost} priced the thinker's speculation: a reply draft still
+running when the user stops delays the reply. This chapter asks what the
+draft buys in return. The answer is a negative, and the aim is to state it
+precisely. On this task, a reply draft is rarely usable at any point where
+it can still finish, and once it becomes usable, almost no time is left to
+finish it. The two triggers evaluated could not be shown to tell the cases
+apart, and whether any trigger could remains open.
 
 \section{What a usable draft is}
 \label{sec:usable}
 
-A draft saves time only if what it would say first is what the final reply
-says first. We call a draft usable if its first synthesized chunk is a word
-prefix of the first chunk of the reply generated from the full transcript.
-Matches that contain no digit and share no content word with the problem are
-reported separately. The break-even usability follows from the measured costs: a draft
-is worth issuing only if the probability that it is usable exceeds
-$p^\ast = \kappa / (\kappa + \sigma)$ (Equation~\eqref{eq:breakeven}). Here
-$\kappa$ is the overlap cost of a draft still running at the endpoint, and
-$\sigma$ the time a usable draft saves. On this pipeline
-$p^\ast = \BreakEven$.
+\emph{When does a draft save time, and how likely must that be for drafting
+to pay?}
+
+A draft saves time only if what it would say first is what the reply says
+first. Take an illustrative problem, not one from the sets, that ends
+``\ldots how many apples does she have left?'' A draft that begins ``She has
+seven apples left'' saves time only if the reply to the full problem begins
+the same way. We call a draft
+\emph{usable} if its first synthesized chunk is a word prefix of the first
+chunk of the reply generated from the full transcript. Matches that contain
+no digit and share no content word with the problem, such as ``Let me
+think'', are counted separately, since they match without having
+understood anything; the first probe had none.
+
+Drafting pays on average only if a draft is usable often enough to repay the
+drafts that are not. By Equation~\eqref{eq:breakeven}, the break-even
+usability is $p^\ast = \kappa / (\kappa + \sigma)$, where $\kappa$ is the
+cost of a draft still running at the endpoint and $\sigma$ the time a
+usable draft saves. On this pipeline $p^\ast = \BreakEven$, a registered
+value with no interval. It was fixed when the probe was registered, from
+$\kappa$ and $\sigma$ measured on earlier arms, not from the probe's data.
+The overlap penalty of Chapter~\ref{ch:cost}, \ThinkerOverlap, is a later
+and different measurement, and $p^\ast$ was not recomputed from it.
+
+A draft pays only if its first chunk is the reply's own, and on this
+pipeline it must be so in at least a fraction \BreakEven{} of turns.
 
 \section{The prefix probe}
 \label{sec:probe}
 
-Offline, the language model was given the first fraction $f$ of each
-multi-step problem's reference transcript, for $f \in \{0.25, 0.5, 0.75, 0.9,
-1\}$, and its draft was compared with the reply to the full transcript. The 80
-seeded items were run twice: once sampling at temperature 0.5, once greedy.
+\emph{How usable is a draft made from part of the problem?}
 
-\textbf{The gate.} The probe is meaningful only if the model can answer the
-full problem. From the full transcript, its final answer is correct on
-\SampledGate{} of items when sampling, which fails the registered 30\% gate.
-Greedy, it is correct on \GreedyGate, which passes. The usability curve below
-is therefore the greedy one; the live pipeline itself replies at temperature
-0.5.
+The probe answers this offline, without the live pipeline's timing. The
+language model was given the first fraction $f$ of each multi-step
+problem's reference transcript, counted in words, for $f \in \{0.25, 0.5,
+0.75, 0.9, 1\}$, and its draft was compared with its reply to the full
+transcript. The 80 seeded items were run twice: once sampling at
+temperature 0.5, as the live pipeline replies, and once greedy.
 
-\textbf{The curve.} Greedy usability is \GreedyFifty{} at half the utterance,
-\GreedySeventyFive{} at three-quarters (\GreedySeventyFiveK{} items) and
-\GreedyNinety{} at 0.9. When sampling, usability at three-quarters is
-\SampledSeventyFive.
+\textbf{The gate.} The probe means something only if the model can answer
+the full problem. We registered that its final answer, from the full
+transcript, had to be correct on at least 30\% of the items. Sampling, it
+is correct on \SampledGate, which fails the gate. Greedy, it is correct on
+\GreedyGate, which passes on its point, though its interval reaches below
+30\%. The usability curve below is therefore the greedy
+one, although the live pipeline replies by sampling; Section~\ref{sec:threats}
+returns to that gap.
 
-\textbf{The registered test.} Before the run we registered that if greedy
-usability at three-quarters of the utterance fell below the break-even, the
-value side would be closed on this corpus. It is \GreedySeventyFive, against
-$p^\ast = \BreakEven$: the test fires, and the value side is closed. At 0.9
-the point estimate clears the break-even. That figure was exploratory, not
-the registered test, and its interval reaches below the break-even.
+\textbf{The curve.} Greedy usability is \GreedyFifty{} at half the
+problem, \GreedySeventyFive{} at three quarters (\GreedySeventyFiveK{}
+items) and \GreedyNinety{} at 0.9. Sampling, usability at three quarters is
+\SampledSeventyFive, from the arm that failed the gate and reported as
+such.
 
-\textbf{Why.} The problems ask their question last. A draft can anticipate the
-answer only once the question has been heard, and by then the utterance is
-nearly over.
+\textbf{What was expected, and what happened.} The premise of the thinker is
+that a draft made before the user stops is often usable. A first, sampled
+probe had already suggested otherwise. So before the seeded runs we
+registered a test of that premise, and predicted that it would fire: if
+greedy usability at three quarters of the problem fell below the
+break-even, the thinker's value side would be closed on this corpus. It is
+\GreedySeventyFive, against $p^\ast = \BreakEven$. The test fired, as
+predicted, and the value side was closed. At
+0.9 the point estimate clears the break-even; that reading was exploratory,
+not the registered test, and its interval reaches below the break-even.
+
+\textbf{What it taught.} The problems ask their question last. ``How many
+apples does she have left?'' comes at the end of the problem, and a draft
+can anticipate the answer only once the question has been heard. By then
+the utterance is nearly over. The listening time went instead to the
+listener, which works on the largest stage (Section~\ref{sec:stages}) and
+does not need to know the question.
+
+A draft made from three quarters of a problem is usable in \GreedySeventyFive{}
+of items, below the break-even, so by the registered test the thinker's
+value side closed on this corpus.
 
 \section{Where a draft still fits}
 \label{sec:fstar}
 
+\emph{At what point of the utterance can a draft still finish, and is it
+usable there?}
+
+Usability rises with the fraction heard, and the time left to finish a
+draft falls. Figure~\ref{fig:th-window} draws both. The second follows the
+window model of Equation~\eqref{eq:window}: the speech left after the
+decode of what has been heard.
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.85\textwidth]{paper_fig4_usable_vs_window.pdf}
-  \caption{Draft usability rises with the fraction heard; the window to finish
-  a draft falls. The last fraction at which a 10-token draft fits, as
+  \caption{Draft usability rises with the fraction heard; the window to
+  finish a draft falls. The last fraction at which a 10-token draft fits, as
   predicted and as measured.}
   \label{fig:th-window}
 \end{figure}
 
-Usability rises with the fraction heard, and the time left to finish a draft
-falls (Figure~\ref{fig:th-window}). We registered a window model: the speech
-left after the decode of what has been heard. From it we predicted the last
-fraction at which a 10-token draft still fits, $f^\ast = 0.858$. Measured on
-consistent clocks it is \Fstar{} ($n=\FstarN$ items in the interquartile range
-of duration). The first estimate, on mixed clocks, was higher, and its
-correction is on record.
+\textbf{The prediction and its correction.} From the window model we
+registered the last fraction at which a 10-token draft still fits,
+$f^\ast = 0.858$. The first measurement put it higher, and it was wrong: it
+combined times taken on two different clocks. The correction is on record
+(Section~\ref{sec:methods-results}). Measured on consistent clocks,
+$f^\ast$ is \Fstar{} ($n=\FstarN$ items, those in the interquartile range of
+duration), an interval that contains the prediction. That estimator was
+fixed after the first one failed, so the corrected figure is post hoc. It
+also counts partial transcripts that never landed. Counted as registered,
+from each partial's landing, most turns are censored and the estimate rests
+on few items; the notebook reports that figure beside this one.
 
-At $f^\ast$, greedy usability on the probe's curve is \FstarUsable, within
-sampling error of the break-even \BreakEven. This is the crux of the negative.
-Where a draft fits, it is rarely worth issuing. Where it would be worth
-issuing, it has stopped fitting. The two curves meet at the edge of
-break-even; that usability there is above break-even is not shown.
+\textbf{Where the curves meet.} At $f^\ast$, greedy usability on the
+probe's curve, interpolated between its points at 0.75 and 0.9 and carrying
+no interval, is \FstarUsable, near the break-even of \BreakEven. Here the
+two curves use $f$ in two senses. The probe's $f$ is a fraction of the
+reference transcript's words; the window's $f$ is a fraction of the audio.
+Reading one curve at the other's $f^\ast$ treats the two as equal, which
+holds only if the words are spread evenly over the audio. That was not
+measured, so the meeting point is approximate. It supports ``near the
+break-even'', and no more.
+
+That is the crux of the negative. Where a draft still fits, it is rarely
+worth issuing. Where it would be worth issuing, it has stopped fitting. The
+two curves meet near the break-even, and that usability there is above it
+is not shown.
+
+Where a draft can still finish, it is usable at about the break-even rate,
+and earlier it is rarely usable, so a draft issued at a fixed fraction is
+not shown to pay on this task.
 
 \section{Could a trigger tell?}
 \label{sec:triggers}
 
-A trigger that predicted the remaining speech could time drafts better than a
-fixed fraction. Two were evaluated against whether more than 900\,ms of speech
-remained: a semantic trigger on the partial transcript, and an acoustic
-endpoint-anticipation model. Over \TriggerPoints{} decision points from
-\TriggerUtts{} utterances of the development set (and \TriggerUnindexed{}
-points with no utterance index), their AUCs are \TsemAUC{} and \EpaAUC. Neither
-is distinguishable from chance on this set, and the intervals are too wide to
-call either useless. The question is open beyond ``not detectable''. Reading
-the triggers on the multi-step set was registered not to happen once the
-probe closed the value side, and it was not done. The acoustic model is also
-disqualified on time alone: it runs slower than real time on this device
-(a logged mean of \EpaWall\,s per segment, $n=\EpaN$, \EpaRtf{} times the audio as a ratio of totals).
+\emph{Could a trigger time drafts better than a fixed fraction?}
+
+A trigger that knew how much speech remained could draft at the last
+moment a draft still fits, utterance by utterance. Two triggers were
+evaluated against whether more than 900\,ms of speech remained: the
+semantic trigger T-SEM, on the partial transcript, and the acoustic
+endpoint-anticipation model EPA (Section~\ref{sec:speculation}). Over
+\TriggerPoints{} decision points from \TriggerUtts{} utterances of the
+development set, and \TriggerUnindexed{} further points with no utterance
+index, their areas under the curve are \TsemAUC{} and \EpaAUC. Neither is
+distinguishable from chance on this set, and the intervals are too wide to
+call either useless (Section~\ref{sec:methods-results}). The question stays
+open beyond ``not detectable''.
+
+Reading the triggers on the multi-step set was registered not to happen
+once the probe closed the value side, and it was not done. The acoustic
+model is disqualified on time alone: it runs slower than real time on this
+device, with a logged mean of \EpaWall\,s per segment ($n=\EpaN$), \EpaRtf{}
+times the audio as a ratio of totals.
+
+Neither trigger could be shown to tell whether enough speech remains, and
+the acoustic one cannot run in real time on this board.
 
 \section{Drafts in the live pipeline}
 \label{sec:live-thinker}
 
-Live drafts were no better. In the first live comparison, on the development
-set and before the probe existed, drafts that restarted on every new partial
-matched the final reply's first sentence in
-none of the turns where one existed
-(\PgFirst). Successive drafts shared few of their tokens
-(\PgSurvival{} of tokens, \PgSurvivalCI, $n=\PgSurvivalN$ turns). Restarting also
-made TTFA worse than not speculating
-(\PgBlocked, $n=\PgBlockedN$ turns, blocked re-measurement).
+\emph{Did drafts help when the pipeline ran them live?}
 
-In the last comparison, a continuing draft was interleaved with the reactive
-pipeline on multi-step problems. Each draft produced \SpecTokens{} tokens per
-turn, the full budget, and the per-item median share of its tokens accepted
-was \SpecAccepted{} ($n=\SpecItems$ items). TTFA changed by \SpecTTFAr{}
-($n=\SpecN$ items, positive is slower) at \SpecEnergyr{} per turn. This
-comparison is descriptive. Its interleaved design broke at the first
-voice-activity split, and its scorer was written after the run.
+\textbf{Restarting drafts.} The first live design restarted the draft on
+every new partial transcript, on the development set, before the probe
+existed. It was meant to keep the draft current, so that the draft running
+at the endpoint started from the latest transcript. The drafts matched the final reply's first sentence in none of the
+turns where one existed (\PgFirst). Successive drafts shared few of their
+tokens: \PgSurvival{} of tokens, \PgSurvivalCI{} ($n=\PgSurvivalN$ turns).
+Restarting also made the TTFA worse than not speculating at all:
+\PgBlocked{} ($n=\PgBlockedN$ turns, in a blocked re-measurement). Each
+restart threw away the work of the one before it. The later design kept one
+draft running instead.
+
+\textbf{Continuing drafts.} In the last comparison, a continuing draft was
+interleaved with the reactive pipeline on the multi-step problems. Each
+draft produced \SpecTokens{} tokens per turn, its full budget, and the
+per-item median share of its tokens accepted was \SpecAccepted{}
+($n=\SpecItems$ items). TTFA changed by \SpecTTFAr{} ($n=\SpecN$ items;
+positive is slower), at \SpecEnergyr{} per turn. This comparison is
+descriptive: its interleaved design broke at the first split turn, and its
+scorer was written after the run.
+
+Live, restarting drafts never matched the reply's first sentence and made
+the reply slower, and a continuing draft had none of its tokens accepted at
+the median and moved the TTFA by an amount its interval cannot tell from
+zero, while costing energy on every turn.
 
 \section{Summary}
 
-On this task, with this model, the thinker's speculation has a measured cost
-(Chapter~\ref{ch:cost}) and no measured value. The negative is specific. A
-draft becomes usable only near the end of the utterance, after the question
-has been heard. By then the window to finish it has closed or nearly closed,
-and neither trigger we evaluated could be shown to predict the end. The
-result may differ on tasks whose questions come early. The allocator in
-Chapter~\ref{ch:allocator} reads the measured usability curve, so on such a
-task its rule would admit drafts wherever the curve clears break-even within
-the window.
+\emph{What is a reply draft worth on this task?}
+
+On this task, with this model, the thinker's speculation has a measured
+cost (Chapter~\ref{ch:cost}) and no measured value. The negative is
+specific. A draft becomes usable only near the end of the utterance, after
+the question has been heard; by then the window to finish it has closed or
+nearly closed; and neither trigger evaluated could be shown to anticipate
+the end. The result may differ on tasks whose questions come early. The
+allocator of Chapter~\ref{ch:allocator} reads the measured usability curve,
+so on such a task its rule would admit drafts wherever the curve clears the
+break-even within the window.
+
+On spoken multi-step problems a reply draft costs time and energy, and no
+value for it was shown.

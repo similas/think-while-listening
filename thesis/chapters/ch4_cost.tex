@@ -50,9 +50,11 @@ long-digit sets, the final's shares are \SttShareDev\%, \SttShareShort\% and
 \SttShareLong\%. The share dips on the digit sets and recovers on the
 multi-step problems, so the order the prediction required breaks, and the
 prediction is falsified as registered. The share is also below half on two
-sets, though no set falls below the registered floor of 40\%. The scorer
+sets, though no set falls below the registered floor of 40\%. The
+prediction was registered and scored on the reactive pipeline with partial
+decodes; the shares here, without them, break the same way. The scorer
 that computed these shares was committed after their data; it reproduces
-the recorded values.
+every recorded share, and all but one recorded interval.
 
 \textbf{What it taught, and what changed.} What stands is weaker than what
 was predicted, and it is enough to steer the work: the final decode is the
@@ -129,7 +131,7 @@ Neither did. Against the \AloneHuge\,MB it keeps alone, the recognizer kept
 \ThpMOne\,MB with the first, \ThpMTwo\,MB with the second and
 \ThpMThree\,MB with both, against \ThpMZero\,MB in the control. Both levers
 act when memory is allocated, and the explanation above loses huge pages on
-every call, so neither could have reached it. The tax was therefore recorded
+every call, so if that explanation holds, neither could have reached it. The tax was therefore recorded
 as a property of the platform, and the investigation of huge pages stopped;
 the rest of this chapter measures what speculation adds on top of it. The
 system-wide huge-page policy was left untouched, so whether a system-level
@@ -266,8 +268,10 @@ it is the stage worth attacking. Mere co-residence slows it. Work still
 running at the endpoint costs more: a reply draft delays the reply by
 \ThinkerOverlap, and a hypothesis decode adds \ListenerC\,ms of final decode
 per second of overlap. The listener's penalty can be removed at its source
-without giving up its work; a remedy for the thinker's was not tested. The
+without giving up its work; for the thinker's, the only remedy run was not
+to draft (Chapter~\ref{ch:allocator}). The
 next chapter asks what the thinker's cost buys.
 
-The wait is the final decode's, and speculation of either kind costs time
+The largest part of the wait is the final decode's, and speculation of
+either kind costs time
 when it overlaps the endpoint and energy on every turn.

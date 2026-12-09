@@ -176,22 +176,20 @@ measures (Section~\ref{sec:shared}). It is checked after each run from the
 board's own records for the run's window: which files changed, what the
 system logged, and whether the run swapped.
 
-The fence was tightened once. In its first form, a breach was to be
-disclosed with its run, and disclosure was expected to keep breaches rare.
-Then three replays of the committer work in a row each recorded one, from
-an editor session left open to shell commands run under the replay. The
+The fence was tightened once. An editor session left open during a replay,
+and a process that only waited on it, were judged harmless and allowed as
+recorded lesser breaches. Then three replays of the committer work in a row
+each recorded a breach, the third with shell commands run under it. The
 replays of step~1, which ran for most of a day with nothing else done
-around them, had recorded none. Disclosure had not prevented a breach;
-doing nothing around a run had. So the rule was widened: during a measured
-run, nothing on the board and nothing in the repository or the working
-notes, not even a read, and one message giving the run's end time, then
-silence until it exits. The relabels that followed under it recorded no
-breach.
+around them, had recorded none. Allowing small breaches had not kept them
+small; doing nothing around a run had. So the rule was widened: during a
+measured run, nothing on the board and nothing in the repository or the
+working notes, not even a read, and one message giving the run's end time,
+then silence until it exits. The four relabels of the next phase recorded
+no breach; a later replay of the detector did (below).
 
-Two exceptions were made, both for the last replays of
-Chapter~\ref{ch:allocator}, whose clock is simulated
-(Section~\ref{sec:replay}), and both by the author's decisions, on record in
-the notebook. The session that waits for such a replay may wake on a
+Two exceptions were made late in the work, both for replays on a simulated
+clock (Section~\ref{sec:replay}), and both by the author's decisions. The session that waits for such a replay may wake on a
 schedule to read its state, and those wake-ups are not counted as breaches.
 And while such a replay runs, the text of this thesis and of its paper may
 be edited, reviewed, committed and pushed, and the repository read with
@@ -220,8 +218,9 @@ Every breach on record is reported with its run:
   shell commands of ours ran: it stands by a waiver recorded with it
   (Section~\ref{sec:committer});
 \item during the offline replay of the voice-activity detector that
-  measured the offset of Section~\ref{sec:pipeline}, code was edited and
-  committed for the next step of the work: the breach is recorded with the
+  measured the offset of Section~\ref{sec:pipeline}, code for the next step
+  of the work was edited and its tests run, and a reviewer read and checked
+  it; nothing was committed: the breach is recorded with the
   argument that the replay imported none of that code and that load moves
   its wall time, not its output; no decision on it is on record yet.
 \end{itemize}
@@ -359,7 +358,9 @@ carried from where they were measured to runs they did not fit: a cadence
 for hypotheses, taken from an offline decode time measured with nothing
 else running; a gap between files, which covered the development set's
 one-sentence replies; and a timeout on a turn. The gap let the next problem
-begin while the reply still played (the story above). The timeout closed a
+begin while the reply still played (the story above). The cadence fell
+behind its schedule, since the pipeline's decodes ran slower than the
+offline ones. The timeout closed a
 turn that was still doing work, which, with a gate that took a closed turn
 for an idle pipeline, voided a run. Each was replaced by what it stood for:
 hypotheses pace themselves from their measured decode time
