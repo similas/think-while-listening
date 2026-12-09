@@ -1,166 +1,338 @@
-% Chapter 7. Every number is a macro (generated/numbers.tex).
-\chapter{Discussion and Limitations}
+% Chapter 7. Discussion and threats to validity. Every measured value is a macro
+% (generated/numbers.tex); registered bars and design facts are typed as such.
+% Signs: a TTFA difference is the treatment minus its baseline, so a negative
+% difference is a faster reply. Each section opens with the question it answers
+% and closes with the answer in one sentence. Every caveat in Section 7.2 says
+% what it limits and what it does not.
+\chapter{Discussion and Threats to Validity}
 \label{ch:discussion}
+
+Chapters~\ref{ch:cost} to~\ref{ch:allocator} each answered part of the
+research questions. This chapter asks two things of those answers: what they
+say when read together, and how far each one can be trusted. It reads them
+as one account first, then lists every caveat on them, each with what it
+limits and what it does not.
 
 \section{What the results say}
 \label{sec:what}
 
-\textbf{The recognizer's final decode is the largest stage.} On every utterance
-length we measured, the final decode is the largest stage between the end of
-speech and the first reply audio. The language model's first token is a small
-stage. This answers RQ1. It also explains why the field's remedy, speculating
-the reply, attacks the smaller target on this device. Our prediction that the
-final's share would rise with length did not hold. The share is not monotone
-in length and falls below half on two sets, so the claim stands as ``largest
-stage everywhere'', not as a law of length.
+\emph{Read together, what do the answers to the four research questions
+say?}
 
-\textbf{On shared silicon, speculation is never free.} RQ2's answer has three
-parts:
-\begin{itemize}
-\item Co-residence alone slows the recognizer's final decode, through
-  huge-page fallback (\TaxBallastA{} and \TaxBallastB{} in two sessions).
-\item A reply draft still decoding at the endpoint costs \ThinkerOverlap.
-\item A partial hypothesis still decoding at the endpoint costs \ListenerC\,ms
-  of final decode per second of overlap.
-\end{itemize}
-The listener's penalty differs from the thinker's in one respect: it can be
-removed at its source, by freezing the orphaned decode.
+The work has three threads. In each, a number came out against what was
+expected, and the next step followed from it.
 
-\textbf{The thinker's value is a timing problem.} RQ3's answer is a precise
-negative. On spoken multi-step problems the question comes last, so a reply
-draft becomes usable only near the end of the utterance. There, usability is
-\FstarUsable{} at the last fraction where a draft still fits, within sampling
-error of the break-even \BreakEven. The registered test at three-quarters of
-the utterance closed the value side. Neither trigger evaluated could be shown
-to predict the end. The negative is about this task's structure, not about
-reply speculation in general.
+\textbf{A premise, measured and found false (RQ1 to RQ3).} Speculating the
+reply pays only if the reply's first token is a large part of the wait, and
+only if a draft is usable before the user stops. On this device neither
+holds. On the multi-step problems the language model's first token takes
+\LlmShareMulti\%, \LlmShareMultiCI, of the stage sum, and the recognizer's
+final decode takes \SttShareMulti\%, \SttShareMultiCI{}
+($n=\StagesMultiN$ turns over \StagesMultiItems{} items). The final decode
+is the largest stage on every set measured. Our own prediction, that its
+share would exceed half at every length and rise with length, was
+falsified, so what stands is ``the largest stage everywhere'', not a law of
+length. On the value side, a draft made from three quarters of a
+multi-step problem is usable in \GreedySeventyFive{} of items (\GreedySeventyFiveK{}
+items, greedy decoding), against a
+break-even of \BreakEven; the test registered for that point fired, and the
+value side was closed. Spoken multi-step problems put the question last, so
+a draft becomes usable only when the window to finish it has nearly closed.
+Neither trigger evaluated could be shown to anticipate the end on the
+development set. Nor is speculation free on shared silicon. A draft
+still running at the endpoint delays the first audio by \ThinkerOverlap{}
+($n=\ThinkerOverlapN$ turns). Sharing memory with an inert process of the
+language model's size slows the final decode as its huge-page fallbacks
+rise, by \TaxBallastA{} and \TaxBallastB{} in two sessions
+($n=\TaxBallastAN$ and \TaxBallastBN{} turns). A hypothesis still decoding
+at the endpoint adds \ListenerC\,ms of final decode per second of overlap,
+\ListenerCCI. That last penalty can be stopped at its source without giving
+up the work already done; for the thinker's, the only remedy run was not to
+draft.
 
-\textbf{A simple rule is enough here.} RQ4's answer: with a feasibility gate
-and a freeze, the listener cuts the median paired TTFA on long utterances by
-\PthreeRed{} (the interval's lower end lies below the registered 300\,ms bar) and abstains on short ones. The allocator never spends
-the window
-on the thinker, and its decision log shows why. In simulation, a planner that
-reasons about the endpoint's hazard improves on the gate's median by only
-\PlannerDP. The rule is simple because, under the measured costs, little is
-left to optimise at the median.
+\textbf{A mechanism that failed twice, then worked (RQ2, RQ4).} The
+listener was the response. Run on every turn with no gate and no freeze, it
+did not make the reply faster: on the multi-step problems it was slower at
+the point, \PtwoDiff{} ($n=\PtwoN$ items), an interval that includes zero,
+and on the development set it was slower, with a reduction of \PtwoDev{}
+($n=\PtwoDevN$ items), negative and with its interval excluding zero.
+Killing its orphaned hypothesis at the endpoint and respawning the worker
+made the final run at \PnineKill{} of the model of its tail decoded alone
+($n=\PnineKillN$ items). A design with a spare worker could not be tested.
+Freezing
+the orphan instead changed the TTFA by \PnineDiff{} ($n=\PnineN$ items),
+with three qualifications (Section~\ref{sec:preemption}). With the freeze
+and a feasibility gate, the listener changes the median paired TTFA on the
+multi-step problems by \PthreeDiff{} ($n=\PthreeN$ items), the change
+registered for it, though the interval's end nearest zero lies inside the
+registered 300\,ms bar. It abstains on short queries at no detectable TTFA cost,
+\DevTTFADiff{} ($n=\DevTTFAN$ items). In its one logged run, the allocator never gave
+the window to the thinker: \AllocSpends{} spends in \AllocDecisions{} decisions, each
+logged with the reason. In simulation, a planner that reasons about the
+endpoint's hazard changes the TTFA by \PlannerDPDiff{} against the gate
+($n=\PlannerN$ items), so under the measured costs little is left to gain
+at the median.
 
-\section{Limitations}
-\label{sec:limitations}
+\textbf{A model that failed in closed loop, then credited more than the
+rule (RQ4).} A learned committer was to replace LocalAgreement-2's
+agreement rule. Offline, on the rule's own stream, it met its registered
+prediction. On its own stream it failed: the first model and the retrained
+one each credited fewer correct words than the rule, and a variant that
+committed only at segment boundaries was falsified as well. Its second
+design, v2, is falsified as registered: the share of the rule's gap to an
+oracle that its own closed loop closes is $g_{\mathrm{cl}} = \VtwoGcl$
+($n=\SelFiles$ files), entirely below the registered 0.25
+(Section~\ref{sec:committer}). Beside that
+verdict, and never registered as a test, the same interval lies entirely
+above 0: the scored loop credits \VtwoModelCc{} correct words against the
+rule's \LaTwoCc, with a false-commit interval not entirely above the
+rule's rate. That reading is across streams, in-sample and informed, holds
+for two of three seeds, and comes from a replay, not a live pass
+(Section~\ref{sec:committer}).
+% v3 (the lookback, registered 2026-12-08, a766829) enters here once it is
+% scored, with its verdict and the qualifications that hold for it.
 
-\textbf{One device, one model of each kind.} Every number comes from one
-board class with CPU-bound recognition. A GPU recognizer would move the stage
-shares, and possibly the balance between the consumers. The language model is
-one small 4-bit model and the synthesizer one voice.
-
-\textbf{Audio.} The benchmark audio is synthesized speech played in through
-the capture path at real time; the development set is short assistant queries.
-\pendingpassnine{One line: live speech is one speaker in one descriptive
-pass with half-duplex input; what it showed, and that it supports no claim.}
-
-\textbf{The gate's prior is the set's own median.} The feasibility gate uses a
-point prior derived from the set it runs on. A deployment would have to learn
-the prior. On items longer than the prior the gate stops early, which is where
-the planner's remaining gain sits. A prior that adapts to elapsed speech is an
-untested hypothesis.
-
-\textbf{The headline's interval.} The gated listener met its pre-registered
-prediction, but the interval's lower end lies below the registered bar. The
-ungated version failed the same prediction. The listener's overlap cost per
-second lies below its registered band, and its scorer was written after the
-data.
-
-\textbf{Costs of the freeze.} Frozen decodes are resumed after the reply and
-discarded, at a net mean of \StaleMean\,J each over \StaleN{} decodes. Some
-drew far more power than their length explains, for reasons we have not
-found. A turn that opens while the worker is frozen gets no hypotheses. The
-freeze's result also depends on a quiet period after each reply.
-
-\textbf{The occupancy tax.} The tax was measured in two attribution sessions,
-with one run per condition made after its baseline, so time order is
-confounded with condition. The sessions disagree on its size, and only the
-second was instrumented for huge pages. The mechanism's explanation (buffer
-churn against a fragmented pool) was offered after the fact. Only
-per-process levers were tried against it.
-
-\textbf{The thinker side.} Draft usability comes from an offline probe of 80
-items per fraction, with no interval carried on the curve. The live
-comparison of a continuing draft is descriptive: its interleaved design broke
-at the first voice-activity split, and its scorer was written after the run.
-The trigger evaluation is on the development set and is underpowered. Reading
-the triggers on the multi-step set was registered not to happen once the
-probe closed the value side.
-
-\textbf{The planner is simulated.} It is calibrated from logs. Its
-validation is weak: the final's cost per second was fitted largely from the
-contrast the validation predicts, and the fill rate for unobserved commit
-boundaries was chosen to match the measured committed fractions. Richer fills
-raise the planner's median gain.
-
-\textbf{The learned committer.} Every committer result is a replay of audio
-files on a simulated clock, not a live pass, so no TTFA is measured for it.
-v2 is falsified as registered. What its scored loop shows beside the
-verdict, that it credits more correct words than LocalAgreement-2, was
-never registered as a test, does not hold for one of its three seeds, and
-rests on a comparison across streams: the model on its own stream,
-LocalAgreement-2 and the oracle on the
-stream that LocalAgreement-2's replay made, with LocalAgreement-2 simulated
-per word where the deployed listener commits per segment. It is in-sample
-and informed. Four closed loops and two diagnostics had looked at the
-\SelFiles{} selection files before v2, and each v2 change was chosen from
-those looks. There is one verdict on the combined rule, the tail guard with
-the on-policy rounds; which change did what is not shown. The rounds ran
-once, on LibriSpeech test-clean, which is read speech, and every $\tau$ was
-chosen there; the verdict is on Spoken-MQA's single-step split, so the gap
-between the two domains is part of what it tests. The three verdict loops
-are three seeds of one round-3 fit, not three independent sequences of
-rounds. The convergence is read on $|\mathrm{gap}|$, which is biased away
-from 0 near 0, so the lower ends of its intervals are no evidence of a gap.
-The registered out-of-sample test, on the 80 sealed multi-step items after
-the live step, has not been run. Two of the committer's runs stand by our
-decision despite flags under this project's run rules: the first model's
-closed loop, which swapped pages in and whose logs a process of ours read
-while it ran, and run~(2), under which we ran processes while it decoded,
-which by the rule's letter voids a run; we waived that because every turn
-of run~(2) reproduced the earlier run's record word for word. Step~2's
-other runs each recorded a lesser breach of the same rule, our editor
-session left open or a process that waited on the run without reading its
-files. All are replays on a simulated clock, so no number depends on
-wall time.
-
-\textbf{Drift across dates.} Part of a cross-date difference in baseline TTFA
-remains unattributed. Residency of the second recognizer was tested as a
-cause and no cost was detected (\ResidencyTTFA). Every claim-bearing
-comparison therefore has a same-day baseline, except pass 2: its baseline ran
-three days before its treatment, and its results are read with that caveat.
+Read together, the answers say that on this device the largest part of the
+wait is the recognizer's, that the listening window belongs to the listener and,
+in simulation, a simple gate is near the best way to spend it, and that a learned committer has so far
+beaten the agreement rule only beside its verdict, not in it.
 
 \section{Threats to validity}
 \label{sec:threats}
 
-\textbf{Internal.} Arms are paired on the item, within a day except in pass
-2, interleaved or blocked with a same-arm washout. Runs are checked against the file's ground
-truth and voided by rules fixed before scoring. Runs on one day were voided
-because the harness waited for a proxy instead of the event; those runs carry
-no claim. One fence breach is on record, and its run is reported with and
-without the affected repetition. Several scorers were written after the
-data; each is marked in the ledger.
+\emph{What could make these answers wrong, and how far does each caveat
+reach?}
 
-\textbf{Construct.} TTFA is measured from the end of speech as the detector
-places it, the endpoint minus the settle time, so the settle time counts in
-full. How far that mark lies from each file's own end of speech is not
-measured: a detector that hears the speech end late shortens the measured
-TTFA by as much. Every comparison pairs arms on the same files under the same
-detector. The onset-grid penalties
-of the thinker are timed from speech onset, and are cited as differences
-between arms on the same utterance. Usability is a word-prefix match of the
-first synthesized chunk; a draft whose first chunk does not match counts as
-unusable.
+Each caveat below says what it limits and what it does not. They are
+grouped by the kind of validity they bear on.
 
-\textbf{External.} One device, one language model, one benchmark family.
-The thinker's negative depends on questions coming last. The listener's gain
-depends on long utterances and on a recognizer whose final decode dominates.
-Both are stated as conditions, not as general results.
+\subsection{Internal validity}
 
-\textbf{Statistical.} Intervals are percentile bootstraps over items unless
-stated. Some analyses resample turns or runs, and say so. Nulls are reported
-with the effect sizes they exclude, and an underpowered null is reported as
-``not detectable'', never as ``no effect''.
+\textbf{Fence breaches.} Every breach of the fence is listed with its run
+in Section~\ref{sec:fence}. The live ones did not enter a claim as they
+ran: one pass was voided and run again, and the one repetition made during
+a breach was voided, with its pass reported with and without it
+(Section~\ref{sec:residency}). The committer's replays kept despite a
+breach stand by decisions recorded with them, and one replay is reported as
+qualified. The detector's replay, which measured the offset of the TTFA's
+start, stands for now on the argument recorded with it, that load moves its
+wall time and not its output; no decision on it is on record. The first
+committer's closed loop also swapped pages in while it ran. The fence
+began with the voided pass; runs made before it existed were not checked
+for a breach. \emph{It limits} the trust in the kept replays: it rests on
+recorded decisions and on the replays' design, not on a clean record.
+\emph{It does not limit} the committer's replay numbers through load: their
+clock is simulated, so a competing process cannot move them, and run~(2)
+reproduced the earlier loop word for word on every file. Nor does it limit
+a live claim through a recorded breach, since none rests on a run with one.
+
+\textbf{Baselines measured on different dates.} The reactive pipeline's
+TTFA drifted between dates, and part of that drift is unattributed. Keeping
+the second recognizer resident was tested as its cause and cleared
+(\ResidencyTTFA, $n=\ResidencyN$ items). Pass~2's baseline ran three days
+before its treatment. \emph{It limits} the size of pass~2's figures, and any
+comparison between passes, such as pass~2's final-decode ratio against the
+gated listener's. \emph{It does not limit} the other claim-bearing
+comparisons, each of which has a baseline measured on the same day
+(Section~\ref{sec:protocol}).
+
+\textbf{Scorers written after the data.} Several scorers were written after
+the data they score; the ledger marks each (Appendix~\ref{app:prereg}).
+Among them are the listener's overlap cost per second
+(Section~\ref{sec:listener-penalty}), the live comparison of a continuing
+draft (Section~\ref{sec:live-thinker}), the count showing that the first
+learned committer credited fewer words than LocalAgreement-2, the corrected
+estimator of $f^\ast$ (Section~\ref{sec:fstar}), and the scorer of the
+stage shares (Section~\ref{sec:stages}).
+\emph{It limits} those values to descriptions: a scorer chosen after
+seeing the data could have been chosen to suit it. \emph{It does not limit}
+a verdict whose scorer was fixed before its data, and the ledger says which
+those are.
+
+\textbf{Voided runs.} Three runs of one day were voided because the
+harness waited for a proxy instead of the event
+(Section~\ref{sec:methods-results}); others were voided by their registered
+validity checks (Sections~\ref{sec:fence} and~\ref{sec:preemption}).
+\emph{It limits} their data to diagnosis. \emph{It does not limit} any
+claim, since none rests on a voided run.
+
+\textbf{Time order in the occupancy tax.} In each attribution session, each
+condition is one run made after its baseline, so time order is confounded
+with condition. The two sessions disagree on the tax's size and on the
+order of the conditions, only the second was instrumented for huge pages,
+and the mechanism was offered after the fact. \emph{It limits} the size of
+the tax, its explanation, and its sign as far as time alone could produce
+it: an interval that excludes zero shows that the runs differ, not why.
+\emph{It does not limit} the contrast in the huge-page counters, which
+moves with the condition, not with the clock: \AloneFallback{} fallbacks
+per decode and \AloneHuge\,MB of huge pages alone, against
+\BallastFallback{} and \BallastHuge\,MB beside the inert process
+(Section~\ref{sec:tax}).
+
+\textbf{In-sample selection.} Several choices were made on the data they
+are then judged on.
+\begin{itemize}
+\item Step~2's threshold $\tau$ was chosen on the selection set itself, so
+  its off-policy intervals are in-sample.
+\item v2's thresholds were chosen on held-out read-speech files, not on the
+  selection set. But four closed loops and two diagnostics had looked at
+  the selection files before v2, and each change in v2 was chosen from those
+  looks.
+\item The gate's duration prior is the median length of the set it runs
+  on. A deployment does not know that median in advance, and on items
+  longer than the prior the gate stops early, which is where the planner's
+  remaining gain sits.
+\item The planner's fill rate was chosen to match the measured committed
+  fractions, and the final decode's cost per second was fitted largely from
+  the contrast its validation predicts.
+\end{itemize}
+\emph{It limits} v2's unregistered reading beside its verdict, step~2's
+off-policy intervals, the planner's validation, and the gate's result on a
+set whose median it is not given. \emph{It does not limit} v2's verdict,
+which is falsified whatever the selection did, or the sealed 80 multi-step
+items, which no step has read and which remain an out-of-sample test.
+
+\textbf{The off-policy finding.} A committer scored on a stream that
+another committer shaped is scored off-policy (Section~\ref{sec:replay}).
+The first learned committer met its prediction that way and failed it on
+its own stream. \emph{It limits} every off-policy number in this thesis as
+a forecast of what a committer does when it shapes its own stream: step~2's
+offline $g$, and each $\tau$ chosen off-policy. The planner's simulation,
+drawn from logs made under the gate, is open to the same doubt.
+\emph{It does not limit} the closed-loop verdicts, which are judged on the
+committer's own stream; the convergence of v2's rounds measures the gap
+between the two directly.
+
+\subsection{Construct validity}
+
+\textbf{Where the TTFA starts.} TTFA is measured from the end of speech as
+the detector places it: the endpoint minus the settle time, so the settle
+time counts in full (Section~\ref{sec:pipeline}). Replaying the detector
+offline places the logged mark slightly before the end it finds on its
+own. Where the detector's end lies against the acoustic end of speech was
+not measured, and a detector that hears the end late shortens the measured
+TTFA by as much. \emph{It limits} the TTFA's absolute values as a measure of
+the wait a person hears, and pass~2's comparison, on which the offset could
+not be measured. \emph{It does not limit} the differences between arms on
+the same files under the same detector: where the offset was measured, each
+difference keeps its sign, and its interval excludes zero or not, with the
+offset removed.
+
+\textbf{Penalties from the onset grid.} The thinker's penalties under a
+contended memory system, such as \OnsetNinetySixRun\,ms
+\OnsetNinetySixRunCI{} for a draft still running at a budget of 96 tokens
+($n=\OnsetNinetySixRunN$; Section~\ref{sec:thinker-penalty}), come from a
+test whose drafts started at the first partial transcript and whose reply
+was timed from the onset of speech, not from the endpoint. \emph{It limits}
+them as sizes on the endpoint-timed TTFA used everywhere else, and as the
+penalty of a draft started at any other point. \emph{It does not limit} the
+sign of that one: its interval excludes zero, so in that test too a draft
+still running at the endpoint made the reply slower.
+
+\textbf{What ``usable'' means.} A draft is usable if its first synthesized
+chunk is a word-prefix match of the reply to the full problem. The probe's
+curve is the greedy one, because the model, sampling as the live pipeline
+does, failed the gate registered for the probe: \SampledGate{} correct on
+the full problem, against \GreedyGate{} greedy
+(Section~\ref{sec:probe}). At three quarters of the problem, the sampled
+point, \SampledSeventyFive, lies below the greedy one; the intervals
+overlap. The probe's fraction counts words and the window's counts audio,
+so the point where the curves meet is approximate (Section~\ref{sec:fstar}),
+and the meeting point carries no interval. The triggers were not read on
+the multi-step set, as registered (Section~\ref{sec:triggers}).
+\emph{It limits} the curve as a description of the live pipeline's drafts,
+the meeting point to ``near the break-even'', and the triggers to the set
+they were read on. \emph{It does not limit}
+the registered test at three quarters, which was defined on the greedy curve
+and fired as registered, or the live drafts of
+Section~\ref{sec:live-thinker}, which were measured as the pipeline ran.
+
+\textbf{What a replay measures.} Every result of the learned committer
+comes from a replay on a simulated clock, and LocalAgreement-2 is
+simulated there per word, where the deployed listener commits per segment.
+v2's reading beside its verdict compares the model on its own stream with
+LocalAgreement-2 and the oracle on step~1's. \emph{It limits} every
+committer result to what is committed, not how fast the agent answers: no
+TTFA gain is shown for any learned committer. \emph{It does not limit} the
+counts themselves, which one counting function produces for every
+committer.
+
+\subsection{External validity}
+
+\textbf{One device, one model of each kind.} Every live number comes from
+one 8\,GB board with recognition on its CPU, one small 4-bit language model
+and one synthesis voice. \emph{It limits} the stage shares, the occupancy
+tax and the balance between the two consumers to this configuration; a
+recognizer on the GPU would move them. \emph{It does not limit} the method,
+which can be run again on another device.
+
+\textbf{Synthesized audio, played in.} The benchmark audio is synthesized
+speech, played through the agent's input path at real time; the
+development set is short assistant queries. No room and no live microphone
+were measured. The committer was trained on recordings of human speakers
+and selected on synthesized speech, and v2's rounds ran on read speech.
+\pendingpassnine{One line: live speech is one speaker in one descriptive
+pass with half-duplex input; what it showed, and that it supports no claim.}
+\emph{It limits} what the endpointing, the gate's abstentions and the
+committer's survival rates would be with real speakers, pauses and noise.
+\emph{It does not limit} the paired comparisons as measured, since each
+holds the audio fixed across its arms.
+
+\textbf{The task.} The thinker's negative rests on spoken multi-step
+problems, which put the question last. The listener's gain rests on long
+utterances and on a final decode that dominates the wait. \emph{It limits}
+both results to tasks of that shape: on tasks whose questions come early,
+drafts could pay, and the allocator would then admit them wherever the
+measured curve clears the break-even. \emph{It does not limit} the measured
+costs of speculation, which do not depend on what the user asks.
+
+\textbf{The conditions of the freeze.} The freeze's result depends on a
+quiet period of 3\,s after each reply, and its headline holds under an
+amendment made before its run. Frozen decodes resumed after the reply cost
+a net mean of \StaleMean\,J each over \StaleN{} decodes; some drew far more
+power than their length explains, for reasons not found. A turn that opens
+while the worker is frozen gets no hypotheses. \emph{It limits} the freeze
+to conversations with that pause between turns, and its energy accounting.
+\emph{It does not limit} the measured change in TTFA under those
+conditions.
+
+\textbf{The planner is simulated.} The planner was never run live. Its
+validation is weak (above, under in-sample selection), and richer fills
+for unobserved commit boundaries raise its median gain. \emph{It limits}
+the claim that the gate is near the optimum to the simulator's model of the
+costs. \emph{It does not limit} the gate's own measured result.
+
+\textbf{The committer's scope.} v2's rounds ran once, on read speech, and
+every $\tau$ was chosen there; its verdict is on synthesized single-step
+problems, so the gap between the two domains is part of what it tests. Its
+three verdict loops are three seeds of one fit, not three independent
+sequences of rounds. There is one verdict on the combined rule, so which
+change did what is not shown. The registered out-of-sample test, on the
+sealed 80 after the live step, has not been run. \emph{It limits} any
+reading of v2 beyond the selection set and beyond the combined rule.
+\emph{It does not limit} the verdict on that set, which is falsified.
+
+\subsection{Statistical conclusion validity}
+
+\textbf{Intervals and nulls.} Intervals are percentile bootstraps over items
+unless stated; some analyses resample turns, runs or files, and say so. The
+triggers' intervals, \TsemAUC{} and \EpaAUC, span from well below chance to
+well above it. An interval that wide is reported as ``not detectable on this
+set'', never as ``no effect''. The convergence of v2's rounds is read on
+$|\mathrm{gap}|$, which is biased away from 0 near 0, so the lower ends of
+its intervals are no evidence of a gap. \emph{It limits} the nulls to the
+effects their intervals exclude. \emph{It does not limit} the intervals
+that exclude zero.
+
+\textbf{Headlines at their bars.} The gated listener's interval reaches
+inside its registered 300\,ms bar, and the freeze's reaches inside its
+registered 150\,ms bar. The listener's overlap cost per second lies just
+below its registered band. \emph{It limits} how far beyond its bar each
+result can be said to lie. \emph{It does not limit} the registered verdicts,
+which were scored on the point and the interval as registered.
+
+Each answer of Section~\ref{sec:what} holds on this device, on played-in
+audio and within the caveats above: no live claim rests on a run with a
+breach of the fence on record, no verdict rests on an off-policy score, and
+every replay kept despite a breach, and every scorer written after its data,
+is named as such.

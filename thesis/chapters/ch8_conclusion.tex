@@ -1,60 +1,103 @@
-% Chapter 8. Every number is a macro (generated/numbers.tex).
+% Chapter 8. Every measured value is a macro (generated/numbers.tex). Signs: a
+% TTFA difference is the treatment minus its baseline, so a negative difference
+% is a faster reply. Each section opens with the question it answers and closes
+% with the answer in one sentence.
 \chapter{Conclusion and Future Work}
 \label{ch:conclusion}
 
 \section{Conclusion}
+
+\emph{What did this thesis find?}
 
 A cascaded voice agent on a unified-memory edge device goes quiet for
 seconds after the user stops. This thesis measured what that silence is made
 of, priced the two ways of spending the listening window against each other,
 and built a rule that chooses between them.
 
-The recognizer's final decode is the largest stage of the silence.
-Speculating the reply, the
-field's usual remedy, attacks a small stage, costs \ThinkerOverlap{} whenever
-a draft overlaps the endpoint, and on spoken multi-step problems is rarely
-usable early enough to finish. Speculating the transcript attacks the largest
-stage. Its own overlap penalty can be removed by freezing the orphaned
-decode, and a feasibility gate keeps it off utterances too short to pay. With
-both, the listener cuts the median paired time to first audio on long
-utterances by \PthreeRed{} ($n=\PthreeN$ items; the interval's lower end lies
-below the registered 300\,ms bar) and abstains on short ones.
-A planner that reasons about when the user will stop does little better in
-simulation, \PlannerDP{} at the median at the gate's duty bound. On this device, the window belongs to
-the listener, and a simple rule is enough to give it.
+The largest part of the silence is the recognizer's. Its final decode is
+the largest stage of the wait on every set measured, and the language model's first token is a
+small one. Speculating the reply, the usual remedy, attacks that small
+stage. It costs \ThinkerOverlap{} whenever a draft overlaps the endpoint
+($n=\ThinkerOverlapN$ turns), and on spoken multi-step problems a draft is
+usable only near the end of the utterance, where it no longer fits.
+
+Speculating the transcript attacks the largest stage. It failed twice
+before it worked. Run on every turn, it did not make the reply faster, and on short queries
+it made it slower; killing its
+orphaned hypothesis and respawning the worker at every endpoint cost more
+than it saved. Freezing the
+orphan removed the overlap penalty at its source, and a feasibility gate
+kept the listener off utterances too short to pay. With both, the listener
+changes the median paired time to first audio on long utterances by
+\PthreeDiff{} ($n=\PthreeN$ items; negative is faster; the interval's end
+nearest zero lies inside the registered 300\,ms bar) and abstains on short
+ones at no detectable TTFA cost, \DevTTFADiff{} ($n=\DevTTFAN$ items). In simulation, a planner that reasons about
+when the user will stop changes the median paired TTFA against the gate by
+\PlannerDPDiff{} at the gate's duty bound ($n=\PlannerN$ items).
+
+A learned committer was to replace the agreement rule that decides what the
+listener commits. It met its prediction off-policy and failed it on its own
+stream. Its second design, v2, is falsified as registered. Beside that
+verdict, unregistered, v2's scored loop credits more correct words than
+LocalAgreement-2, a reading that is across streams, in-sample and informed,
+and not shown on one of three seeds.
+% v3 (the lookback, registered 2026-12-08, a766829) enters here once it is
+% scored.
+
+On this device the listening window belongs to the listener, and in
+simulation a simple gate is near the best way to spend it; whether a learned committer can do better than
+agreement is not yet shown inside a registered verdict.
 
 \section{Future work}
 
+\emph{What should be tried next, and what would each attempt test?}
+
 \begin{itemize}
 \item \textbf{An adaptive prior.} The gate stops early on utterances longer
-  than its prior. A prior conditioned on the speech heard so far might
-  capture what the planner's simulation finds there.
+  than its prior, and that is where the planner's simulated gain sits. A
+  prior conditioned on the speech heard so far might capture it, and would
+  remove the need to know the set's median in advance.
 \item \textbf{Other tasks.} The thinker's negative rests on questions coming
-  last. Tasks with early questions and long answers could reverse it, and the
-  allocator's rule would then admit drafts.
-\item \textbf{Other devices.} A GPU recognizer, a larger memory, or a
-  different huge-page policy would change the stage shares and the tax. The
-  method transfers; the numbers have to be re-measured.
-\item \textbf{The system huge-page policy.} Only per-process levers were tried
-  against the occupancy tax. A system-level policy change is untested.
+  last. Tasks with early questions and long answers could reverse it; the
+  allocator reads the measured usability curve, so on such a task its rule
+  would admit drafts where the curve clears the break-even.
+\item \textbf{Other devices.} A recognizer on the GPU, a larger memory or a
+  different huge-page policy would change the stage shares and the
+  occupancy tax. The method carries over; the numbers have to be measured
+  again.
+\item \textbf{The system huge-page policy.} Only per-process levers were
+  tried against the occupancy tax. A change to the system's policy is
+  untested.
 \item \textbf{Live speakers.} The measurements use speech played in at real
   time. More speakers and spontaneous speech would test how far the
-  endpointing and the gate carry.
+  endpointing, the gate and the committer carry.
 \item \textbf{A lookback for the learned committer (v3).} After a commit,
-  the next hypothesis decodes from the committed end, with no audio before
+  the next hypothesis decoded from the committed end, with no audio before
   it. On run~(2) its first word survived in \RunTwoSurvive{} of offers
-  after a commit, and on v2's scored loop the prefix still stopped at its
-  first word in \VtwoMech{} of them (Section~\ref{sec:committer}). The
-  hypothesis is that this cold start is the cause, and that giving the
-  decoder left context removes it. The rule: each hypothesis decodes from
-  $\max(0, e - \lambda)$, with $e$ the committed end and $\lambda = 1.0$\,s; words whose
-  centre lies before $e$ are discarded; the tail guard stays; everything
-  else is as in v2. A descriptive pilot comes first: v2's scored model at
-  $\tau = 0.54$ under the v2 and the v3 rule, on the same 20 held-out
-  test-clean files. If first-word survival and the stops do not move, v3
-  stops there; if they move, v3 is pre-registered and judged in closed loop
-  as v2 was. It has no result yet.
+  after a commit ($n=\RunTwoOffers$), and on v2's scored loop the prefix
+  still stopped at its first word in \VtwoMech{} of them (\VtwoMechStops{}
+  of \VtwoMechOffers; Section~\ref{sec:committer}). The
+  hypothesis is that this cold start is the cause, and that left context
+  removes it. The rule: each hypothesis decodes from $\max(0, e -
+  \lambda)$, with $e$ the committed end and $\lambda = 1.0$\,s; words whose
+  centre lies before $e$ are discarded; the prompt is the last 200
+  characters of the committed text before the decode start; when the first
+  new word starts within 1\,s of the committed end, the first new words that
+  repeat the last one to five committed words still inside the decoded
+  audio are dropped, as whisper\_streaming does
+  \cite{machacek2023whisperstreaming}; the tail guard stays, there is no
+  snapping, and everything else is as in v2. A descriptive
+  pilot on held-out read-speech files moved both measures in the expected
+  direction, and v3 was registered before its scored runs. It has no scored result yet.
+\item \textbf{The committer, out of sample and live.} The sealed 80
+  multi-step items have not been read. A committer that passes its verdict
+  in closed loop has still to be run live, where its commits would shorten
+  the final decode, and then tested on those items.
 \end{itemize}
+
+The next steps test the boundaries of each answer: a prior the gate does not
+have to be given, tasks and devices where the balance could differ, real
+speakers, and a committer judged out of sample and live.
 
 \section{Generative-AI use}
 \label{sec:genai-thesis}

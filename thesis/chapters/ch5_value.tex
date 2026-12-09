@@ -39,7 +39,8 @@ cost of a draft still running at the endpoint and $\sigma$ the time a
 usable draft saves. On this pipeline $p^\ast = \BreakEven$, a registered
 value with no interval. It was fixed when the probe was registered, from
 $\kappa$ and $\sigma$ measured on earlier arms, not from the probe's data.
-The overlap penalty of Chapter~\ref{ch:cost}, \ThinkerOverlap, is a later
+The overlap penalty of Chapter~\ref{ch:cost}, \ThinkerOverlap{}
+($n=\ThinkerOverlapN$ turns), is a later
 and different measurement, and $p^\ast$ was not recomputed from it.
 
 A draft pays only if its first chunk is the reply's own, and on this
@@ -123,8 +124,9 @@ $f^\ast$ is \Fstar{} ($n=\FstarN$ items, those in the interquartile range of
 duration), an interval that contains the prediction. That estimator was
 fixed after the first one failed, so the corrected figure is post hoc. It
 also counts partial transcripts that never landed. Counted as registered,
-from each partial's landing, most turns are censored and the estimate rests
-on few items; the notebook reports that figure beside this one.
+from each partial's landing, most turns are censored; the estimate then
+rests on few items and gives the same answer, and the notebook reports it
+beside this one.
 
 \textbf{Where the curves meet.} At $f^\ast$, greedy usability on the
 probe's curve, interpolated between its points at 0.75 and 0.9 and carrying
@@ -159,7 +161,7 @@ endpoint-anticipation model EPA (Section~\ref{sec:speculation}). Over
 development set, and \TriggerUnindexed{} further points with no utterance
 index, their areas under the curve are \TsemAUC{} and \EpaAUC. Neither is
 distinguishable from chance on this set, and the intervals are too wide to
-call either useless (Section~\ref{sec:methods-results}). The question stays
+call a trigger useless (Section~\ref{sec:methods-results}). The question stays
 open beyond ``not detectable''.
 
 Reading the triggers on the multi-step set was registered not to happen
@@ -178,14 +180,17 @@ the acoustic one cannot run in real time on this board.
 
 \textbf{Restarting drafts.} The first live design restarted the draft on
 every new partial transcript, on the development set, before the probe
-existed. It was meant to keep the draft current, so that the draft running
-at the endpoint started from the latest transcript. The drafts matched the final reply's first sentence in none of the
+existed. This was PredGen's design \cite{predgen2025}. We predicted it would
+be no faster than not speculating, because cancelling a draft is costly. It
+was slower, but cancelling was cheap: the cost was the drafts' decoding,
+which held the language model's one slot that the reply also needed. The
+prediction had rested on a measurement of the cancel that, it turned out,
+waited out the reply's whole generation. The drafts matched the final reply's first sentence in none of the
 turns where one existed (\PgFirst). Successive drafts shared few of their
 tokens: \PgSurvival{} of tokens, \PgSurvivalCI{} ($n=\PgSurvivalN$ turns).
 Restarting also made the TTFA worse than not speculating at all:
-\PgBlocked{} ($n=\PgBlockedN$ turns, in a blocked re-measurement). Each
-restart threw away the work of the one before it. The later design kept one
-draft running instead.
+\PgBlocked{} ($n=\PgBlockedN$ turns, in a blocked re-measurement). The
+later design kept one draft running instead.
 
 \textbf{Continuing drafts.} In the last comparison, a continuing draft was
 interleaved with the reactive pipeline on the multi-step problems. Each
@@ -198,8 +203,8 @@ scorer was written after the run.
 
 Live, restarting drafts never matched the reply's first sentence and made
 the reply slower, and a continuing draft had none of its tokens accepted at
-the median and moved the TTFA by an amount its interval cannot tell from
-zero, while costing energy on every turn.
+the median and moved the TTFA by an amount whose interval includes small gains and
+small losses alike, while costing energy on every turn.
 
 \section{Summary}
 
