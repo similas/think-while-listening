@@ -22177,3 +22177,70 @@ without --lookback, --prompt and --dedup). NEXT: A3's freeze-lift entry
 (the dedup dropped), then its smoke and run.
 
 Reviewed before commit (round 206: 17 findings, no MUST; its SHOULDs resolved, and 4 of its NITs; the others, on wording, open).
+
+## 2026-12-10 — THE FREEZE LIFTED FOR V3 ATTRIBUTION LOOP A3 (M'(2) seed 0 at 0.52, the 574 selection files, the dedup dropped), by Ali's 5 (b) and GO of 14:26:16; its snapshots and its board. Before its launch
+
+Ali's 5 (b) of "2026-12-10 — DECISIONS on e3d830c (Ali)" lifts the
+freeze for each attribution run, recorded before each launch; Ali's GO
+of 14:26:16 (quoted in "V3 ATTRIBUTION LOOP A1 DONE") runs A2 and A3
+without a check-in. This entry covers A3, its smoke and its run.
+- IN SEQUENCE: the REGISTRATION (6761283), its AMENDMENT (97ccf95), the
+  code (118c957), the lift for the reproduction smoke and A1 (cc9615f),
+  A1's results entry (09413eb), the lift for A2 (dfa0328) and A2's
+  results entry (6cd69fa) precede this entry. The reproduction smoke
+  REPRODUCED on cc9615f, whose src/ is 118c957's; A1 and A2 ended with
+  no STOP.
+- NO CHANGE UNDER src/ UNTIL A3 HAS RUN (the amendment), as in the lifts
+  for A1 and A2.
+- A3: step2_closed_loop.py --v3 --drop dedup, with verdict loop 1's
+  other arguments (as for A1: --models results/raw/step2/v3_m2 --config
+  L15_R600_text --seed 0 --tau 0.52, the anchors, tau and train logs as
+  there, the model file
+  results/raw/step2/v3_m2/models/L15_R600_text_s0.txt). The rule: v3's
+  lookback of 1.0 s and its cut of the prompt at the decode start,
+  without the dedup (up to 0 words). The smoke (--limit 3) writes
+  results/raw/step2/v3_attr_dedup_smoke/, never scored; the full run
+  writes results/raw/step2/v3_attr_dedup/ (its log
+  results/raw/run_logs/v3_attr_dedup_full/closed_loop.log). None of
+  these exists now (by script).
+- THE SNAPSHOTS (results/raw/script_snapshots/, gitignored; sha256 by
+  script): v3_attr_dedup_launch.sh b1c6cddec6ea5fc8; v3_attr_dedup.sh
+  ec6a165da771d8e8. The driver is verdict loop 1's (v3_loop_s0.sh) with
+  its names, its header comment and "--drop dedup" changed; the launcher
+  is verdict loop 1's with its names and header comment changed (lines
+  changed against verdict loop 1's, by script: the driver 9, the
+  launcher 7). The fence check is v3_attr_fence.sh, as for A1 and A2
+  (sha256 9ec38d40f021a3f1).
+- NO CAP. HH:MM = the launch plus 44 min, as for verdict loop 1 (its
+  lift entry's arithmetic), whose lookback A3 keeps; A2 ran 574 files in
+  2538 s (its DONE line). The smoke: the launch plus 1 min. The wakeups:
+  the first at HH:MM, then every 10 min.
+- THE READS (A1's DEPARTURES; A2's entry found none by script, its
+  early-asked wakeups noted): each wakeup's first act is the unit's
+  systemctl --user show -p LoadState -p ActiveState alone, with a clock
+  read (date) for the next delay under the simulated-clock carve-out
+  (the run skill's v3 section), the fence check only after it reads the
+  unit ended; each "running until HH:MM" message states the unit and the
+  lift's HH:MM and makes no claim about what does not run (the run
+  skill's reading (6)); every turn during a run, a reply to Ali
+  included, ends by scheduling the next due act again. The wakeup tool
+  may set a read later than asked, on a whole minute (A1's THE WAKEUPS);
+  the read is then at the tool's time, recorded. Nothing of mine runs
+  beside A3: no reviewer round, draft or read until its unit has exited
+  (the run skill: every read, check and draft before the launch).
+- THE BUILD: this entry's commit. Its src/ is the code commit's
+  (118c957; git diff --quiet over src/, by script), as are the
+  reproduction smoke's, A1's and A2's; make check green at it (the gate
+  before this commit).
+THE BOARD, as for A1: twl-llama stopped and no llama-server process;
+swapoff -a and swapon -a; zram off; fwupd masked; the run lock free;
+spotifyd up; tj below 65 C; the tree clean at the launch build. The
+smoke, then the full loop, is launched as a unit with its one message
+"running until HH:MM", the after-run checks between them, and the
+routine again before each launch. The simulated-clock carve-out
+(f087ed4's entry and the rulings of 14:41) is used beside A3 only for
+the reads' clock reads. AFTER A3: the fence check, the unmask, a results
+entry, the reviewer, a commit; then the relabel-3 edits under src/ and
+make results (the amendment), then the scoring.
+
+Reviewed before commit (round 206: its findings on this entry, the two typed values, resolved by script).
