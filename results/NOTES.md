@@ -20471,3 +20471,199 @@ against the launch build, the reviewer, a commit; then the scoring of the
 three loops.
 
 Reviewed before commit (round 188: 3 findings, 3 resolved; its seed-1 form, round 186: 7 findings, 7 resolved).
+
+## 2026-12-09 — V3 VERDICT LOOP 3 DONE: M'(2) seed 2 at 0.51 under the v3 rule, the 574 selection files in 2558 s; every turn passed the v3 rule's check and its registered checks passed; 52 pages swapped out in the run, none in its smoke, reported; nothing of mine ran beside either but the read's scheduling; both reads came on their wakeups. Scored with the other two loops
+
+Under Ali's standing GO, by 3e52bc3's entry (THE FREEZE LIFTED FOR THE THIRD
+V3 VERDICT LOOP), on the clean build 3e52bc3 (make check green at its
+commit; its output's last line, scratchpad/v3/r4/check_e11s2.txt, copied by
+script: "633 passed, 22 skipped, 1 warning in 33.42s"); src/ unchanged since
+c2f0d30, relabel 3's build (git diff c2f0d30..3e52bc3 -- src, empty, by
+script).
+- THE BOARD, the box routine run by me before each launch
+  (scratchpad/v3/r4/board_s2_smoke.txt and board_s2_full.txt, checked by
+  script): twl-llama not running, no llama-server process; swapoff -a and
+  swapon -a, each exit 0; /proc/swaps 0 used, only /swapfile, zram off;
+  fwupd masked (exit 0), fwupd inactive; the run lock free; spotifyd active;
+  tj 59.7 C (18:54:37) and 59.0 C (18:57:14); the tree clean at 3e52bc3; no
+  output of the loop before the smoke, and only the smoke's before the full
+  run. Between the smoke's checks and the full launch, fwupd unmasked (exit
+  0, 18:57:14) and the routine run again, as the run skill orders.
+- THE SMOKE (unit twl-v3-loop-s2-smoke, started 18:54:42, the clock read
+  just before systemd-run 18:54:42; ARMED 2026-12-09T18:54:43-05:00; output
+  results/raw/step2/v3_loop_s2_smoke/, never scored). Its one message,
+  beginning "Loop s2's smoke is running until 18:56." (with its summary;
+  18:54:55, the session's record, copied by script); its eight VALIDITY
+  lines, the RULE line and the SMOKE line, no STOP line; copied by script:
+    SMOKE: the first 3 files only; the scorer refuses this run
+    DONE: 3 files in 11 s; tj max 60.2 C, now 59.9 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +0; results/raw/step2/v3_loop_s2_smoke/closed_loop.jsonl
+  Its header (by script): v3 true, v2 false, snap false, tau 0.51, limit 3,
+  3 files, the rule {lookback 1.0 s, the prompt before the decode start,
+  dedup up to 5}, the model file L15_R600_text_s2.txt (sha256
+  81b4545bb3755156..., recomputed equal), the tau log and train log as the
+  full run's, build 3e52bc3; the jsonl 4 lines. Its fence
+  (scratchpad/v3/r4/fence_s2_smoke.txt, checked by script), the window
+  18:54:42 to 18:55:00: only the run's own output and logs and the run lock
+  changed; .git only the directory; nothing in the scratchpad; the kernel
+  and system journals empty; the user journal {'systemd init.scope': 1,
+  'sudo twl-v3-loop-s2-smoke.service': 3} (the unit's start and its driver's
+  sudo lines); after the window, only the run's launch.log, watchdog.json,
+  watchdog.log, and the system journal empty; ps for its process group 0.
+- THE FULL RUN (unit twl-v3-loop-s2-full), started 18:58:46, the clock read
+  just before systemd-run 18:58:46, ARMED 2026-12-09T18:58:47-05:00; its one
+  message, whose first line reads "Loop 3 (seed 2) passed its smoke run, and
+  its full run is now going: loop s2 is running until 19:43." (its bold
+  marks removed; 18:59:19, the session's record, copied by script). The
+  smoke read's prompt set the message as "Loop s2 is running until HH:MM.",
+  with the summary (copied by script); the message carried that sentence, in
+  lower case, at the end of its first line, after a clause on the smoke, and
+  2 report sections ("Smoke run (read at 18:57)", "Full run (launched
+  18:58:46)") before its summary; a difference of form, recorded. 3e52bc3's
+  "the full loop with one message, "running until HH:MM"" held (by script),
+  and nothing of mine followed the message until the read's firing at
+  19:43:00. Copied by script:
+    BOARD start: tj 58.9 C; swap used 0 MB; NV Power Mode: MAXN_SUPER / 2; clocks not pinned; the replay's clock is simulated, so wall time, clocks and swap enter no number
+    RULE v3: lookback 1.0 s; prompt before the decode start True; dedup up to 5 words; tail guard 0.3 s; tau 0.51
+    DONE: 574 files in 2558 s; tj max 64.8 C, now 64.7 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +52; results/raw/step2/v3_loop_s2/closed_loop.jsonl
+    [2026-12-09T19:41:31-0500] watchdog: guarded pid 1342420 exited; peak tj 65.5 C over 1281 samples
+    watchdog exit 0 2026-12-09T19:41:32-05:00
+    2026-12-09T18:58:46-0500 [host] systemd[1243]: Started /bin/bash -c exec bash results/raw/script_snapshots/v3_loop_s2_launch.sh full >> results/raw/run_logs/v3_loop_s2_full/launch.log 2>&1 < /dev/null.
+    2026-12-09T19:41:32-0500 [host] systemd[1243]: twl-v3-loop-s2-full.service: Consumed 1h 55min 40.154s CPU time.
+  Its eight VALIDITY lines all passed before the first decode (sha256,
+  lineage, configuration, tau, model choice, replay, model, corpus); no STOP
+  line from the loop, so check_turn passed on every turn as it was decoded;
+  no SMOKE line. driver.log ends with "=== done 2026-12-09T19:41:30-05:00
+  ===", and no monitor STOP line followed it. No cap (3e52bc3's entry); the
+  watchdog's exit fell before HH:MM (19:43); from the guarding line to the
+  exit 2566 s (ARITHMETIC), against the 2624 s HH:MM was set from (3e52bc3's
+  entry, by script).
+- OUTPUT: results/raw/step2/v3_loop_s2/closed_loop.jsonl (sha256
+  13cf157a0cef4ef1..., by script), 575 lines, a header and 574 file records;
+  its header (by script) v3 true, v2 false, snap false, tau 0.51, limit 0,
+  574 files, no segment rule, no reproduction, the rule as above, the model
+  file L15_R600_text_s2.txt (sha256 81b4545bb3755156..., recomputed equal),
+  the tau log 20261209_v3_tau3, the train log 20261209_v3_fit2, build
+  3e52bc3, and seed 2 in its recorded arguments; closed_loop.log, the --log
+  copy, ends with the DONE line.
+- SWAP. The progress lines where the driver's counts moved, copied by
+  script. In brackets, by script: the line's wall time (the driver's clock
+  started at 18:58:52, its "=== done" line's time less its DONE seconds,
+  ARITHMETIC, to within a second), the step out and in, and the system
+  journal's lines (time and identifier) since the previous progress line; in
+  the same interval, the user journal, the editor's logs and the session's
+  and subagents' records hold none (by script):
+    475/574 files in 2044 s; tj 64.5 C (max 64.8); swap traffic pswpin +0, pswpout +48
+      [19:32:56, out +48, in +0; since 19:30:43: no line]
+    500/574 files in 2202 s; tj 64.6 C (max 64.8); swap traffic pswpin +0, pswpout +52
+      [19:35:34, out +4, in +0; since 19:32:56: 19:33:03 wpa_supplicant;
+        19:33:44 anacron (2 lines); 19:33:44 systemd (2 lines)]
+  52 pages out and 0 in by the driver's count. /proc/swaps read 256 kB used
+  at 19:43:06, after the window (fence_s2_full.txt): 64 pages of 4096 bytes,
+  12 more than the driver counted out (both ARITHMETIC). The smoke: 0 out
+  and 0 in by its DONE line; /proc/swaps 0 kB after it (0 pages,
+  ARITHMETIC). The difference is not explained, as relabel 2's 98, relabel
+  3's 170, loop 1's 50 and loop 2's 81 were not (their entries, by script);
+  the cause of no step is identified. The BOARD line above holds: the
+  replay's clock is simulated, so swap enters no number.
+- THE WAKEUPS (the session's record, by script). The smoke's read: scheduled
+  at 18:54:52 with 70 s; the tool gave "18:57:00 (in 128s)"; it fired at
+  18:57:00, and the clock read 18:57:01. The full run's read: scheduled at
+  18:58:59 with 2634 s; the tool gave "19:43:00 (in 2641s)"; it fired at
+  19:43:00; the clock read 19:43:02; the unit, read at 19:43:03, had ended
+  (ActiveState inactive, Result success). Each time the tool set a time
+  later than asked, on a whole minute (ARITHMETIC). The harness version was
+  2.1.340 throughout. In the editor's logs, the two windows hold 8 lines,
+  all in the second extension host's log of the session's harness (not
+  quoted: it names the vendor), classified by script: 4 dispatch lines for
+  Bash; 4 dispatch lines for ScheduleWakeup; no line for either message; the
+  last at 18:58:59, the dispatch of the full run's read scheduling; from
+  then until the read's firing, no line in any of the editor's logs. Ali
+  sent no message between the smoke's launch and the read. The chain held:
+  each turn ended by scheduling the next due act, the reading of relabel 3's
+  entry (THE WAKEUPS).
+- WHAT RAN BESIDE THE RUNS (the session's and the subagents' records and the
+  editor's logs, by script). In the smoke's window (18:54:42 to 18:55:00)
+  and the full run's (18:58:46 to 19:41:32): of mine, besides each launch
+  command (its clock read before systemd-run), one ScheduleWakeup each (the
+  read's, 18:54:52 and 18:58:59) and each one message; from that message to
+  the read's firing, no act; no act of a subagent; no message of Ali's; in
+  the editor's logs, only the harness's lines for those acts (THE WAKEUPS).
+  Between the two units (18:55:00 to 18:58:46), no unit running: the smoke's
+  read, fired at 18:57:00, then, in order, the clock read (18:57:01); the
+  smoke's fence and the reading of its output (18:57:05); a second reading,
+  by grep, of that output and of the smoke's driver_py.log (18:57:10);
+  fwupd's unmask and the routine (18:57:14); the harness's compaction of the
+  session's context, not an act of mine (18:57:15 to 18:58:29, its model
+  call in the subagents' model-calls record); a read of the session's own
+  record (python3 -I, read-only), for loop s1's full-read prompt and this
+  read's own, for step 3 of the smoke read's prompt (18:58:35); then the
+  launch. The record's read is not in the run skill's list; it fell between
+  the units, before the launch, where the skill orders "every read, check
+  and draft is done before the launch" and its reading (1) runs make check,
+  which runs python, "at the next window between units" (both by script); it
+  wrote nothing (its command, checked by script, opens the record for
+  reading and prints).
+- CLASSIFIED: nothing beside either run but the wakeup's scheduling and the
+  one message, as the run skill orders (the reading of relabel 3's entry, by
+  script: "Between the launch and the "running until" message nothing runs
+  but the wakeup's scheduling").
+- AFTER-RUN CHECKS, from 19:43:02
+  (results/raw/script_snapshots/v3_loop_fence.sh, run from its snapshot at
+  18:57:05 and 19:43:06, each printing its sha256 1f5fbdc97a01010d..., as
+  3e52bc3's entry records; its outputs scratchpad/v3/r4/fence_s2_smoke.txt
+  and fence_s2_full.txt, checked by script; the journal's facts by script).
+  THE FENCE over 18:58:46 to 19:41:32: only the run's own output, logs and
+  lock changed; inside .git only the directory, its time 18:58:50 as the
+  fence read it before any git call (the smoke's 18:54:45), by inference the
+  loop's own git describe --dirty at its start (step2_closed_loop.py's build
+  line, before its BOARD line, without --no-optional-locks): .git's time
+  18:58:50.10 falls after the driver's header line (18:58:48) and in the
+  second of the loop's BOARD sudo line (18:58:50), by script, as the
+  relabels' entries read theirs ("consistent with the relabel's git describe
+  --dirty (step2_relabel.py) beside its BOARD lines' sudo calls", by
+  script); a describe with --dirty can take and drop index.lock, which moves
+  the directory's time and leaves the index as it was. The driver's git
+  rev-parse and git status --porcelain (v2's, without the flag) ran before
+  its header line. .git/index 18:54:34, 3e52bc3's commit (18:54:34), before
+  both windows; after the window, only the run's launch.log, watchdog.json,
+  written at its exit; nothing in the scratchpad in the window; the kernel
+  journal empty; the user journal {'systemd init.scope': 1, 'sudo
+  twl-v3-loop-s2-full.service': 3} (the unit's start and its driver's sudo
+  lines); the system journal by identifier {'systemd': 8, 'CRON': 6,
+  'wpa_supplicant': 1, 'anacron': 2}: the hourly cron at 19:17, the anacron
+  check at 19:30 and anacron's run at 19:33:44, "Normal exit (0 jobs run)",
+  with systemd's 2 lines for it; update-notifier-download.service ("Download
+  data for packages that failed at package install time"), systemd's 3 lines
+  at 19:14:44; systemd-tmpfiles-clean.service ("Cleanup of Temporary
+  Directories"), systemd's 3 lines at 19:25:20; 1 wpa_supplicant group
+  rekeying (19:33:03); no tailscaled line; no fwupd line (the mask held);
+  after the window, until the checks, the system journal {}. ps for the
+  driver's process group: 0 processes. results/raw/llama-server.log
+  unchanged since 2026-12-04. fwupd unmasked at 19:43:28, exit 0 (the
+  session's record).
+
+CORRECTION to 3d982d0's (loop 1), f8cb488's (loop 2) and 3e52bc3's entries
+(round 189): their inference on .git's directory time at a loop's start
+("its time by inference the driver's git calls at its start (16:54:26)"; "by
+inference the driver's git calls at its start (17:59:17: its git rev-parse
+and git status --porcelain"; "so .git's directory time may change at the
+driver's start, as in loop s1 (f8cb488)"; by script) names the wrong git
+call. The driver's git rev-parse and git status --porcelain run before its
+header line; in every unit whose fence recorded .git's time before its own
+git calls, that time falls after the header line and in the second of the
+loop's BOARD sudo line, where the loop's own git describe --dirty runs (by
+script, .git's times truncated to the hundredth: loop 2's smoke, header
+17:56:43, .git 17:56:45.21, sudo 17:56:45; loop 2's full, header 17:59:17,
+.git 17:59:19.23, sudo 17:59:19; loop 3's smoke, header 18:54:44, .git
+18:54:45.63, sudo 18:54:45; loop 3's full, header 18:58:48, .git
+18:58:50.10, sudo 18:58:50). Loop 1's fence recorded no .git time before its
+own git calls, so its units are not timed. The mechanism is the relabels'
+entries' (above). Nothing else in those entries changes.
+
+IN SEQUENCE (3e52bc3): none of its conditions arose: no STOP, no void, the
+smoke passed, the run ended at 19:41:32, before HH:MM (19:43). NEXT: the
+scoring of the three. The loop is not scored alone: the scorer takes the
+three loops at once, and the scored loop is the one whose g_cl is the median
+of the three (a766829).
+
+Reviewed before commit (round 189: 3 findings, 3 resolved).
