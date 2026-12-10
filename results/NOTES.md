@@ -20667,3 +20667,169 @@ three loops at once, and the scored loop is the one whose g_cl is the median
 of the three (a766829).
 
 Reviewed before commit (round 189: 3 findings, 3 resolved).
+
+## 2026-12-09 — V3 SCORED: HOLDS (the median loop's g_cl 0.5861 [0.5410, 0.6289], entirely above 0.5), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 reached; lag and calibration MET; the convergence NOT FALSIFIED, at or below 0.05, |gap(1)| above |gap(2)| not shown, pending Ali's ruling on relabel 3
+
+The two scoring steps the registration names ("2026-12-08 —
+PRE-REGISTRATION: v3, the lookback, judged in closed loop ...", its THE
+CODE: "the verdict scorer for v3" and "the convergence scorer for v3"), run
+after the third loop's results entry, on its clean build 8dbb140 (make check
+green at its commit, its output's last line copied by script: "633 passed,
+22 skipped, 1 warning in 33.51s"; git status empty before each, the
+session's record), in ~/.venvs/twl-learn with PYTHONPATH=src, each log's
+first line recording its arguments and the build (by script). Each ran in
+the foreground of my shell, as an offline script that reads recorded files
+(the registration's RUNS: "The fits, tau choices and scorings read recorded
+files"; the run skill is "Never for offline scripts that only read existing
+logs"), where v2's two ran as user units (02cc328's entry): a difference of
+procedure, recorded. Beside them, from the first command to the second's
+result, one act of mine, the read of the first's output, and no act of a
+subagent (the session's and the subagents' records, by script). The three
+loops' outputs as their results entries recorded them (sha256 by script,
+equal now): 84fb5987890617f6... (3d982d0), abe6f79683987795... (f8cb488) and
+13cf157a0cef4ef1... (8dbb140). n = 574 selection files and 15220 scored
+final words for every loop (the LOOP lines).
+- THE VERDICT (step2_v2_score.py --v3; 20:06:39 to 20:07:23, the session's
+  record; 0m44.132s of wall time by the shell's time, exit 0; log
+  results/raw/run_logs/20261209_v3_score/score.log, sha256
+  b7c3365097c59011...; stdout.log holds its lines but the first, and the
+  shell's "exit 0"; all by script). VALIDITY, all six passed: M'(2)'s
+  lineage and its CHOSEN CONFIG; each loop clean, v3, guarded (tail guard
+  0.3 s), its tau as 20261209_v3_tau3 chose it on S'(2), every turn
+  following the v3 rule (check_turn); the anchors log's totals, guarded and
+  unguarded, LA-2's false-commit rate 0.0458. THE THREE LOOPS and the
+  verdict, copied by script:
+    LOOP L15_R600_text_s0 (tau 0.52): g_cl = 0.5861 [0.5410, 0.6289] (model 9723 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0437 [0.0387, 0.0488] (10167 commits)
+    LOOP L15_R600_text_s1 (tau 0.51): g_cl = 0.5682 [0.5183, 0.6160] (model 9631 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0444 [0.0392, 0.0499] (10079 commits)
+    LOOP L15_R600_text_s2 (tau 0.51): g_cl = 0.5963 [0.5480, 0.6397] (model 9775 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0444 [0.0393, 0.0497] (10229 commits)
+    VERDICT (v3, the v3 PRE-REGISTRATION; the median of three seeds' g_cl, E (a): L15_R600_text_s0): g_cl = 0.5861 [0.5410, 0.6289] -> HOLDS
+    PRECISION BAR (carried from d8797b2): the scored loop's false-commit rate 0.0437 [0.0387, 0.0488] does not lie entirely above LA-2's 0.0458 (step 1's stream); the bar is met
+  The scored loop is seed 0's at 0.52, its g_cl the median of the three (E
+  (a); Ali: "Median loop by g_cl, as registered", by script); its CI lies
+  entirely above 0.5, so HOLDS; its false-commit CI does not lie entirely
+  above 0.0458, so the bar is met.
+- BESIDE THE VERDICT, no verdict of their own. Each seed's CI lies entirely
+  above 0.5 (their lower ends 0.5410, 0.5183, 0.5480; by script). The CIs
+  are 0.0879, 0.0977 and 0.0917 wide (ARITHMETIC), against about 0.16 for
+  v2's (the registration's POWER); as POWER says, "The CI covers files only,
+  not the training seed (the three loops show its range), the rounds or
+  tau's choice." Across runs, builds and rules, not paired and DESCRIPTIVE:
+  v2's scored loop read "g_cl = 0.1083 [0.0263, 0.1881] -> FALSIFIED"
+  (02cc328). Each seed's off-policy numbers at its tau on S'(2)'s 271
+  held-out test-clean files, from the tau choice (20261209_v3_tau3/tau.log),
+  copied by script:
+    TAU L15_R600_text_s0: tau 0.52; correct-committed 0.5686 [0.5331, 0.6022]; false-commit rate 0.0460 [0.0371, 0.0553] (3214 commits); THE LIMIT 0.0473; 271 files
+    TAU L15_R600_text_s1: tau 0.51; correct-committed 0.5734 [0.5395, 0.6050]; false-commit rate 0.0471 [0.0384, 0.0562] (3245 commits); THE LIMIT 0.0473; 271 files
+    TAU L15_R600_text_s2: tau 0.51; correct-committed 0.5718 [0.5365, 0.6046]; false-commit rate 0.0470 [0.0380, 0.0561] (3235 commits); THE LIMIT 0.0473; 271 files
+  One verdict on the v3 rule as a whole (λ, the prompt and the dedup
+  together), with the tail guard and two on-policy rounds; which part did
+  what is not shown (the registration's WHAT V3 CAN AND CANNOT SHOW).
+- THE MECHANISM, on the scored loop, copied by script:
+    MECHANISM (Ali's; C (b)): after a commit, 146 of 1555 offers stop at the first word (P-stop or guard first): 0.0939 [0.0750, 0.1129] -> NOT FALSIFIED; the point at or below 0.30 (the predicted fall reached)
+    MECHANISM BESIDE: P-stop only 146 = 0.0939 [0.0750, 0.1129] (comparable with run (2)'s 0.5714); guard-emptied only 0 = 0.0000
+  146 of 1555 offers after a commit, against v2's scored loop's "560 of 1558
+  offers stop at the first word (P-stop or guard first): 0.3594 [0.3225,
+  0.3963]" (02cc328; across runs and rules, DESCRIPTIVE). F (a) does not
+  apply: it reads HOLDS or MEETS beside a mechanism point above 0.30 ("F
+  (a): HOLDS or MEETS with the mechanism's point above 0.30 says the gain
+  came from somewhere else.", by script), and the point is 0.0939. No offer
+  was emptied by the guard alone.
+- THE SECONDARIES, on the scored loop, copied by script:
+    SECONDARY LAG: 6282 words both credit; median +2.454 s [+2.451, +2.461] earlier than LA-2 -> MET (MET if the CI lies entirely above 1.0 s)
+    SECONDARY CALIBRATION: ECE 0.0235 [0.0197, 0.0282] over 16347 words -> MET (MET if the CI lies entirely at or below 0.05); base rate 0.8881; Brier model 0.0701, constant predictor 0.0994
+- THE UNGUARDED SENSITIVITY (the registration's; Ali: "reported beside, as
+  registered"), off-policy on step 1's stream of the 574 files, with no
+  verdict, copied by script:
+    UNGUARDED (sensitivity), at the scored loop's tau 0.52: off-policy on step 1's stream of the 574 files, L15_R600_text_s0 eligible by centre: g = 0.6562 [0.6209, 0.6890] -> sensitivity, no verdict; model correct-committed 10089, LA-2 6726, oracle 11851 (unguarded), of 15220 words; model commits 10577, false-commit rate 0.0464
+    UNGUARDED (sensitivity), tau re-chosen on the 574 at LA-2's unguarded limit 0.0468 (step 2's rule, in-sample): tau 0.52: off-policy on step 1's stream of the 574 files, L15_R600_text_s0 eligible by centre: g = 0.6562 [0.6209, 0.6890] -> sensitivity, no verdict; model correct-committed 10089, LA-2 6726, oracle 11851 (unguarded), of 15220 words; model commits 10577, false-commit rate 0.0464
+    GUARDED (beside), at the scored loop's tau 0.52: off-policy on step 1's stream of the 574 files, L15_R600_text_s0 eligible by centre: g = 0.6579 [0.6224, 0.6909] -> sensitivity, no verdict; model correct-committed 10091, LA-2 6718, oracle 11845 (guarded), of 15220 words; model commits 10498, false-commit rate 0.0391
+  Off-policy on another stream, so it is not g_cl and is not read against
+  it, nor against step 2's g (the registration). The tau re-chosen on the
+  574 at LA-2's unguarded limit is the scored loop's own, 0.52.
+- THE P AND STOP RECORDS (Ali's STEP 4: "the P and stop records read as
+  registered", by script). The registration reads them in three places, all
+  above, by script: the per-hypothesis check ("the recorded stop is the
+  P-prefix's from the recorded P", check_turn; VALIDITY, every turn of the
+  three loops), the mechanism on the stop records ("C (b): a stop at the
+  first word is a P-stop at the first scored word or the tail guard's cut at
+  or before it;"; carried from v2's C (b), "the P-stop-only share is printed
+  beside") and the calibration ("CALIBRATION: ECE ≤ 0.05 from the loop's
+  recorded P"). v2's registration had no other reading (its check: "the
+  recorded stop equals the P-prefix's from the recorded P (twl.step2_stops'
+  check)"); step 2's stop reading ("2026-11-30 — STEP 2, THE STOP READING
+  (descriptive)") was descriptive, in its own entry, and neither v2 nor v3
+  carries it.
+- THE CONVERGENCE (step2_v2_convergence.py --v3; 20:07:32 to 20:07:57, the
+  session's record; 0m24.608s of wall time, exit 0; log
+  results/raw/run_logs/20261209_v3_convergence/convergence.log, sha256
+  19a5f503fb158985...; by script). Its lines, copied by script:
+    GAP M'(0) (L15_R600_text_s1, tau 0.53; off-policy on results/raw/commit_labels/v2_s3/librispeech-test-clean.onpolicy, closed loop results/raw/commit_labels/v3_s1): off-policy 0.4542 [0.4151, 0.4922]; closed-loop 0.5690 [0.5317, 0.6033]; gap -0.1148 [-0.1566, -0.0748]; |gap| 0.1148 [0.0748, 0.1566] (271 files, 5392 words; beside, descriptive)
+    GAP M'(1) (L15_R600_text_s0, tau 0.51; off-policy on results/raw/commit_labels/v3_s1/librispeech-test-clean.onpolicy, closed loop results/raw/commit_labels/v3_s2): off-policy 0.5729 [0.5383, 0.6058]; closed-loop 0.5721 [0.5373, 0.6049]; gap +0.0007 [-0.0015, +0.0039]; |gap| 0.0007 [0.0000, 0.0039] (271 files, 5392 words)
+    GAP M'(2) (L15_R600_text_s0, tau 0.52; off-policy on results/raw/commit_labels/v3_s2/librispeech-test-clean.onpolicy, closed loop results/raw/commit_labels/v3_s3): off-policy 0.5686 [0.5331, 0.6022]; closed-loop 0.5707 [0.5355, 0.6038]; gap -0.0020 [-0.0100, +0.0060]; |gap| 0.0020 [0.0002, 0.0101] (271 files, 5392 words)
+    READING (convergence, on |gap|: the v3 PRE-REGISTRATION): |gap(2)| 0.0020, CI lower end 0.0002 -> NOT FALSIFIED; the point at or below 0.05 (the predicted value reached); |gap(1)| > |gap(2)|: no (0.0007, 0.0020)
+    BESIDE (the signed gap, descriptive): gap(2) -0.0020, CI lower end -0.0100; gap(1) > gap(2): yes (+0.0007, -0.0020)
+  |gap(2)| is within the predicted 0.05. |gap(1)| > |gap(2)| is not shown:
+  the points are 0.0007 and 0.0020, their CIs overlapping (by script). Near
+  0, |gap| is biased away from 0 (the registration's POWER): both signed
+  gaps' CIs include 0 ([-0.0015, +0.0039] and [-0.0100, +0.0060]), so the
+  |gap| CIs' lower ends are no evidence of a gap. M'(0)'s gap, beside and
+  descriptive, sets v2's stream S(3) against the first v3 stream S'(1):
+  |gap| 0.1148 [0.0748, 0.1566], its closed loop above its off-policy side.
+  gap(2) rests on S'(3), relabel 3's stream ("B (b): the last relabel runs
+  the last model, for the convergence only;" by script), and so the reading
+  rests on Ali's ruling on relabel 3 (THE BREACHES, below).
+- THE BREACHES, AND THE SCORE SKILL'S RULES. Relabel 1's placeholder wakeup
+  hop is not a breach (Ali: "Noted; the wakeup lines are not a breach —
+  don't record them as one."; f087ed4's entry reclassifies it; by script).
+  The lesser breaches Ali ruled are relabel 2's: my python3 call, refused
+  before it ran (iii), and my polls of the unit, the tail of its logs and
+  the scratchpad reads (iv). Relabel 3's python3 call at 13:43:37, 5 s after
+  its launch, which ran, is still with Ali ("STILL OPEN, put to Ali in the
+  entry above: my python3 call at 13:43:37, 5 s after relabel 3's launch,
+  which ran", by script). The score skill, by script: "A change to code or
+  config, or a process, under a running arm voids that run"; for a lesser
+  breach, "THE HEADLINE IS THE FENCE-COMPLIANT FIGURE, with the affected
+  repetition dropped"; and "State the direction the breach could have pushed
+  the estimate." THE DIRECTION: (iii) ran nothing. (iv) and the 13:43:37
+  call ran beside simulated-clock runs, whose records no wall-time load can
+  move (each relabel's BOARD line, by script: "the replay's clock is
+  simulated, so wall time, clocks and swap enter no number"); this is the
+  argument Ali's ruling (ii) accepted for the offset replay ("that load
+  moves its wall time, not its output", by script), stated as an argument,
+  not a measurement. THE VERDICT, the mechanism and the secondaries rest on
+  the three loops, which carry no breach, and on the lineage through S'(2),
+  whose relabel 2's lesser breaches Ali ruled; relabel 2 is a link of that
+  lineage, not a repetition of an arm, so it has no repetition to drop (as
+  relabel 1's entry read its own case, "no number affected; no repetition to
+  drop", by script). THE CONVERGENCE rests on relabel 3, whose stream is
+  gap(2)'s closed-loop side only ("B (b): the last relabel runs the last
+  model, for the convergence only;"): under the skill's default for a
+  process under a running arm there is no gap(2), and under a lesser breach
+  there is no fence-compliant gap(2), so the reading stands as the headline
+  only on Ali's ruling; it is marked pending that ruling here and in the
+  ledger.
+- THE LEDGER, filled in this commit (src/scripts/paper_ledger.json): four v3
+  rows, as v2's: v3 HOLDS, the precision bar met; v3 mechanism NOT
+  FALSIFIED, the fall reached; v3 convergence NOT FALSIFIED, at or below
+  0.05, |gap(1)| above |gap(2)| not shown, pending Ali's ruling on relabel
+  3; v3 (lag, calibration) both MET. Each row's scored field is this
+  heading. The paper's tables and claims are not yet regenerated; they come
+  next, in their own commit.
+- THE RUN SKILL, in this commit: its fence-check bullet "(the driver's start
+  touches it)" now names the run's own git describe --dirty at its start,
+  the loop's or the relabel's, after the CORRECTION in 8dbb140's entry
+  (round 190).
+- SCOPE, the registration's: in-sample on the 574, informed by every earlier
+  look; the lookback was chosen from v2's records and the pilot looked at 20
+  held-out test-clean files under it; the comparators across streams; the
+  out-of-sample test remains the sealed 80. The project's rule of three
+  runs: the three loops are three seeds of one round-2 fit, not three
+  independent round sequences, a deviation the registration's RUNS states.
+  "The branch ends with the verdict loops."
+
+NEXT: the report to Ali; then the paper's claims and tables regenerated with
+these rows (the claim skill), RESULTS, the thesis committer section and the
+paper's Limitations sentence, the CI compile and both Overleaf projects;
+then STEP 5.
+
+Reviewed before commit (round 191: 9 findings, 9 resolved).

@@ -242,7 +242,9 @@ not run.
 THE FENCE CHECK (since f6f2ac8). Its window runs from the full run's launch to
 the watchdog's exit; in v3, each run's, the smoke's included, from its own
 launch. Each read is marked "read by hand" in the entry.
-- Before any git command: `stat -c '%y' .git` (the driver's start touches it).
+- Before any git command: `stat -c '%y' .git` (the run's own git describe
+  --dirty at its start, the loop's or the relabel's, touches it; the
+  CORRECTION in 8dbb140's entry).
 - `find . -path ./.git -prune -o -type f -newermt START ! -newermt END -print`
   lists only the run's own logs and output and the run lock; after the window,
   only the watchdog's files, `launch.log` and `results/raw/llama-server.log`
