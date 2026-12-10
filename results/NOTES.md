@@ -22465,3 +22465,92 @@ server waits 3 h for the client, above), the work resumes from NOTES'
 last entry (the run skill).
 
 Reviewed before commit (round 207: 15 findings, 2 MUST; the MUSTs, the SHOULDs and 7 of its 10 NITs resolved, 12 of 15; N8 to N10 open).
+
+## 2026-12-10 — RELABEL 3'S RULING IN THE RECORD (DECISIONS on e3d830c, 1(a)): a lesser breach, the run stands; the claims' caveat, the ledger's "v3 convergence" row and the thesis's ch3, ch6 and ch7 say so; make results; no number changed
+
+The ruling, copied by script from the DECISIONS entry's reading:
+"relabel 3's python3 call at 13:43:37 (NOTES, "2026-12-09 — V3 RELABEL 3
+DONE") is a lesser breach, recorded; relabel 3 stands." The amendment
+put the src/ edits and make results after A3 had exited and before the
+scoring, and the thesis edits go with them; A3's entry is 8ed2386; this
+entry's diff is against 8ed2386 (that commit).
+
+THE CLAIMS' CAVEAT (src/scripts/paper_results.py, V3_REL3; by script).
+Was: "gap(2) rests on relabel 3's stream S'(3), whose run carries an
+extra process 5 s after its launch, its weight not yet ruled (NOTES, V3
+RELABEL 3 DONE)." Now: "gap(2) rests on relabel 3's stream S'(3), whose
+run carries an extra process 5 s after its launch, a lesser breach by
+Ali's decision, the run standing (NOTES, V3 RELABEL 3 DONE; DECISIONS on
+e3d830c)."
+
+THE LEDGER'S "v3 convergence" ROW (src/scripts/paper_ledger.json; by
+script). The fields that changed: verdict, notes, qualifier. Its
+"scored" field (a heading) and its corrections (empty: nothing in it was
+wrong, a pending item was ruled) unchanged, and every other row
+unchanged (asserted).
+- verdict, was: "NOT FALSIFIED, at or below 0.05, |gap(1)| above
+  |gap(2)| not shown, pending Ali's ruling on relabel 3: |gap(2)| 0.0020
+  [0.0002, 0.0101] (M'(2) seed 0, 271 files); |gap(1)| 0.0007, |gap(2)|
+  0.0020, their CIs overlapping"
+- verdict, now: "NOT FALSIFIED, at or below 0.05, |gap(1)| above
+  |gap(2)| not shown: |gap(2)| 0.0020 [0.0002, 0.0101] (M'(2) seed 0,
+  271 files); |gap(1)| 0.0007, |gap(2)| 0.0020, their CIs overlapping"
+- qualifier, was: "gap(2) rests on relabel 3's stream S'(3), whose run
+  carries an extra process 5 s after its launch, its weight not yet
+  ruled"
+- qualifier, now: "gap(2) rests on relabel 3's stream S'(3), whose run
+  carries an extra process 5 s after its launch, a lesser breach by
+  Ali's decision, the run standing"
+- notes, now: "Beside, descriptive: M'(0)'s |gap| 0.1148 [0.0748,
+  0.1566] (S(3) against S'(1)); step2_v2_convergence.py --v3,
+  results/raw/run_logs/20261209_v3_convergence/convergence.log; relabel
+  3's call ruled a lesser breach, the run standing: 2026-12-10 —
+  DECISIONS on e3d830c (Ali)" (was the same without the clause after its
+  last semicolon)
+
+THE THESIS (by script; each changed passage, its words joined):
+- thesis/chapters/ch3_methods.tex: was "no breach; a later replay of the
+  detector did, and so did the second of the three relabels after it; a
+  call beside the third awaits the author's decision (below)."; now "no
+  breach; a later replay of the detector did, and so did the second and
+  the third of the three relabels after it (below)."
+- thesis/chapters/ch3_methods.tex: was "interpreter call of ours ran
+  seconds after the launch: its weight is not yet decided, and the
+  convergence reading is provisional until it is"; now "interpreter call
+  of ours ran seconds after the launch: it is recorded as a lesser
+  breach by the author's decision, and the relabel stands"
+- thesis/chapters/ch6_allocator.tex: was "A process of ours ran seconds
+  after that relabel's launch, and its weight is not yet decided
+  (Section~\ref{sec:fence}). The convergence reading is provisional
+  until it is. The verdict, the mechanism and the secondaries"; now "A
+  process of ours ran seconds after that relabel's launch: it is
+  recorded as a lesser breach by the author's decision, and the relabel
+  stands (Section~\ref{sec:fence}). The verdict, the mechanism and the
+  secondaries"
+- thesis/chapters/ch7_discussion.tex: was "convergence, a process of
+  ours ran seconds after the launch; its weight is not yet decided. The
+  fence"; now "convergence, a process of ours ran seconds after the
+  launch; it too stands as a lesser breach by the author's decision. The
+  fence"
+
+MAKE RESULTS (its output kept in the scratchpad; the rendered files the
+tree's diff holds, by script): paper/generated/ledger_full.tex (+1 -1);
+paper/generated/table3.tex (+1 -1); results/RESULTS.md (+2 -2);
+results/tables/paper_table3_ledger.md (+1 -1);
+thesis/generated/ledger_full.tex (+1 -1); thesis/generated/table3.tex
+(+1 -1). In those files, the numbers in the removed lines and in the
+added lines, the ruling's name ("2026-12-10 — DECISIONS on e3d830c
+(Ali)", 3 times, and its short form "DECISIONS on e3d830c"), the dropped
+"pending Ali's ruling on relabel 3" (5 times) and the notes' added
+"relabel 3's call ruled a lesser breach, the run standing" (3 times)
+aside, are the same multiset (150 each, by script): no number changed.
+The short paper renders neither changed table: paper/main.tex inputs
+table3.tex nowhere, and ledger_full.tex and table3_summary.tex
+(unchanged) only in \ifextended branches (by script), so the short build
+inputs no ledger table and its page and margin are untouched; the CI
+compile of this commit measures them.
+
+NEXT: the scoring by v3_attribution_score.py on this commit, its entry,
+the reviewer, a commit; the report to Ali.
+
+Reviewed before commit (round 208: 9 findings, no MUST; its SHOULDs and 5 of its 7 NITs resolved; N5 kept, the ruling in both the qualifier and the notes; N7 the renderer's, older than this change).

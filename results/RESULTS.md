@@ -1572,7 +1572,7 @@ GAP M'(2) (L15_R600_text_s0, tau 0.52; off-policy on results/raw/commit_labels/v
 
 - runs: none; the inputs are on the command line
 - NOTES: "2026-12-09 — V3 SCORED: HOLDS (the median loop's g_cl 0.5861 [0.5410, 0.6289], entirely above 0.5), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 reached; lag and calibration MET; the convergence NOT FALSIFIED, at or below 0.05, |gap(1)| above |gap(2)| not shown, pending Ali's ruling on relabel 3" (03f7e55 2026-12-09)
-- caveat: gap(2) rests on relabel 3's stream S'(3), whose run carries an extra process 5 s after its launch, its weight not yet ruled (NOTES, V3 RELABEL 3 DONE).
+- caveat: gap(2) rests on relabel 3's stream S'(3), whose run carries an extra process 5 s after its launch, a lesser breach by Ali's decision, the run standing (NOTES, V3 RELABEL 3 DONE; DECISIONS on e3d830c).
 
 ### v3's convergence reading: |gap(2)| against 0.10 and 0.05, and |gap(1)| against |gap(2)|
 
@@ -1588,4 +1588,4 @@ READING (convergence, on |gap|: the v3 PRE-REGISTRATION): |gap(2)| 0.0020, CI lo
 
 - runs: none; the inputs are on the command line
 - NOTES: "2026-12-09 — V3 SCORED: HOLDS (the median loop's g_cl 0.5861 [0.5410, 0.6289], entirely above 0.5), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 reached; lag and calibration MET; the convergence NOT FALSIFIED, at or below 0.05, |gap(1)| above |gap(2)| not shown, pending Ali's ruling on relabel 3" (03f7e55 2026-12-09)
-- caveat: |gap| is biased away from 0 near 0: M'(2)'s |gap| CI excludes 0 while its signed gap's includes it. gap(2) rests on relabel 3's stream S'(3), whose run carries an extra process 5 s after its launch, its weight not yet ruled (NOTES, V3 RELABEL 3 DONE).
+- caveat: |gap| is biased away from 0 near 0: M'(2)'s |gap| CI excludes 0 while its signed gap's includes it. gap(2) rests on relabel 3's stream S'(3), whose run carries an extra process 5 s after its launch, a lesser breach by Ali's decision, the run standing (NOTES, V3 RELABEL 3 DONE; DECISIONS on e3d830c).

@@ -441,7 +441,8 @@ V3_ACROSS = (
 )
 V3_REL3 = (
     "gap(2) rests on relabel 3's stream S'(3), whose run carries an extra process 5 s after its "
-    "launch, its weight not yet ruled (NOTES, V3 RELABEL 3 DONE)."
+    "launch, a lesser breach by Ali's decision, the run standing (NOTES, V3 RELABEL 3 DONE; "
+    "DECISIONS on e3d830c)."
 )
 CAVEATS = {
     "step2_loop_gap": "A point against a CI, not a CI of a difference: the closed loop's "
