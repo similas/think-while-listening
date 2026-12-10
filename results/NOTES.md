@@ -21464,3 +21464,90 @@ difference. Every other check passed on the real files, the mechanism's
 included.
 
 Reviewed before commit (round 198: 14 findings on the code; round 200: 9, round 201: 8 and round 202: 6 on the code and the drafts; all resolved, each round verifying the last).
+
+## 2026-12-10 — THE PAGE: in bb0b4ef's compile page 4's right column was stretched to its foot, so the CI measure could not show Ali's line of margin; two short-build cuts, one a claim the short build stops carrying
+
+Ali's 3 (b) of "2026-12-10 — DECISIONS on e3d830c (Ali)": "cut what it
+takes, keep the 4-page margin"; its reading 3: short-build text "is cut
+until the CI compile shows the content ending on page 4 with the line of
+margin", and "any claim the short build stops carrying (the extended
+build keeps it) is listed in the entry that records the cut". "THE SHORT
+PAPER STATES V3 WITH ITS NUMBER ..." above left the page to the CI
+compile of bb0b4ef. That compile's paper lines (compile-reports,
+compile/bb0b4ef.../summary.txt; copied by script):
+
+    BUILD paper: latexmk exit 0, its error lines 0; TeX Live 2026; 8 pages (main.pdf); errors 0; missing files 0; overfull 1; underfull 37; warnings 0 (0 distinct); bibtex warnings 0; absent logs none; max_print_line 4000, lines at that width 0
+    Underfull \vbox (badness 10000) has occurred while \output is active []
+    Underfull \vbox (badness 3646) has occurred while \output is active []
+    TWL-PAGES limitations-end=4 fig:stages=1 fig:tax=2 fig:penalties=0 fig:window=3 tab:allocator=2 fig:listener=4
+    TWL-POS limitations-end x=33259031sp y=7915232sp
+
+and from its paper.main.log.gz (copied by script; the layout, then the
+two page outputs around the stretched column):
+
+    TWL-LAYOUT columnwidth=221.0pt textwidth=452.0pt textheight=598.0pt paperheight=845.04684pt texttop=126.26999pt textleft=72.26999pt baselineskip=12.0pt
+    [3 <./figures/paper_fig4_usable_vs_window.pdf>] (./main.bbl
+    Underfull \vbox (badness 3646) has occurred while \output is active []
+    [4 <./figures/paper_fig5_pass2k.pdf>]
+
+WHAT THE CI SHOWS. Page 4's text block ends 120.78 pt above the paper's
+bottom edge (the layout line: paperheight − texttop − textheight), 7915232 sp
+rounded. The content end's y is that to within 1 sp: 0.00 lines of
+12 pt (ARITHMETIC, by script). The vbox of badness 3646 is reported as
+page 4 is output, while the bibliography is read: the column was
+stretched to its foot because what follows the content did not fit
+after it. So the measure reads the foot whatever space is left, and the
+CI compile does not show Ali's line; it does not show the space gone
+either. Scratch reads, not records: in a local compile of bb0b4ef the
+Acknowledgments and the References begin on page 5 (pdftotext, read by
+hand), and with \raggedbottom the content ends 2.53 lines above the
+foot. This and every margin below from a local compile is texvar.py's,
+by script from that compile's scratch log.
+
+THE CUTS, both in the short build only (the \else branches of
+\ifextended):
+- a claim the short build stops carrying: the energy sentence's derived
+  clause ", so one ampere-hour pays for the listener on about
+  \ListenerTurnsPerAh{} turns", the cut that entry named. The extended
+  build keeps it (paper/main.tex:645-647); the short build keeps the
+  energy per turn and its charge (\EnergyListenerMah);
+- a repeated limitation: "The ungated pass lacks a same-day baseline."
+  The short build's Results say the same fact: "against a baseline run
+  three days earlier; our first registered test of the listener failed
+  on it". The extended build keeps both, the limitation in its "Drift
+  across dates" paragraph.
+No claim leaves the extended build.
+
+HOW THEY WERE CHOSEN: local compiles of the paper in the CI's pinned
+image (texlive/texlive:latest@sha256:ce355caf..., compile.yml's), a
+scratch tool and not a record. The local compile of bb0b4ef reproduced
+the CI's TWL-POS line exactly. Of the cuts tried, only these two
+together left page 4's column unstretched (TWL-POS 4.60 lines above the
+foot). Each alone, a shorter v3 sentence, or a shorter TTFA paragraph in
+the left column left it stretched: the left column ends where the PASS 9
+placeholder, which does not break, begins.
+
+WHAT THE NEXT COMPILE'S MEASURE WILL MEAN:
+- The content end is marked before the Acknowledgments (the
+  twl:contentend label), so TWL-POS measures the content, not what
+  follows it.
+- After the cuts, the Acknowledgments (a one-line TODO) fill page 4's
+  right column to its foot (scratch, pdftotext). Real acknowledgments
+  longer than one line would move to page 5, the column would stretch
+  again, and the measure would again read the foot, with the content
+  unchanged.
+- Whether the Acknowledgments count toward the 4 pages is open
+  (paper/INTERSPEECH_KIT_NOTES.md, item 13). The anonymous build strips
+  them; there the References heading does not fit after the content,
+  and the measure reads the foot with or without these cuts (scratch
+  compiles with \anonymoustrue; with \raggedbottom the content ends
+  3.61 lines above the foot before the cuts and 4.61 after).
+- So TWL-POS shows the margin only when what follows the content fits on
+  page 4. This is for Ali (the report of this pass).
+The CI compile of this commit measures the page (TWL-PAGES, TWL-POS),
+recorded when read.
+
+Not done here: the Overleaf pushes of the paper and the thesis, once
+this commit's compile is read.
+
+Reviewed before commit (round 201: 4 findings on this entry, resolved; round 202 verified them and found 1 more, resolved).
