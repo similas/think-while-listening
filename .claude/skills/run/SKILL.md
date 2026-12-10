@@ -146,7 +146,8 @@ how far it relaxes this rule is the session's reading (4) there):
 - If Ali writes before HH:MM, answer without touching the box. After HH:MM,
   the first act is to read whether the unit has exited; if it has not, say
   so and stop.
-- The time cannot be read without touching the box. A message from Ali
+- The time cannot be read without touching the box (in v3, the wakeup tool's
+  result serves; Ali's 2 (a) of 2026-12-10, below). A message from Ali
   asking for the result is Ali's word that HH:MM has passed (Ali's 2 (b),
   2026-12-01): the after-run checks begin on it, the first act as above. Any
   other message is answered without touching the box, as before (its time
@@ -195,13 +196,13 @@ message is followed by a scheduled wakeup, and the turn ends.
   one due does nothing but schedule the next due act again; if no turn
   comes at all, the read waits for Ali's next message, as in relabel 1.
   On a simulated-clock run the delay comes from the clock read under the
-  carve-out (date); on a real-clock run the rule waits for Ali's ruling
-  below. Between the launch and the "running until" message nothing runs
-  but the wakeup's scheduling; every read, check and draft is done before
-  the launch, as the bullet "No wait process either" above already orders.
-  Whether the wakeup tool's result ("Next wakeup scheduled for HH:MM:SS (in
-  N s)") may serve as the clock on a real-clock run is put to Ali; until
-  Ali rules, it does not.
+  carve-out (date); on a real-clock run it comes from the wakeup tool's
+  result ("Next wakeup scheduled for HH:MM:SS (in N s)"), the harness's
+  clock, which adds no process on the box (Ali's 2 (a), NOTES "2026-12-10
+  — DECISIONS on e3d830c (Ali)"). Between the launch and the "running
+  until" message nothing runs but the wakeup's scheduling; every read,
+  check and draft is done before the launch, as the bullet "No wait
+  process either" above already orders.
 
 Ali's carve-out for runs on a SIMULATED clock (2026-12-09 11:39, extended
 at 12:14 and, at Ali's word, recorded as a clarification; NOTES, f087ed4's

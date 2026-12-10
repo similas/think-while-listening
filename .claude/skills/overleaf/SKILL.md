@@ -100,7 +100,14 @@ with (a) now; NOTES "2026-12-03 — DECISIONS on 71f5031 (Ali)"):
   compiles the paper, the thesis and the slides (decision 5 (a), 2026-12-08) in
   the pinned TeX Live image and commits `compile/<commit>/summary.txt` and the
   gzipped logs (`<doc>.main.log.gz`, `<doc>.main.blg.gz`,
-  `<doc>.latexmk.out.gz`) to the branch `compile-reports`. At most one run
+  `<doc>.latexmk.out.gz`) to the branch `compile-reports`. A second job
+  (Ali, 2026-12-10) compiles the extended paper from a copy of `paper/` with
+  `\extendedtrue` (the committed switches unchanged) and commits
+  `compile/<commit>/summary-extended.txt` and `paper-extended.*.gz` beside
+  them, after the first job. On a commit that has the second job, an absent
+  `summary-extended.txt` means that job stopped before its push (its copy
+  step checks the one switch line it changes); the run's log on GitHub says
+  why, and the extended compile is reported as owed. At most one run
   per push, for its head commit; a run still pending when a newer push
   arrives is cancelled. Read it over SSH:
 
@@ -114,6 +121,8 @@ with (a) now; NOTES "2026-12-03 — DECISIONS on 71f5031 (Ali)"):
   if [ -n "$c" ] && git diff --quiet "$c" HEAD -- paper thesis results/figures \
        src/scripts/compile_summary.py .github/workflows/compile.yml; then
     git show "origin/compile-reports:compile/$c/summary.txt"
+    git show "origin/compile-reports:compile/$c/summary-extended.txt" 2>/dev/null \
+      || echo "no extended report"  # since 2026-12-10
     git show "origin/compile-reports:compile/$c/paper.main.log.gz" | zcat | grep -n 'Output written'
   else
     echo "no report covers HEAD's sources: the compile is owed"

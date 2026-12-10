@@ -2,7 +2,8 @@
 
 The CI compile (.github/workflows/compile.yml; Ali's decision 1 (c) of
 2026-12-03) runs latexmk on paper/, thesis/ and presentation/ (decision 5 (a),
-2026-12-08) in a pinned TeX Live image and
+2026-12-08), and in a second job on paper-extended/, a copy of paper/ with
+\\extendedtrue (Ali, 2026-12-10), in a pinned TeX Live image and
 calls this once per document. It reads the document's main.tex for its
 build switches ("\\extendedfalse") and three logs of its directory: main.log
 (the final pdflatex pass's log, which latexmk leaves), main.blg (bibtex's) and
@@ -201,7 +202,9 @@ def _listing(title: str, items: list[str]) -> list[str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
-        "--doc", required=True, help="the document's directory: paper, thesis or presentation"
+        "--doc",
+        required=True,
+        help="the document's directory: paper, thesis, presentation or paper-extended",
     )
     ap.add_argument("--exit", type=int, required=True, dest="exit_code", help="latexmk's status")
     ap.add_argument("--tail", type=int, default=30, help="latexmk.out lines to print")

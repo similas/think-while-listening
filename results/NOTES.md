@@ -21007,3 +21007,104 @@ REGENERATED", above).
   are not readable from here.
 
 Reviewed before commit (round 194: 10 findings, 10 resolved; round 195: 3 findings, 3 resolved).
+
+## 2026-12-10 — DECISIONS on e3d830c (Ali): relabel 3's call a lesser breach, the run stands; the wakeup tool's time as the clock; v3 with its number in the short paper; v3 in both abstracts; the three attribution loops now, step 5's registration Ali's; the extended paper compiled in CI
+
+Recorded as given. Ali's message, copied by script from the session
+transcript (2026-12-10 12:43:55):
+
+> Rulings: 1(a). 2(a). 3(b): state v3 with its number in the short paper; cut what it takes, keep the 4-page margin. 4(b). 5(b) then (a): register and run the three attribution loops on M'(2) seed 0 now, under the run skill, autonomously; report when scored. The step-5 live registration will come from me separately. Also compile the extended build in CI (add it as a second job) so it's no longer the one build nobody checks.
+
+The five decisions as the STEP 5 report put them, copied by script from
+the report as sent (the session transcript):
+
+    1. **Relabel 3's python3 call at 13:43:37.** It affects only the convergence.
+       - (a) Lesser breach; the run stands. I recommend this.
+       - (b) Void relabel 3; the convergence goes unscored.
+       - (c) Not a breach.
+    2. **Using the wakeup tool's result as the clock on a real-clock run.** A clock is needed when a turn comes mid-run (your message, or a wakeup that isn't the due one) and has to re-schedule the next read.
+       - (a) Allowed. That turn re-schedules from the time the tool reports, which is the harness's clock, and adds no process beyond the scheduling the rule already permits.
+       - (b) Not allowed. That turn can't compute the delay, so after a disconnect the read waits for your next message, as relabel 1's did overnight.
+       - I now recommend (a), which reverses my earlier recommendation: (b) adds no fence protection and costs stalls like relabel 1's.
+    3. **The short paper's committer sentence.**
+       - (a) Keep the original sentence without the number; the extended build carries v3. I recommend this.
+       - (b) State v3 with its number, cutting at least four lines of other short-build text.
+    4. **The abstracts.** The paper's abstract (993 of 1000 characters) would only get a v3 clause if Decision 3 is (b). The thesis abstract has no committer sentence yet and is written last.
+       - (a) No v3 in the paper's abstract while Decision 3 is (a); a v3 sentence in the thesis abstract when it is written. I recommend this.
+       - (b) Add v3 to both now.
+    5. **The committer's next step.**
+       - (a) You write the registration for the phase's step 5 (live), and I prepare its facts: item sets, run plan, durations. I recommend this.
+       - (b) The three attribution loops first.
+       - (c) Close the committer branch at v3.
+
+As read, each reading stated so Ali can correct it:
+
+1. (a): relabel 3's python3 call at 13:43:37 (NOTES, "2026-12-09 — V3
+   RELABEL 3 DONE") is a lesser breach, recorded; relabel 3 stands. So
+   S'(3) and gap(2) stand as scored, and the convergence's line in "V3
+   SCORED" ("pending Ali's ruling on relabel 3") needs no change of
+   number: NOT FALSIFIED, at or below 0.05, |gap(1)| above |gap(2)| not
+   shown. IMPLEMENTED in the commits that follow, each recorded, wherever
+   the record says "pending", "not yet decided" or "not yet ruled":
+   - the claims' caveat on relabel 3 (paper_results.py, V3_REL3);
+   - the ledger's "v3 convergence" row (src/scripts/paper_ledger.json):
+     its verdict loses "pending Ali's ruling on relabel 3" and its
+     qualifier "its weight not yet ruled"; its notes name this entry. Its
+     corrections stay empty: nothing in it was wrong, a pending item was
+     ruled. Its "scored" field, a heading, does not change;
+   - the thesis: ch3's lead to the breach list ("a call beside the third
+     awaits the author's decision") and its relabel-3 item, ch6's
+     convergence item ("its weight is not yet decided ... provisional
+     until it is") and ch7's threats call it a lesser breach, as they
+     word relabel 2's;
+   - what make results renders from them: Table 3, the ledger appendix
+     and RESULTS.md.
+2. (a): on a REAL-clock run, a turn that comes mid-run (Ali's message, or
+   a wakeup that is not the one due) re-schedules the next due act from
+   the time the wakeup tool reports ("Next wakeup scheduled for HH:MM:SS
+   (in N s)"): the harness's clock, no process on the box beyond the
+   scheduling the rule already permits. Runs on a simulated clock keep the
+   carve-out's date. IMPLEMENTED here: the run skill's v3 fence bullet
+   that put this to Ali now states the ruling.
+3. (b): the short build's committer sentence states v3 with its number
+   (\VthreeGcl), its n, the registered bar it held against, that it is the
+   third design after two that failed theirs, in-sample, and from a
+   replay. For space it leaves two of the extended sentence's
+   qualifications to the extended build and the thesis: that the verdict
+   compares different streams, and that it is one verdict on the rule as
+   a whole. Other short-build text is cut until the CI compile shows the
+   content ending on page 4 with the line of margin of 2 (b) of
+   "2026-12-08 — DECISIONS on c51c189 (Ali)". Cuts that drop no claim
+   come first; any claim the short build stops carrying (the extended
+   build keeps it) is listed in the entry that records the cut.
+4. (b): v3 enters both abstracts now, each clause with its number, that
+   it is in-sample and from a replay, and the two designs that failed
+   before it. The paper's stays within paper_results.py's
+   ABSTRACT_MAX_CHARS (1000, Interspeech 2027); the thesis's within its
+   own limit (thesis/main.tex: "At most 250 words"). Words elsewhere in
+   each are cut as needed, and the cuts are listed in the entry that
+   records them. The thesis's v3 sentence comes now, not at the end of
+   the writing.
+5. (b) then (a): the three attribution loops on M'(2) seed 0 are
+   registered (the next entry), coded, run and scored now, "under the run
+   skill, autonomously"; one report when they are scored, unless a stop.
+   Read as carrying the standing terms of "2026-12-08 — V3 TO COMPLETION
+   (Ali)" over to these three loops: GO for each, its smoke included, with
+   the freeze lifted for each by its own entry before its launch; the box
+   routine mine; the scheduled wakeups; the stop only for a safety trip or
+   a validity-check failure; and, the loops being replays on a simulated
+   clock, Ali's carve-out of 2026-12-09 beside each. Each loop runs about
+   as long as a verdict loop (2536 s to 2603 s, the "V3 VERDICT LOOP 1, 2,
+   3 DONE" entries), over the 30 minutes of CLAUDE.md §6: Ali's message is
+   that approval. Then (a): step 5's registration (live) is Ali's to
+   write ("will come from me separately"); its predictions are not drafted
+   (the preregister skill). The facts it needs (item sets, run plan,
+   durations) are prepared after the attribution report.
+6. THE EXTENDED BUILD IN CI ("add it as a second job"): a second job of
+   .github/workflows/compile.yml compiles a copy of paper/ with the switch
+   \extendedtrue in place of \extendedfalse (the committed file unchanged,
+   the copy's one changed line checked), after the first job, and commits
+   its summary and logs beside the first job's under compile/<commit>/ on
+   compile-reports. IMPLEMENTED in the commit that adds it, recorded.
+
+Reviewed before commit (round 196: 10 findings, 10 resolved; round 197 verified them and found 10 more in the files of this commit and the next two, 10 resolved).

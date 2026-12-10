@@ -3,7 +3,10 @@
 # this job compiles the paper, the thesis and (Ali's decision 5 (a), 2026-12-08)
 # the slides in a pinned TeX Live image and
 # commits each build's summary (src/scripts/compile_summary.py) and its logs to
-# the branch compile-reports, under compile/<commit>/. The box reads them with
+# the branch compile-reports, under compile/<commit>/. A second job (Ali,
+# 2026-12-10: "compile the extended build in CI (add it as a second job)")
+# compiles the extended paper, \extendedtrue, from a copy of paper/, so the
+# committed switches stay as they are, and commits its report beside the first's. The box reads them with
 # `git fetch origin compile-reports` over SSH (.claude/skills/overleaf,
 # "Compiling"). The PDFs are a run artifact, kept 14 days.
 name: compile
@@ -132,3 +135,91 @@ jobs:
           test "$(cat paper/latexmk.exit)" = 0
           test "$(cat thesis/latexmk.exit)" = 0
           test "$(cat presentation/latexmk.exit)" = 0
+
+  # The extended paper (Ali, 2026-12-10). It runs after the first job, whatever
+  # that job's outcome (unless the run is cancelled), so the two never race to
+  # push compile-reports. The copy
+  # paper-extended/ exists only in the runner; its one changed line is checked.
+  paper-extended:
+    needs: compile
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Pull the TeX Live image
+        run: docker pull "$TEXLIVE_IMAGE"
+
+      # cp -a keeps paper/figures a symlink (../results/figures), which resolves
+      # the same from paper-extended/.
+      - name: Copy the paper with the extended switch
+        run: |
+          cp -a paper paper-extended
+          test "$(grep -cx '\\extendedfalse' paper-extended/main.tex)" = 1
+          sed -i 's/^\\extendedfalse$/\\extendedtrue/' paper-extended/main.tex
+          test "$(grep -cx '\\extendedtrue' paper-extended/main.tex)" = 1
+          test "$(diff paper/main.tex paper-extended/main.tex | grep -c '^[<>]')" = 2
+
+      # As in the first job, only the checkout is mounted: never $RUNNER_TEMP.
+      - name: Compile the extended paper
+        run: |
+          status=0
+          docker run --rm -e "max_print_line=$MAX_PRINT_LINE" -v "$PWD:/w" -w "/w/paper-extended" "$TEXLIVE_IMAGE" \
+            latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex \
+            > "paper-extended/latexmk.out" 2>&1 || status=$?
+          echo "$status" > "paper-extended/latexmk.exit"
+
+      - name: Summarize
+        run: |
+          out="$RUNNER_TEMP/report"
+          mkdir -p "$out"
+          {
+            echo "COMPILE $GITHUB_SHA, the extended paper; image $TEXLIVE_IMAGE; run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT"
+            python3 src/scripts/compile_summary.py --doc paper-extended \
+              --exit "$(cat paper-extended/latexmk.exit)" --max-print-line "$MAX_PRINT_LINE"
+          } > "$out/summary-extended.txt"
+          for f in main.log main.blg latexmk.out; do
+            if [ -f "paper-extended/$f" ]; then gzip -c "paper-extended/$f" > "$out/paper-extended.$f.gz"; fi
+          done
+          cat "$out/summary-extended.txt"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pdf-extended-${{ github.sha }}
+          path: paper-extended/main.pdf
+          if-no-files-found: warn
+          retention-days: 14
+
+      # The first job's plumbing; the parent is the branch's head after the first
+      # job's push, so the report joins compile/<commit>/ beside the first's.
+      - name: Commit the report to compile-reports
+        run: |
+          export GIT_AUTHOR_NAME="$(git log -1 --format=%an "$GITHUB_SHA")"
+          export GIT_AUTHOR_EMAIL="$(git log -1 --format=%ae "$GITHUB_SHA")"
+          export GIT_COMMITTER_NAME="$(git log -1 --format=%cn "$GITHUB_SHA")"
+          export GIT_COMMITTER_EMAIL="$(git log -1 --format=%ce "$GITHUB_SHA")"
+          branch=compile-reports
+          parent=""
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            git fetch --depth=1 origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            parent=$(git rev-parse "refs/remotes/origin/$branch")
+          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/report.index"
+          if [ -n "$parent" ]; then git read-tree "$parent"; else git read-tree --empty; fi
+          for f in "$RUNNER_TEMP"/report/*; do
+            blob=$(git hash-object -w "$f")
+            git update-index --add --cacheinfo "100644,$blob,compile/$GITHUB_SHA/$(basename "$f")"
+          done
+          tree=$(git write-tree)
+          msg="Compile ${GITHUB_SHA::7}: the extended paper exit $(cat paper-extended/latexmk.exit)"
+          if [ -n "$parent" ]; then
+            commit=$(git commit-tree "$tree" -p "$parent" -m "$msg")
+          else
+            commit=$(git commit-tree "$tree" -m "$msg")
+          fi
+          git push origin "$commit:refs/heads/$branch"
+
+      - name: Fail if the build failed
+        run: test "$(cat paper-extended/latexmk.exit)" = 0

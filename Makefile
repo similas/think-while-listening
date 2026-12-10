@@ -4,8 +4,8 @@
 # LaTeX is never compiled on the Jetson: texlive would cost memory and disk the
 # experiments need. paper/, thesis/ and presentation/ hold sources only; the
 # paper/thesis/slides targets run on LATEX_HOST (Ali's Mac, or Overleaf). The CI
-# compile (.github/workflows/compile.yml) builds the paper and the thesis on
-# each push to main that touches them, and reports to the compile-reports branch.
+# compile (.github/workflows/compile.yml) builds the paper (short, and extended
+# in a second job), the thesis and the slides on each push to main that touches them, and reports to the compile-reports branch.
 
 VENV ?= $(HOME)/.venvs/twl
 BIN  := $(VENV)/bin
