@@ -20833,3 +20833,110 @@ paper's Limitations sentence, the CI compile and both Overleaf projects;
 then STEP 5.
 
 Reviewed before commit (round 191: 9 findings, 9 resolved).
+
+## 2026-12-10 — THE V3 CLAIMS REGISTERED AND REGENERATED: two sources, 15 claim lines, 30 macros; RESULTS.md, both numbers.tex, Table 3 and the ledger appendix carry v3; the thesis's committer section, threats and conclusion; the paper's extended Limitations sentence
+
+STEP 4's second half (Ali's "V3 — RUN TO COMPLETION", by script: "the
+thesis's committer section and the paper's Limitations sentence updated;
+tables regenerated; CI compile; both Overleaf projects pushed"), on the
+scoring of 03f7e55 ("2026-12-09 — V3 SCORED", above). Written 2026-12-10:
+the session stopped after the regeneration (20:47) and resumed at 09:36;
+nothing ran in between (no twl unit, the tree as the session left it at
+20:47, read by hand).
+
+- THE REGISTRY (src/scripts/paper_sources.py): two sources, v3_score and
+  v3_conv, the V3 SCORED entry's two scorer invocations without --log
+  (step2_v2_score.py --v3 over the three loops, the tau log
+  20261209_v3_tau3 and the anchors log; step2_v2_convergence.py --v3 with
+  the gaps M'(0), M'(1), M'(2)), in twl-learn as v2's. Their reads name
+  the paths the scorers reach through headers and manifests: M'(2)'s
+  lineage (v3_m2, v3_m1, v2_m3, S'(1), S'(2)), M(3)'s on-policy rows, the
+  fit logs 20261209_v3_fit1 and _fit2, and for the convergence the three
+  tau logs. Fifteen claims cite the V3 SCORED heading: the three LOOP
+  lines, VERDICT, PRECISION BAR, MECHANISM and MECHANISM BESIDE, the two
+  SECONDARY lines, the first UNGUARDED line (at the scored loop's tau) and
+  the GUARDED line beside it, the three GAP lines and READING.
+- THE MACROS (src/scripts/paper_results.py): 30 \Vthree... macros on
+  v2's patterns, among them \VthreeTau (the scored loop's tau),
+  \VthreeUnguardedG and \VthreeGuardedG. The committer group of RESULTS.md
+  gains the 15 keys. Caveats: across streams and in-sample on the loops,
+  the lag and the verdict, which adds one verdict on the rule as a whole,
+  a simulated clock, three seeds of one fit and the sealed test unread;
+  the calibration in-sample; the mechanism-beside line's definition, as
+  v2's; the unguarded line off-policy with no verdict, and the guarded one
+  beside it; M'(0)'s gap descriptive, a v2 stream against a v3 one; gap(2)
+  and the reading resting on relabel 3, whose extra process's weight is
+  not yet ruled; the reading's near-0 bias (M'(2)'s |gap| CI excludes 0,
+  its signed gap's includes it). RESULTS.md's preamble now dates the
+  committer's runs 2026-11-19 to 2026-12-09, and its committer group's
+  title and preamble say the paper cites v3's verdict alone (the extended
+  build's Limitations sentence, below), where they said it cites none.
+- THE REGENERATION: make results as a user unit
+  (twl-paper-results-20261209, 20:30:06 to 20:47:22 by the user journal;
+  Result=success and ExecMainStatus=0 by systemctl show, read by hand), in
+  ~/.venvs/twl, the committer's six scorers in twl-learn as their sources
+  name. The registry was changed before it, the thesis text edited while
+  it ran, and the paper's sentence after it. The scorers'
+  printed lines carry no build (only a --log header does, and no --log is
+  passed). Its log's last line:
+    paper abstract: 993 characters as rendered (limit 1000)
+- THE REPRODUCTION CHECK: src/scripts/claim_repro_check.py, each claim's
+  line in RESULTS.md against the one line of its recorded log. It ran
+  twice on the same RESULTS.md (the same sha256 in both logs), at build
+  03f7e55 dirty with this commit's files. First over v3_score, v3_conv,
+  v2_score and v2_conv (results/raw/run_logs/20261209_v3_claim_repro/
+  repro.log, 20:47:41); its last line:
+    REPRODUCTION: 29 of 29 claim lines identical to their recorded log lines; 0 differ
+  Then, after round 192's finding 10, over all six committer sources,
+  adding step2_loop and stop_reading as 2026-12-03's check did
+  (repro_six.log in the same directory, 09:51:48); its last line:
+    REPRODUCTION: 40 of 40 claim lines identical to their recorded log lines; 0 differ
+  The clean re-run follows the commit (the next entry), as 2026-12-03's
+  did.
+- THE GENERATED FILES: numbers.tex gains the 30 macros in paper/generated
+  and thesis/generated alike (30 lines added, none removed; the two files
+  identical by diff, read by hand). Table 3 and the ledger appendix carry
+  03f7e55's four v3 rows; Table 3's summary changes only its caption, now
+  "Six of the 51 entries" where it said 47. results/tables/
+  paper_table3_ledger.md gains the same four rows.
+- THE THESIS. Chapter 6: a v3 subsection in place of its placeholder (the
+  rule, the pilot, the rounds, the predictions carried; "v3 holds" with
+  the three seeds, the precision bar and the counts; beside it the
+  mechanism, the convergence with relabel 3's pending ruling, the
+  secondaries and the sensitivity without the runaway guard; "What v3
+  shows" with its four qualifications), its closing paragraph and its
+  Summary. Chapter 7: the RQ4 answer (its heading and its closer), and in
+  the threats the fence breaches (relabel 2's lesser breaches, relabel 3's
+  undecided call), in-sample selection (v3's thresholds, change and pilot;
+  it limits v3's verdict), the off-policy finding, what a replay
+  measures, the committer's scope and the |gap| bias. Chapter 8: the
+  conclusion's committer paragraph and closer; the future-work bullet "A
+  lookback for the learned committer (v3)", which said "It has no scored
+  result yet", replaced by "What in v3 did what" (attribution by
+  registered loops that drop one part at a time). Chapter 1: a v3 bullet
+  in the committer section, its limits paragraph widened to v3, the
+  contribution line. Chapter 3: the fence's history and its breach list
+  gain relabel 2's lesser breaches and relabel 3's undecided call. The
+  glossary: M'(r), and e and lambda now point to Chapter 6's committer
+  section. The abstract carries no committer sentence and is unchanged.
+- THE PAPER: the extended build's Limitations sentence on the committer
+  (HARDEN 3 of the 2026-12-03 entry) now states v3's verdict with
+  \VthreeGcl and n=\SelFiles, after the two designs that failed, with the
+  in-sample, cross-stream, whole-rule and replay qualifications and the
+  sealed test unrun. The short build's sentence is unchanged ("A learned
+  committer, evaluated on-policy, is reported ..."), and so is its page
+  budget. Round 192's finding 1: by its ARITHMETIC on 36c5253's compile
+  report (TWL-LAYOUT and TWL-POS, the content end 213.08 pt into the
+  right column, about 4.97 lines of 12 pt below it), the draft's short
+  sentence, with the number and two qualifications, added about four
+  lines by an estimate from cmr10's nominal character widths, leaving
+  11.7 pt below the content end, under Ali's one line of margin
+  (2026-12-08's DECISIONS, item 2); one with all four qualifications adds
+  more. A verdict word without its number breaks the rule that a verdict
+  word never stands without its arithmetic. Whether the short
+  build states v3's result, at the cost of other short-build text, is put
+  to Ali.
+- THE COMPILE is owed: CI runs on this push; its report is read from
+  compile-reports.
+
+Reviewed before commit (round 192: 11 findings, 11 resolved; round 193: 3 findings, 3 resolved).

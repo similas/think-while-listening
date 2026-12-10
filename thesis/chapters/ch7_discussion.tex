@@ -73,8 +73,8 @@ endpoint's hazard changes the TTFA by \PlannerDPDiff{} against the gate
 ($n=\PlannerN$ items), so under the measured costs little is left to gain
 at the median.
 
-\textbf{A model that failed in closed loop, then credited more than the
-rule (RQ4).} A learned committer was to replace LocalAgreement-2's
+\textbf{A model that failed in closed loop, then held its prediction
+(RQ4).} A learned committer was to replace LocalAgreement-2's
 agreement rule. Offline, on the rule's own stream, it met its registered
 prediction. On its own stream it failed: the first model and the retrained
 one each credited fewer correct words than the rule, and a variant that
@@ -89,13 +89,21 @@ rule's \LaTwoCc, with a false-commit interval not entirely above the
 rule's rate. That reading is across streams, in-sample and informed, holds
 for two of three seeds, and comes from a replay, not a live pass
 (Section~\ref{sec:committer}).
-% v3 (the lookback, registered 2026-12-08, a766829) enters here once it is
-% scored, with its verdict and the qualifications that hold for it.
+Its third design, v3, decodes each hypothesis from a second before the
+committed end, prompted with the committed text, and drops the words it
+repeats. It holds as registered: $g_{\mathrm{cl}} = \VthreeGcl$
+($n=\SelFiles$ files), entirely above 0.5, with the precision bar met; and
+after a commit the prefix stops at its first word in \VthreeMech{} of
+offers, against v2's \VtwoMech{} (across runs, not paired). That verdict
+is across streams, in-sample and more informed than v2's, one verdict on
+the rule as a whole, and from a replay with the sealed test unread
+(Section~\ref{sec:committer}).
 
 Read together, the answers say that on this device the largest part of the
 wait is the recognizer's, that the listening window belongs to the listener and,
-in simulation, a simple gate is near the best way to spend it, and that a learned committer has so far
-beaten the agreement rule only beside its verdict, not in it.
+in simulation, a simple gate is near the best way to spend it, and that
+inside a registered verdict a learned committer closes more than half of
+the agreement rule's gap to an oracle, in-sample and in a replay.
 
 \section{Threats to validity}
 \label{sec:threats}
@@ -117,7 +125,13 @@ breach stand by decisions recorded with them, and one replay is reported as
 qualified. The detector's replay, which measured the offset of the TTFA's
 start, stands, qualified, on the argument recorded with it, that load moves
 its wall time and not its output, by the author's decision. The first
-committer's closed loop also swapped pages in while it ran. The fence
+committer's closed loop also swapped pages in while it ran. Beside v3's
+second relabel, a link of the lineage its verdict rests on, a refused call
+of ours, polls of the run's state and reads of the session's scratch
+files stand as lesser breaches by the
+author's decision. Beside its third relabel, which feeds only the
+convergence, a process of ours ran seconds after the launch; its weight is
+not yet decided. The fence
 began with the voided pass; runs made before it existed were not checked
 for a breach. \emph{It limits} the trust in the kept replays: it rests on
 recorded decisions and on the replays' design, not on a clean record.
@@ -178,6 +192,10 @@ are then judged on.
   selection set. But four closed loops and two diagnostics had looked at
   the selection files before v2, and each change in v2 was chosen from those
   looks.
+\item v3's thresholds were chosen on the same held-out files. Its change
+  was chosen from v2's records, after v2's three loops had looked at the
+  selection files, and its pilot looked at 20 of those held-out files
+  under the v3 rule before v3 was registered.
 \item The gate's duration prior is the median length of the set it runs
   on. A deployment does not know that median in advance, and on items
   longer than the prior the gate stops early, which is where the planner's
@@ -186,7 +204,8 @@ are then judged on.
   fractions, and the final decode's cost per second was fitted largely from
   the contrast its validation predicts.
 \end{itemize}
-\emph{It limits} v2's unregistered reading beside its verdict, step~2's
+\emph{It limits} v3's verdict, which holds on the files that shaped it,
+v2's unregistered reading beside its verdict, step~2's
 off-policy intervals, the planner's validation, and the gate's result on a
 set whose median it is not given. \emph{It does not limit} v2's verdict,
 which is falsified whatever the selection did, or the sealed 80 multi-step
@@ -197,11 +216,12 @@ another committer shaped is scored off-policy (Section~\ref{sec:replay}).
 The first learned committer met its prediction that way and failed it on
 its own stream. \emph{It limits} every off-policy number in this thesis as
 a forecast of what a committer does when it shapes its own stream: step~2's
-offline $g$, and each $\tau$ chosen off-policy. The planner's simulation,
+offline $g$, v3's sensitivity without the runaway guard, and each $\tau$
+chosen off-policy. The planner's simulation,
 drawn from logs made under the gate, is open to the same doubt.
 \emph{It does not limit} the closed-loop verdicts, which are judged on the
-committer's own stream; the convergence of v2's rounds measures the gap
-between the two directly.
+committer's own stream; the convergence of v2's and v3's rounds measures
+the gap between the two directly.
 
 \subsection{Construct validity}
 
@@ -250,8 +270,8 @@ Section~\ref{sec:live-thinker}, which were measured as the pipeline ran.
 \textbf{What a replay measures.} Every result of the learned committer
 comes from a replay on a simulated clock, and LocalAgreement-2 is
 simulated there per word, where the deployed listener commits per segment.
-v2's reading beside its verdict compares the model on its own stream with
-LocalAgreement-2 and the oracle on step~1's. \emph{It limits} every
+v2's reading beside its verdict, and v3's verdict, compare the model on
+its own stream with LocalAgreement-2 and the oracle on step~1's. \emph{It limits} every
 committer result to what is committed, not how fast the agent answers: no
 TTFA gain is shown for any learned committer. \emph{It does not limit} the
 counts themselves, which one counting function produces for every
@@ -302,15 +322,16 @@ for unobserved commit boundaries raise its median gain. \emph{It limits}
 the claim that the gate is near the optimum to the simulator's model of the
 costs. \emph{It does not limit} the gate's own measured result.
 
-\textbf{The committer's scope.} v2's rounds ran once, on read speech, and
-every $\tau$ was chosen there; its verdict is on synthesized single-step
-problems, so the gap between the two domains is part of what it tests. Its
-three verdict loops are three seeds of one fit, not three independent
-sequences of rounds. There is one verdict on the combined rule, so which
-change did what is not shown. The registered out-of-sample test, on the
-sealed 80 after the live step, has not been run. \emph{It limits} any
-reading of v2 beyond the selection set and beyond the combined rule.
-\emph{It does not limit} the verdict on that set, which is falsified.
+\textbf{The committer's scope.} v2's and v3's rounds each ran once, on
+read speech, and every $\tau$ was chosen there; their verdicts are on
+synthesized single-step problems, so the gap between the two domains is
+part of what they test. Each design's three verdict loops are three seeds
+of one fit, not three independent sequences of rounds. Each verdict is on
+its rule as a whole, so which change did what is not shown. The registered
+out-of-sample test, on the sealed 80 after the live step, has not been
+run. \emph{It limits} any reading of v2 or v3 beyond the selection set and
+beyond its rule as a whole. \emph{It does not limit} either verdict on
+that set, as registered.
 
 \subsection{Statistical conclusion validity}
 
@@ -318,7 +339,7 @@ reading of v2 beyond the selection set and beyond the combined rule.
 unless stated; some analyses resample turns, runs or files, and say so. The
 triggers' intervals, \TsemAUC{} and \EpaAUC, span from well below chance to
 well above it. An interval that wide is reported as ``not detectable on this
-set'', never as ``no effect''. The convergence of v2's rounds is read on
+set'', never as ``no effect''. The convergence of v2's and v3's rounds is read on
 $|\mathrm{gap}|$, which is biased away from 0 near 0, so the lower ends of
 its intervals are no evidence of a gap. \emph{It limits} the nulls to the
 effects their intervals exclude. \emph{It does not limit} the intervals

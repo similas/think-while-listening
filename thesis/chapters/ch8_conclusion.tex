@@ -40,13 +40,18 @@ listener commits. It met its prediction off-policy and failed it on its own
 stream. Its second design, v2, is falsified as registered. Beside that
 verdict, unregistered, v2's scored loop credits more correct words than
 LocalAgreement-2, a reading that is across streams, in-sample and informed,
-and not shown on one of three seeds.
-% v3 (the lookback, registered 2026-12-08, a766829) enters here once it is
-% scored.
+and not shown on one of three seeds. Its third design, v3, which decodes
+each hypothesis from a second before the committed end, holds as
+registered: it closes $g_{\mathrm{cl}} = \VthreeGcl$ of LocalAgreement-2's
+gap to an oracle on its own stream ($n=\SelFiles$ files). That verdict is
+across streams, in-sample and informed, and from a replay with the sealed
+test unread.
 
 On this device the listening window belongs to the listener, and in
-simulation a simple gate is near the best way to spend it; whether a learned committer can do better than
-agreement is not yet shown inside a registered verdict.
+simulation a simple gate is near the best way to spend it; a learned
+committer does better than agreement inside a registered verdict,
+in-sample and in a replay, and has still to be tested out of sample and
+live.
 
 \section{Future work}
 
@@ -71,24 +76,14 @@ agreement is not yet shown inside a registered verdict.
 \item \textbf{Live speakers.} The measurements use speech played in at real
   time. More speakers and spontaneous speech would test how far the
   endpointing, the gate and the committer carry.
-\item \textbf{A lookback for the learned committer (v3).} After a commit,
-  the next hypothesis decoded from the committed end, with no audio before
-  it. On run~(2) its first word survived in \RunTwoSurvive{} of offers
-  after a commit ($n=\RunTwoOffers$), and on v2's scored loop the prefix
-  still stopped at its first word in \VtwoMech{} of them (\VtwoMechStops{}
-  of \VtwoMechOffers; Section~\ref{sec:committer}). The
-  hypothesis is that this cold start is the cause, and that left context
-  removes it. The rule: each hypothesis decodes from $\max(0, e -
-  \lambda)$, with $e$ the committed end and $\lambda = 1.0$\,s; words whose
-  centre lies before $e$ are discarded; the prompt is the last 200
-  characters of the committed text before the decode start; when the first
-  new word starts within 1\,s of the committed end, the first new words that
-  repeat the last one to five committed words still inside the decoded
-  audio are dropped, as whisper\_streaming does
-  \cite{machacek2023whisperstreaming}; the tail guard stays, there is no
-  snapping, and everything else is as in v2. A descriptive
-  pilot on held-out read-speech files moved both measures in the expected
-  direction, and v3 was registered before its scored runs. It has no scored result yet.
+\item \textbf{What in v3 did what.} v3's verdict is on its rule as a
+  whole: the lookback, the prompt and the dedup together, on top of v2's
+  rounds and tail guard. After a commit its prefix stops at its first word
+  in \VthreeMech{} of offers, against v2's \VtwoMech{}
+  (Section~\ref{sec:committer}), which fits the hypothesis that the cold
+  start was the cause but does not show which part removed it. Loops that
+  drop one part at a time, each registered before it runs, would
+  attribute it.
 \item \textbf{The committer, out of sample and live.} The sealed 80
   multi-step items have not been read. A committer that passes its verdict
   in closed loop has still to be run live, where its commits would shorten

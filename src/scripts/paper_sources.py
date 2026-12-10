@@ -30,7 +30,7 @@ DEV = "results/raw/audio/sixteen"
 
 
 # The learned committer (thesis chapter 6): step 1's anchors, step 2's loops and
-# v2's three verdict loops, each scorer invoked as its NOTES entry records it,
+# v2's and v3's three verdict loops, each scorer invoked as its NOTES entry records it,
 # without --log, so a regeneration never rewrites a recorded log.
 STEP2 = "results/raw/step2"
 LABELS = "results/raw/commit_labels"
@@ -38,6 +38,8 @@ ANCHORS = "results/raw/run_logs/20261124_step2_anchors/anchors.log"
 TAU4 = "results/raw/run_logs/20261201_v2_tau4/tau.log"
 HELD_OUT = f"{STEP2}/retrained/manifest.json"
 ONPOL = "librispeech-test-clean.onpolicy"
+TAU3 = "results/raw/run_logs/20261209_v3_tau3/tau.log"
+V3LOGS = "results/raw/run_logs/20261209_v3"
 
 
 def _runs(*ids: str) -> tuple[str, ...]:
@@ -170,6 +172,83 @@ SOURCES: dict[str, Source] = {
             f"{LABELS}/v2_s4",
         ),
         venv="twl-learn",
+    ),
+    # v3's three verdict loops, scored as 03f7e55 records (NOTES 2026-12-09, V3 SCORED).
+    "v3_score": Source(
+        "step2_v2_score.py",
+        (
+            "--v3",
+            "--runs",
+            f"{STEP2}/v3_loop_s0/closed_loop.jsonl",
+            f"{STEP2}/v3_loop_s1/closed_loop.jsonl",
+            f"{STEP2}/v3_loop_s2/closed_loop.jsonl",
+            "--tau-log",
+            TAU3,
+            "--anchors",
+            ANCHORS,
+        ),
+        venv="twl-learn",
+        # each loop's model file and its fit's train log, M'(2)'s lineage (M'(1), M'(0) =
+        # v2's M(3), their relabels S'(1), S'(2) and the train logs those name), M(3)'s
+        # on-policy rows M'(2) was fit on, and the selection set's label files (--labels'
+        # default)
+        reads=(
+            f"{LABELS}/num",
+            f"{STEP2}/v3_m2",
+            f"{STEP2}/v3_m1",
+            f"{STEP2}/v2_m3",
+            f"{LABELS}/onpolicy",
+            f"{LABELS}/v2_s1",
+            f"{LABELS}/v2_s2",
+            f"{LABELS}/v2_s3",
+            f"{LABELS}/v3_s1",
+            f"{LABELS}/v3_s2",
+            f"{V3LOGS}_fit1/train.log",
+            f"{V3LOGS}_fit2/train.log",
+        ),
+    ),
+    # v3's convergence on |gap|, as 03f7e55 records (NOTES 2026-12-09, V3 SCORED).
+    "v3_conv": Source(
+        "step2_v2_convergence.py",
+        (
+            "--v3",
+            "--held-out",
+            HELD_OUT,
+            "--gap",
+            "M'(0)",
+            f"{STEP2}/v2_m3",
+            "1",
+            f"{LABELS}/v2_s3",
+            ONPOL,
+            f"{LABELS}/v3_s1",
+            "--gap",
+            "M'(1)",
+            f"{STEP2}/v3_m1",
+            "0",
+            f"{LABELS}/v3_s1",
+            ONPOL,
+            f"{LABELS}/v3_s2",
+            "--gap",
+            "M'(2)",
+            f"{STEP2}/v3_m2",
+            "0",
+            f"{LABELS}/v3_s2",
+            ONPOL,
+            f"{LABELS}/v3_s3",
+        ),
+        venv="twl-learn",
+        # the tau logs and train logs the relabels' headers name, and M(3)'s on-policy
+        # rows each model's manifest lists
+        reads=(
+            "results/raw/run_logs/20261208_v3_tau1/tau.log",
+            f"{V3LOGS}_tau2/tau.log",
+            TAU3,
+            f"{V3LOGS}_fit1/train.log",
+            f"{V3LOGS}_fit2/train.log",
+            f"{LABELS}/onpolicy",
+            f"{LABELS}/v2_s1",
+            f"{LABELS}/v2_s2",
+        ),
     ),
     "tax": Source("occupancy_tax.py"),
     "worker": Source("worker_memory.py"),
@@ -442,6 +521,13 @@ H_V2 = (
     "entirely below 0.25), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 "
     "not reached; the convergence NOT FALSIFIED, at or below 0.05, not monotone; lag and "
     "calibration MET"
+)
+
+H_V3 = (
+    "2026-12-09 — V3 SCORED: HOLDS (the median loop's g_cl 0.5861 [0.5410, 0.6289], "
+    "entirely above 0.5), the precision bar met; the mechanism NOT FALSIFIED, its fall to "
+    "0.30 reached; lag and calibration MET; the convergence NOT FALSIFIED, at or below "
+    "0.05, |gap(1)| above |gap(2)| not shown, pending Ali's ruling on relabel 3"
 )
 
 CLAIMS: tuple[Claim, ...] = (
@@ -1279,5 +1365,114 @@ CLAIMS: tuple[Claim, ...] = (
         "v2_conv",
         r"^READING \(convergence",
         H_V2,
+    ),
+    Claim(
+        "v3_loop_s0",
+        "v3, seed 0 at tau 0.52 (the median, scored): g_cl and false-commit rate",
+        "v3_score",
+        r"^LOOP L15_R600_text_s0 ",
+        H_V3,
+    ),
+    Claim(
+        "v3_loop_s1",
+        "v3, seed 1 at tau 0.51: g_cl and false-commit rate",
+        "v3_score",
+        r"^LOOP L15_R600_text_s1 ",
+        H_V3,
+    ),
+    Claim(
+        "v3_loop_s2",
+        "v3, seed 2 at tau 0.51: g_cl and false-commit rate",
+        "v3_score",
+        r"^LOOP L15_R600_text_s2 ",
+        H_V3,
+    ),
+    Claim(
+        "v3_verdict",
+        "v3's verdict: the median loop's g_cl against the registered bounds",
+        "v3_score",
+        r"^VERDICT \(v3, the v3 PRE-REGISTRATION",
+        H_V3,
+    ),
+    Claim(
+        "v3_precision",
+        "v3's precision bar: the scored loop's false-commit rate against LA-2's",
+        "v3_score",
+        r"^PRECISION BAR \(carried",
+        H_V3,
+    ),
+    Claim(
+        "v3_mechanism",
+        "v3's mechanism: after a commit, offers stopping at the first word",
+        "v3_score",
+        r"^MECHANISM \(Ali's",
+        H_V3,
+    ),
+    Claim(
+        "v3_mechanism_beside",
+        "v3's mechanism, beside: the P-stop-only share and the guard-emptied share",
+        "v3_score",
+        r"^MECHANISM BESIDE:",
+        H_V3,
+    ),
+    Claim(
+        "v3_lag",
+        "v3's lag: median, earlier than LA-2, on words both credit",
+        "v3_score",
+        r"^SECONDARY LAG:",
+        H_V3,
+    ),
+    Claim(
+        "v3_ece",
+        "v3's calibration: ECE from the loop's recorded P",
+        "v3_score",
+        r"^SECONDARY CALIBRATION:",
+        H_V3,
+    ),
+    Claim(
+        "v3_unguarded",
+        "v3 without the runaway guard (sensitivity): off-policy g on step 1's stream at "
+        "the scored loop's tau",
+        "v3_score",
+        r"^UNGUARDED \(sensitivity\), at the scored loop's tau",
+        H_V3,
+    ),
+    Claim(
+        "v3_guarded_beside",
+        "v3 with the runaway guard, beside the sensitivity: off-policy g on step 1's "
+        "stream at the same tau",
+        "v3_score",
+        r"^GUARDED \(beside\)",
+        H_V3,
+    ),
+    Claim(
+        "v3_gap_m0",
+        "v3's convergence, round 0 (descriptive): M'(0)'s off-policy and closed-loop "
+        "fractions and |gap|, a v2 stream against a v3 one",
+        "v3_conv",
+        r"^GAP M'\(0\)",
+        H_V3,
+    ),
+    Claim(
+        "v3_gap_m1",
+        "v3's convergence, round 1: M'(1)'s off-policy and closed-loop fractions, gap "
+        "and |gap|, on test-clean's held-out files",
+        "v3_conv",
+        r"^GAP M'\(1\)",
+        H_V3,
+    ),
+    Claim(
+        "v3_gap_m2",
+        "v3's convergence, round 2: M'(2)'s off-policy and closed-loop fractions, gap and |gap|",
+        "v3_conv",
+        r"^GAP M'\(2\)",
+        H_V3,
+    ),
+    Claim(
+        "v3_convergence",
+        "v3's convergence reading: |gap(2)| against 0.10 and 0.05, and |gap(1)| against |gap(2)|",
+        "v3_conv",
+        r"^READING \(convergence",
+        H_V3,
     ),
 )

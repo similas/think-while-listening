@@ -186,7 +186,9 @@ small; doing nothing around a run had. So the rule was widened: during a
 measured run, nothing on the board and nothing in the repository or the
 working notes, not even a read, and one message giving the run's end time,
 then silence until it exits. The four relabels of the next phase recorded
-no breach; a later replay of the detector did (below).
+no breach; a later replay of the detector did, and so did the second of
+the three relabels after it; a call beside the third awaits the author's
+decision (below).
 
 Two exceptions were made late in the work, both for replays on a simulated
 clock (Section~\ref{sec:replay}), and both by the author's decisions. The session that waits for such a replay may wake on a
@@ -223,7 +225,16 @@ Every breach on record is reported with its run:
   it; nothing was committed: the breach is recorded with the
   argument that the replay imported none of that code and that load moves
   its wall time, not its output, and it stands, qualified, on that
-  argument by the author's decision.
+  argument by the author's decision;
+\item beside the learned committer's second v3 relabel, an interpreter
+  call of ours was refused before it ran, and the running replay's state
+  and logs were polled and the session's scratch files read: each is
+  recorded as a lesser breach by the author's decision, and the relabel
+  stands (Section~\ref{sec:committer});
+\item beside the third v3 relabel, which feeds only the convergence, an
+  interpreter call of ours ran seconds after the launch: its weight is not
+  yet decided, and the convergence reading is provisional until it is
+  (Section~\ref{sec:committer}).
 \end{itemize}
 Section~\ref{sec:threats} says what each breach limits.
 

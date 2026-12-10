@@ -531,15 +531,118 @@ given in the ledger (Appendix~\ref{app:prereg}), one of them computed after the 
 \item it is a replay on a simulated clock, and the out-of-sample test, on
   the sealed 80 after the live step, has not been run.
 \end{itemize}
-% v3 (the lookback, registered 2026-12-08, a766829) is reported here once it
-% is scored: its verdict, mechanism, convergence, secondaries and the unguarded
-% sensitivity.
+
+\textbf{v3: a lookback.} After a commit, each v2 hypothesis decoded from
+the committed end, with no audio before it, and the prefix often stopped at
+its first word: on v2's scored loop it did so after a commit in
+\VtwoMech{} of offers. A third design, v3, was registered
+to test whether left context removes that cold start, and was judged in
+closed loop only. It changes what each hypothesis decodes, not the model's
+features:
+\begin{itemize}
+\item \textbf{A lookback.} Each hypothesis decodes from
+  $\max(0, e - \lambda)$, with $e$ the committed end and
+  $\lambda = 1.0$\,s; words whose centre lies before $e$ are discarded.
+\item \textbf{A prompt.} The decode is prompted with the last 200
+  characters of the committed text before its start.
+\item \textbf{A dedup.} When the first new word starts within 1\,s of the
+  committed end, the first new words that repeat the last one to five
+  committed words still inside the decoded audio are dropped, as
+  whisper\_streaming does \cite{machacek2023whisperstreaming}.
+\end{itemize}
+The tail guard stays, there is no snapping, and everything else is as in
+v2, except that a word counts as new by its centre rather than its start.
+Before v3 was registered, a descriptive pilot on 20 of test-clean's
+held-out files moved first-word survival after a commit, and the share of
+offers stopping at the first word, in the expected direction. Primes mark
+v3's rounds. Starting from v2's $M(3)$, its seed 1, as $M'(0)$, two
+on-policy rounds under the v3 rule on test-clean gave $M'(1)$ and $M'(2)$,
+each fit on all earlier rows, with its configuration chosen again by
+held-out log-loss. Every $\tau$ was chosen on test-clean's held-out files.
+Three closed loops on the selection set, one per seed of $M'(2)$, each at
+its own $\tau$, decide the verdict; the scored loop is the one with the
+median $g_{\mathrm{cl}}$. The predictions are v2's, carried: $g_{\mathrm{cl}}
+\ge 0.5$ with step 2's verdict rules and precision bar, and the same
+mechanism, convergence and secondaries, the convergence now over two
+rounds. A sensitivity without the runaway guard was added, with no verdict.
+
+\textbf{v3 holds.} The scored loop (seed 0, $\tau = \VthreeTau$) gives
+$g_{\mathrm{cl}} = \VthreeGcl$ ($n=\SelFiles$ files), entirely above 0.5.
+The other two seeds give \VthreeGclSone{} and \VthreeGclStwo, also entirely
+above 0.5. The precision bar is met: the interval of the scored loop's
+false-commit rate, \VthreeFcr, does not lie entirely above LA-2's
+\LaTwoFcr{} (the other seeds: \VthreeFcrSone{} and \VthreeFcrStwo). On its
+own stream the scored loop credits \VthreeModelCc{} correct-committed words
+from \VthreeCommits{} commits, against LA-2's \LaTwoCc{} from
+\LaTwoCommits{} and the oracle's \OracleCc{} on step 1's stream. Beside the
+verdict:
+\begin{itemize}
+\item \textbf{Mechanism.} After a commit, the prefix stops at its first
+  word in \VthreeMech{} of offers (\VthreeMechStops{} of
+  \VthreeMechOffers), and the tail guard alone emptied \VthreeGuardOnly{}
+  of them. The prediction was a fall to 0.30 or less, falsified if the
+  interval lay entirely above 0.45: not falsified, and the fall was
+  reached, with the whole interval below 0.30. The share is lower than
+  v2's \VtwoMech, across runs and not paired.
+\item \textbf{Convergence.} On test-clean's $n=\HeldFiles$ held-out files
+  (\HeldWords{} words), $|\mathrm{gap}|$ after rounds 1 and 2 was
+  \VthreeGapOne{} and \VthreeGapTwo. The prediction was at most 0.05 by
+  round 2, falsified if its interval lay entirely above 0.10: not
+  falsified, and within 0.05. That $|\mathrm{gap}|$ shrank from round 1 to
+  round 2 is not shown: its point rose, and the two intervals overlap. The
+  signed gaps, \VthreeSignedGapOne{} and \VthreeSignedGapTwo, both include
+  0. $M'(2)$'s off-policy fraction was \VthreeOffTwo{} against its closed
+  loop's \VthreeClTwo. Beside, and descriptive: $M'(0)$, v2's model,
+  scored \VthreeOffZero{} off-policy on the last v2 stream it was fit on and
+  \VthreeClZero{} in its first v3 closed loop, a $|\mathrm{gap}|$ of
+  \VthreeGapZero, with its two sides under different rules.
+
+  The round-2 gap rests on the last relabel, run for the convergence only.
+  A process of ours ran seconds after that relabel's launch, and its weight
+  is not yet decided (Section~\ref{sec:fence}). The convergence reading is
+  provisional until it is. The verdict, the mechanism and the secondaries
+  do not rest on that relabel.
+\item \textbf{Secondaries.} Both are met. On the words both credit, the
+  model commits a median \VthreeLag{} earlier than LA-2 ($n=\VthreeLagN$
+  words). The expected calibration error of the loop's recorded $P$ is
+  \VthreeEce{} ($n=\VthreeEceN$ words), with a Brier score of
+  \VthreeBrier{} against \VthreeBrierConst{} for a constant predictor at
+  the base rate.
+\item \textbf{Without the runaway guard.} The verdict loops ran with the
+  runaway guard on. As a sensitivity with no verdict, the scored model and
+  its $\tau$ were counted off-policy on step 1's stream of the selection
+  files, the one stream decoded with the guard off, against LA-2 and the
+  oracle without the guard on the same stream: $g = \VthreeUnguardedG$,
+  against \VthreeGuardedG{} with the guard on at the same $\tau$. Being
+  off-policy and on another stream, this $g$ is not $g_{\mathrm{cl}}$ and
+  is not read against it.
+\end{itemize}
+
+\textbf{What v3 shows.} The verdict holds as registered, and each of the
+three seeds' intervals lies entirely above the bar. Four qualifications
+hold every time it is cited:
+\begin{itemize}
+\item the comparison is across streams: the model on its own, LA-2 and the
+  oracle on step 1's;
+\item it is in-sample and informed, more so than v2's: every earlier closed
+  loop and diagnostic had looked at the selection files, v3's change was
+  chosen from v2's records, and the pilot looked at 20 of the held-out
+  files on which every $\tau$ was then chosen;
+\item there is one verdict on the rule as a whole, the lookback, the prompt
+  and the dedup together, on top of v2's rounds and tail guard; which part
+  did what is not shown;
+\item it is a replay on a simulated clock, its three loops are three seeds
+  of one fit after rounds run once, and the out-of-sample test, on the
+  sealed 80 after the live step, has not been run.
+\end{itemize}
 
 A learned committer met its prediction off-policy and failed it in each of
-step 2's three closed loops, two models and a segment rule; its next
-design, v2, is falsified, and beside that verdict,
-unregistered, its scored loop credits more correct words than LA-2 under
-the four qualifications above.
+step 2's three closed loops, two models and a segment rule. Its next
+design, v2, is falsified, though beside that verdict, unregistered, its
+scored loop credits more correct words than LA-2. Its third, v3, which
+decodes each hypothesis from a second before the committed end, holds: its
+scored loop closes $g_{\mathrm{cl}} = \VthreeGcl$ of LA-2's gap to the
+oracle on its own stream, under the four qualifications above.
 
 \section{Summary}
 
@@ -557,14 +660,17 @@ abstains on short ones, and costs \EnergyListenerr{} per turn
 simulation, a planner that reasons about the endpoint's hazard changes TTFA
 over the gate by a median of \PlannerDPDiff, an interval that reaches zero.
 A learned committer, judged on its
-own stream, falsified its registered prediction. Beside that verdict,
-unregistered: the scored loop of its v2 design credits more correct words
-than LocalAgreement-2, with a false-commit interval not entirely above
+own stream, failed its registered prediction in step 2 and in its v2
+design. Its v3 design, which decodes each hypothesis from a second before
+the committed end, holds it: the scored loop closes
+$g_{\mathrm{cl}} = \VthreeGcl$ of LocalAgreement-2's gap to an oracle
+($n=\SelFiles$ files), with a false-commit interval not entirely above
 LocalAgreement-2's rate, and commits the words both credit a median
-\VtwoLag{} earlier. That reading is across streams, in-sample and informed,
-and one of the three seeds does not show it.
+\VthreeLag{} earlier. That verdict is across streams, in-sample and
+informed, and from a replay; the sealed out-of-sample test has not been
+run.
 
 The window goes to the listener, and in simulation a simple gate is near
-the best way to spend it; a
-learned committer has not yet beaten the agreement rule inside a registered
-verdict.
+the best way to spend it; inside a registered verdict, a learned committer
+closes more than half of the agreement rule's gap to an oracle, in-sample
+and in a replay.

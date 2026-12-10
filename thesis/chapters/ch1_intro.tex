@@ -184,7 +184,8 @@ survive into the final one. We scored each model by the share of the gap
 between the rule and a perfect committer that it closes: zero is as good as
 the rule, one is perfect, and below zero is worse than the rule. The model
 failed twice. Its second design, v2, failed its own registered bar too, but in a
-reading not registered as a test it beat the rule.
+reading not registered as a test it beat the rule. Its third design, v3,
+held its registered prediction.
 \begin{itemize}
 \item \textbf{First failure.} We predicted that the model would close at
   least half the gap. Scored on transcripts the rule had produced, the model,
@@ -209,14 +210,23 @@ reading not registered as a test it beat the rule.
   It commits \VtwoModelCc{} correct words against the rule's \LaTwoCc{}, and
   its share of wrong commits passes the registered bar. It is the first
   learned committer in this thesis to beat the rule.
+\item \textbf{The third design, v3,} let each transcript start a second
+  before the words already committed, so that its first new word is no
+  longer heard cold, and was retrained on its own transcripts again. We
+  registered the same bar. It closed \VthreeGcl{} of the gap
+  ($n=\SelFiles$ files), entirely above the half it was to close, and the
+  prediction holds. Its share of wrong commits passes the registered bar,
+  and after a commit its first word is cut far less often: \VthreeMech{}
+  of offers stop there, against \VtwoMech{} for v2.
 \end{itemize}
-That reading was not registered as a test, and four limits go with it
-wherever it is cited (Chapter~\ref{ch:allocator}). It compares the model on
-its own transcripts with the rule on the rule's. It is in-sample: earlier
-looks at the same files shaped the second design. It is one verdict on two
-changes made together, and which change did what is not shown. And it is a
-replay on a simulated clock, not a live wait, with the sealed test set still
-unread. One of three training seeds does not show it.
+v2's reading was not registered as a test. Four limits go with it, and
+with v3's verdict, wherever they are cited (Chapter~\ref{ch:allocator}).
+Each compares the model on its own transcripts with the rule on the rule's.
+Each is in-sample: earlier looks at the same files shaped the design, and
+v3's more than v2's. Each rests on changes made together, and which change
+did what is not shown. And each is a replay on a simulated clock, not a
+live wait, with the sealed test set still unread. One of three training
+seeds does not show v2's reading; all three show v3's.
 
 \section{Thesis statement}
 
@@ -260,8 +270,9 @@ and the gain is measured.
 \item \textbf{A planner} over when the user will stop, in simulation, which
   shows the simple gate close to its best at the median.
 \item \textbf{A learned committer} judged on its own transcripts, with three
-  registered predictions that failed and one unregistered reading in which
-  the second design, v2, beats the rule
+  registered predictions that failed, one unregistered reading in which
+  the second design, v2, beats the rule, and a third design, v3, whose
+  registered prediction holds, in-sample
   (Section~\ref{sec:intro-committer}).
 \item \textbf{A record}: every prediction written down before its data, every
   verdict kept, the failures beside the successes.
