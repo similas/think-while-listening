@@ -21363,3 +21363,104 @@ Not done here, and recorded when done:
 - the Overleaf pushes, once the compile has measured the page.
 
 Reviewed before commit (round 197: 10 findings, 10 resolved; round 199 verified them and found 4 NITs, 4 resolved).
+
+## 2026-12-10 — AMENDMENT to the v3 attribution loops' REGISTRATION, before their code is committed and before any run: the smokes tied to the loops' builds; the comparator's mechanism checked against its score log; A1's reading and its by-centre line; any failure in the --repro check or in scoring a STOP line; no change under src/ until A3 has run
+
+The REGISTRATION above ("the v3 attribution loops") stands in its arms,
+its comparator, its estimator, its run order, its one seed and its
+DESCRIPTIVE status. The code review before its code's commit (round 198)
+found that its reproduction check could pass without tying the smokes to
+the loops: it compared the two smokes with each other only. Nothing
+checked that the comparator's smoke was the comparator's run, or that the
+arms ran the reproduction smoke's code; and each run has its own
+freeze-lift commit, so "the arms' build" is several commits. Amended,
+before the code is committed and before any run:
+
+1. THE BUILDS, a VALIDITY line ("VALIDITY builds"), in the scorer:
+   - the comparator's smoke ran on the comparator's build, with the
+     comparator's arguments except those that name its outputs and its
+     size (--out, --log, --limit), and with its model (sha256), tau and
+     replay settings;
+   - the reproduction smoke ran on another build, with the comparator's
+     smoke's arguments except the same three;
+   - each arm's arguments, model, tau and replay settings are the
+     comparator's except --out, --log and --drop. This also holds each
+     arm's train log, anchors log and tau log to the comparator's;
+   - each arm's build has the reproduction smoke's src/ (git diff --quiet
+     between the two builds over the repository's top-level src/, which
+     holds the code and its configurations, wherever the scorer runs
+     from). "The arms' build" means that code.
+   The check before A1 (v3_attribution_score.py --repro) is amended to
+   match: it takes --comparator as well, refuses two smokes on one build,
+   checks that the comparator is a clean, full, guarded v3 loop, and
+   checks the comparator's smoke against it as above.
+   NO COMMIT FROM THE REPRODUCTION SMOKE'S BUILD TO A3'S LAUNCH CHANGES
+   src/: a change would make a later arm's src/ differ, the scorer would
+   stop, and a voided run is not re-run (the registration). This
+   overrides "a window between units" in "THE SHORT PAPER STATES V3 WITH
+   ITS NUMBER ...": reading 1's edits of src/scripts/paper_results.py
+   and src/scripts/paper_ledger.json for relabel 3's ruling, and make
+   results, come after A3 has exited and before the scoring. The venv
+   and the data outside git are outside this check; the model file, the
+   anchors and the tau and train logs are checked by content (the
+   driver's and the scorer's checks), and the venv only by the
+   reproduction smoke, at its own time.
+2. THE COMPARATOR'S MECHANISM, a VALIDITY line: the scorer's counts,
+   share and CI of the comparator's mechanism must equal those of the
+   MECHANISM line of results/raw/run_logs/20261209_v3_score/score.log,
+   whose text from "after a commit" to the CI is (copied by script):
+
+       after a commit, 146 of 1555 offers stop at the first word (P-stop or guard first): 0.0939 [0.0750, 0.1129]
+
+   The LOOP-line check covers the counts and the draws, not the
+   mechanism's code, whose share and paired difference are printed for
+   every arm.
+3. A1'S READING names what acts through the lookback: "with the lookback
+   (and so the prompt's cut and the dedup, which act only with it)". A1's
+   Δ also holds the change of counting mode (by start, against the
+   comparator's by centre) and of the hypotheses' cadence, as registered.
+4. A1 COUNTED BY CENTRE: without a lookback each decode starts at the
+   committed end, so counting by start and by centre take the same fresh
+   words, and this line is expected to equal A1's ARM line. The scorer
+   prints whether its per-file counts equal those by start. If they do,
+   the counting mode's part in A1's Δ is 0 by construction, not a
+   measurement.
+5. The reading "its CI includes 0" also prints the paired CI it spans, so
+   the size of a difference the pass cannot exclude is on the line.
+6. "Each Δg_cl gets one of three mechanical readings" means each
+   ATTRIBUTION line's Δg_cl. The BESIDE lines' differences, and the
+   by-centre line's Δg_cl, are printed with their CIs and no reading.
+7. Any failure in the --repro comparison, or anywhere in scoring, ends
+   in a STOP line, written to the log with --log, as the registration's
+   "A difference stops the pass ... and is reported" needs. A missing,
+   conflicting or non-file argument, a dirty build with --log, or a
+   score log that is not step2_v2_score.py --v3's stops the scorer
+   without one: these are errors in the command, not in the loops.
+8. A1'S PROMPT is not checked by its records: without a lookback the
+   replay records no prompt, so check_turn cannot check it. v2's prompt
+   holds by the replay's code path (twl.label_replay), unchecked by the
+   records; A1's VALIDITY line says so.
+9. The driver: a --v3 run without --drop keeps its records and log lines;
+   its header gains "drop": null.
+
+THE CODE, as amended (committed after this entry):
+- src/scripts/v3_pilot_plan.py: DROPS, DROP_NAMES, VOLATILE, drop_of,
+  loop_record_difference, and rule_of and rule_name (the driver's rule
+  and its name in the RULE and STOP lines; --drop only with --v3);
+- src/scripts/v3_attribution.py: the checks that need no model or
+  parquet (a loop header's refusals, repro and the check before A1, the
+  comparator's smoke, builds, the reading, the STOP line for a failure),
+  tested in make check;
+- src/scripts/v3_attribution_score.py: the scorer;
+- src/scripts/step2_closed_loop.py: --drop PART;
+- src/tests/test_v3_attribution.py.
+The scoring path was dry-run on the code of this amendment's code commit
+(the run made after its last edit), in a scratch harness, not a run and
+not logged. It replaced each arm by the comparator's loop checked as the
+comparator (so no arm's part, rule or count by start was exercised), the
+reproduction smoke by a copy of the comparator's smoke with its build
+relabelled, and the builds check's git diff by one reporting no
+difference. Every other check passed on the real files, the mechanism's
+included.
+
+Reviewed before commit (round 198: 14 findings on the code; round 200: 9, round 201: 8 and round 202: 6 on the code and the drafts; all resolved, each round verifying the last).
