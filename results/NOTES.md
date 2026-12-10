@@ -22000,3 +22000,180 @@ the reads' clock reads. AFTER A2: the fence check, the unmask, a results
 entry, the reviewer, a commit; then A3's lift entry.
 
 Reviewed before commit (rounds 203 to 205: 17, 29 and 22 findings; those on this entry resolved).
+
+## 2026-12-10 — V3 ATTRIBUTION LOOP A2 DONE (the prompt's cut dropped; M'(2) seed 0 at 0.52, the 574 selection files): no STOP; unscored until A3 has run; swap recorded, no departure found by script
+
+A2 ran under its freeze-lift entry, committed as dfa0328 (its snapshots,
+its reads, its board, its build). The snapshots' sha256 equal the lift
+entry's (v3_attr_prompt_launch.sh 269961083957ae8d; v3_attr_prompt.sh
+99d55f665e8ee864), and each file is older than the smoke's launch (by
+script).
+
+A2'S SMOKE (unit twl-v3-attr-prompt-smoke; never scored; its header
+records drop "prompt", 3 files and the build dfa0328). Copied by script:
+
+    [2026-12-10T16:05:37-0500] watchdog: guarding pid 1384581, ceiling 85.0 C, trips [74.0, 95.0, 104.5], poll 2.0s
+    ARMED 2026-12-10T16:05:38-05:00
+    [2026-12-10T16:05:55-0500] watchdog: guarded pid 1384581 exited; peak tj 61.9 C over 9 samples
+    DONE: 3 files in 11 s; tj max 61.3 C, now 60.4 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +0; results/raw/step2/v3_attr_prompt_smoke/closed_loop.jsonl
+    RULE v3 without the prompt's cut: lookback 1.0 s; prompt before the decode start False; dedup up to 5 words; tail guard 0.3 s; tau 0.52
+
+A2 (unit twl-v3-attr-prompt-full). Copied by script:
+
+    [2026-12-10T16:07:23-0500] watchdog: guarding pid 1384938, ceiling 85.0 C, trips [74.0, 95.0, 104.5], poll 2.0s
+    ARMED 2026-12-10T16:07:24-05:00
+    [2026-12-10T16:49:48-0500] watchdog: guarded pid 1384938 exited; peak tj 66.6 C over 1271 samples
+    DONE: 574 files in 2538 s; tj max 66.4 C, now 65.9 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +0; results/raw/step2/v3_attr_prompt/closed_loop.jsonl
+    RULE v3 without the prompt's cut: lookback 1.0 s; prompt before the decode start False; dedup up to 5 words; tail guard 0.3 s; tau 0.52
+
+Its closed_loop.log has 8 VALIDITY lines and no STOP line; neither
+unit's driver logs hold a STOP, ABORTED or Traceback line (by script).
+Its output, results/raw/step2/v3_attr_prompt/closed_loop.jsonl (sha256
+390016c149312583, by script): a header (build dfa0328, drop "prompt",
+rule lookback 1.0 s, prompt before the start False, dedup 5; 574 files,
+no limit, no snapping, tau 0.52) and 574 records, verdict loop 1's 574
+selection files in its order (by script).
+
+THE BOARD before each launch (scratch records, read by script): build
+dfa0328; twl-llama stopped (llama_server.sh stop, exit 0; the unit
+inactive) and no llama-server process; swapoff -a and swapon -a (exit 0
+each), 0 used; zram off; fwupd's two units masked and fwupd inactive;
+the run lock free; spotifyd active; the tree clean; prompt smoke
+16:05:33, tj 59.9 C; prompt full 16:07:19, tj 59.7 C. fwupd unmasked
+after each unit's fence check: prompt smoke exit 0 at 16:07:19; prompt
+full exit 0 at 16:52:08.
+
+THE FENCE (v3_attr_fence.sh, sha256 9ec38d40f021a3f1 in each record;
+scratch records, read by script). Windows: prompt smoke 16:05:37 to
+16:05:55; prompt full 16:07:23 to 16:49:48. Each opens at the unit's
+guarding line, after the launch's clock read: prompt smoke launched
+16:05:37, its window from 16:05:37 (0 s later, ARITHMETIC); prompt full
+launched 16:07:23, its window from 16:07:23 (0 s later, ARITHMETIC); the
+system journal holds no line in those seconds (by script). The unit
+journal's start line: prompt smoke 16:05:37; prompt full 16:07:23. In
+each: launch.log's "watchdog exit 0" line, driver.log's "=== done" line,
+and the unit journal's start and "Consumed" lines (a --collect unit's
+Result=success and ExecMainStatus=0 are its defaults whatever the run
+did, the run skill); no process left in the driver's process group; in
+the repository outside .git, only the run's own logs, output and the run
+lock; in .git one entry, .git itself (by inference the driver's git
+calls at its start); nothing in the scratchpad; the kernel journal
+empty. After each window, until its fence check: in the repository only
+the run's own log directory and its files; in .git nothing; in the
+scratchpad only the fence's own record; llama-server.log unchanged since
+2026-12-04 10:37:56. The user journal: prompt smoke {'systemd
+init.scope': 1, 'sudo twl-v3-attr-prompt-smoke.service': 3}; prompt full
+{'systemd init.scope': 1, 'sudo twl-v3-attr-prompt-full.service': 3}.
+The system journal (journalctl at writing, by script, each count equal
+to the fence record's; the fence record keeps the first 60 lines): in
+prompt smoke's window, none; in prompt full's window, by identifier
+{'tailscaled': 17, 'CRON': 6, 'wpa_supplicant': 1, 'systemd': 2,
+'anacron': 2}; the network daemon's 17 lines: 10 direct-path changes; 3
+lines of inbound connections its proxy passed to local port 8000,
+refused (nothing listens there); 2 lines of inbound TCP packets its
+filter dropped (no rules matched); 2 new-peer-contact lines; the drop
+lines from 2 distinct source addresses (1 and 1 lines), none of them the
+destination's (by script; no address printed or kept); the 5 inbound
+lines between 16:09:44 and 16:23:28; the others: the hourly cron at
+16:17:01; the anacron check at 16:30:01; a wpa_supplicant group rekeying
+line at 16:33:03; systemd starting anacron at 16:33:40; anacron's run at
+16:33:40; anacron's "Normal exit (0 jobs run)" at 16:33:40; systemd
+ending anacron at 16:33:40; and 4 cron session lines (opened and closed)
+at those commands' seconds. After prompt smoke's window, until its fence
+check (16:05:55 to 16:07:04, the first bound that reproduces the fence's
+count; the fence's count {}), none; after prompt full's window, until
+its fence check (16:49:48 to 16:52:07, the first bound that reproduces
+the fence's count; the fence's count {'tailscaled': 1}), by identifier
+{'tailscaled': 1}; the network daemon's 1 line: 1 line of dial-plan
+updates from the coordination server. No address is recorded. The
+replay's clock is simulated, so wall time, clocks and swap enter no
+number (the driver's BOARD line); none of these lines' processes wrote
+in the repository or the scratchpad in the windows (the fence's lists).
+
+SWAP (the DONE lines and the fence's /proc/swaps after each unit; by
+script): prompt smoke: 0 pages out and 0 in by its DONE line;
+/proc/swaps 0 kB used after it, 0 pages of 4096 bytes (ARITHMETIC: 0 /
+4), 0 more than the DONE line's out (ARITHMETIC); prompt full: 0 pages
+out and 0 in by its DONE line; /proc/swaps 0 kB used after it, 0 pages
+of 4096 bytes (ARITHMETIC: 0 / 4), 0 more than the DONE line's out
+(ARITHMETIC). The BOARD line holds: swap enters no number.
+
+THE WAKEUPS (the session's record, by script):
+- prompt smoke: launched 16:05:37 (the launch command's clock read);
+  HH:MM by the lift entry 16:07 (ARITHMETIC: the launch plus 1 min, up
+  to the minute); the message's 16:07. Its read: a wakeup scheduled at
+  16:05:43 with 75 s (for 16:06:58, ARITHMETIC); the tool gave "16:07:00
+  (in 76s)"; it fired at 16:07:00; the read, at 16:07:01, the unit's
+  state (systemctl --user show) and a clock read, found the unit ended.
+  Its one message, at 16:05:45, beginning "Running until 16:07: A2's
+  smoke (unit twl-v3-attr-prompt-smoke, launched 16:05:37, 3 files)."
+  (with its summary; copied by script).
+- prompt full: launched 16:07:23 (the launch command's clock read);
+  HH:MM by the lift entry 16:52 (ARITHMETIC: the launch plus 44 min, up
+  to the minute); the message's 16:52. Its read: a wakeup scheduled at
+  16:07:28 with 2665 s (for 16:51:53, ARITHMETIC); the tool gave
+  "16:52:00 (in 2672s)"; it fired at 16:52:00; the read, at 16:52:03,
+  the unit's state (systemctl --user show) and a clock read, found the
+  unit ended. Its one message, at 16:07:30, beginning "Running until
+  16:52: A2 (unit twl-v3-attr-prompt-full, launched 16:07:23, 574
+  files)." (with its summary; copied by script).
+
+DEPARTURES (by script from the session's record, against the run skill;
+recorded):
+- none found by script: each read was its unit's systemctl --user show
+  alone (with a clock read); each first wakeup fired at the lift entry's
+  HH:MM; each message has the lift entry's shape, HH:MM, unit and launch
+  time; no turn on a message during a run; no text of mine in a window
+  matched the claim patterns (beside.CLAIM); my only texts in the
+  windows are the messages above.
+
+NOTES ON THE READS (by script):
+- prompt smoke: the first wakeup was asked for 16:06:58 (ARITHMETIC),
+  not 16:07:00; the tool set it on the whole minute 16:07:00, so it
+  fired at HH:MM
+- prompt full: the first wakeup was asked for 16:51:53 (ARITHMETIC), not
+  16:52:00; the tool set it on the whole minute 16:52:00, so it fired at
+  HH:MM
+- A1's results entry counted a first wakeup asked before HH:MM:00 that
+  fired at HH:MM as a departure (its (6) and (9)); this entry notes it
+  instead, since the run skill's line is on the wakeup's time ("The
+  first wakeup is at HH:MM"); read as A1's entry did, the notes above
+  are departures.
+
+WHAT RAN BESIDE THE RUNS (the session's and the subagents' records and
+the editor's logs, by script; the editor's file names are not quoted,
+one names the vendor):
+- prompt smoke, from its launch (16:05:37) to the read that found it
+  ended (16:07:01): of mine, besides the launch, 1 wakeup scheduling, 0
+  reads that found it running and the message, no tool call; no message
+  of Ali's (the user records and the queued messages); no hand-back or
+  task notification; no record of a subagent; in the editor's logs, 6 of
+  the harness's dispatch lines (the start and end of each of my tool
+  calls in the window: Bash 4, ScheduleWakeup 2); 4 lines of the
+  editor's chat panel, by request kind {'update_session_state': 2,
+  'get_context_usage': 1, 'set_session_unread': 1}
+- between prompt smoke's ending read and the next launch (16:07:01 to
+  16:07:23), no unit running: the fence check and read-only shell (echo,
+  sed, cut, grep) (16:07:04), read-only shell (grep, cut, journalctl,
+  sed) (16:07:11), a python3 -c call (its code in the session's record)
+  and read-only shell (sed, cut, grep, head) (16:07:16), fwupd's unmask
+  and the board and read-only shell (sed) (16:07:19)
+- prompt full, from its launch (16:07:23) to the read that found it
+  ended (16:52:03): of mine, besides the launch, 1 wakeup scheduling, 0
+  reads that found it running and the message, no tool call; no message
+  of Ali's (the user records and the queued messages); no hand-back or
+  task notification; no record of a subagent; in the editor's logs, 6 of
+  the harness's dispatch lines (the start and end of each of my tool
+  calls in the window: Bash 4, ScheduleWakeup 2); 69 lines of the
+  editor's chat panel, by request kind {'engine_ui_render': 54,
+  'get_context_usage': 3, 'set_session_unread': 3,
+  'update_session_state': 3, 'first_week': 2, 'webview_focused': 2,
+  'log_event': 1, 'rename_tab': 1}; 3 lines of the editor's agent host
+  saying a chat SDK is not downloaded
+
+IN SEQUENCE: no STOP, no void, the smoke passed. NOT SCORED: scoring
+needs all three arms (v3_attribution_score.py refuses a scoring run
+without --lookback, --prompt and --dedup). NEXT: A3's freeze-lift entry
+(the dedup dropped), then its smoke and run.
+
+Reviewed before commit (round 206: 17 findings, no MUST; its SHOULDs resolved, and 4 of its NITs; the others, on wording, open).
