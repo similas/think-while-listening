@@ -21108,3 +21108,146 @@ As read, each reading stated so Ali can correct it:
    compile-reports. IMPLEMENTED in the commit that adds it, recorded.
 
 Reviewed before commit (round 196: 10 findings, 10 resolved; round 197 verified them and found 10 more in the files of this commit and the next two, 10 resolved).
+
+## 2026-12-10 — REGISTRATION: the v3 attribution loops, v3's rule with one part dropped (the lookback, the prompt's cut, the dedup), M'(2) seed 0 at 0.52 on the 574 selection files; DESCRIPTIVE. Committed before any of their code
+
+Ali's 5 (b) of the entry above: "register and run the three attribution
+loops on M'(2) seed 0 now, under the run skill, autonomously; report when
+scored". No prediction is registered, so the pass is DESCRIPTIVE: it
+makes no claim and prints no verdict word. Ali's GO is that message;
+there is no prediction for Ali to approve. No ledger row, as for the
+TTFA offset's REGISTRATION (2026-12-08): the ledger lists predictions.
+
+Every run: one clean build (its freeze-lift entry's commit, make check
+green); the box routine; the thermal watchdog armed on the driver; a
+systemd user unit in twl.slice; a smoke of 3 files first; the replay's
+simulated clock (twl.pacing.modelled_decode_ms), as in the verdict loops,
+so Ali's carve-out of 2026-12-09 applies beside each. A run voided by an
+invariant is reported with its cause and not re-run.
+
+THE ARMS. Each is one guarded closed loop over the 574 selection files,
+step2_closed_loop.py --v3 --drop PART, the code to come. Each uses M'(2)
+(results/raw/step2/v3_m2), L15_R600_text seed 0, at tau 0.52 (its TAU
+line in results/raw/run_logs/20261209_v3_tau3/tau.log), and v3 verdict
+loop 1's arguments (NOTES, "2026-12-09 — V3 VERDICT LOOP 1 DONE"). Each
+changes one part of the rule, scripts/v3_pilot_plan.py's Rule:
+- A1, THE LOOKBACK DROPPED: Rule(0.0). Each hypothesis decodes from the
+  committed end. Without a lookback the other two parts have nothing to
+  act on (twl.step2_v2):
+  - prompt_text keeps the committed words ending at or before the decode
+    start, which at the committed end is every committed word: v2's
+    prompt;
+  - repeated_prefix compares only committed words ending after the
+    decode start, and there are none.
+  twl.label_replay.replay refuses either option without a lookback. So
+  A1 is the v2 rule with M'(2) at 0.52, its fresh words by start, the
+  v2 count (ModelCommitter's fresh_by_centre and check_turn follow the
+  lookback). Each decode in A1 is also shorter, so the issuer sees a
+  shorter buffer and the simulated clock advances by a smaller modelled
+  cost (twl.label_replay): A1's difference includes that change in the
+  hypotheses' cadence.
+- A2, THE PROMPT'S CUT DROPPED: Rule(1.0, prompt_before_start=False,
+  dedup_max_n=5). The prompt is the committed text up to the committed
+  end, v2's prompt. It then repeats the committed words that the
+  lookback decodes again.
+- A3, THE DEDUP DROPPED: Rule(1.0, prompt_before_start=True,
+  dedup_max_n=0).
+Run order: A1, A2, A3.
+
+COMPARATOR: v3 verdict loop 1, results/raw/step2/v3_loop_s0/closed_loop.jsonl,
+the scored median loop: g_cl 0.5861 [0.5410, 0.6289] (NOTES, "V3 SCORED").
+Same model, tau, files, replay settings and runaway guard. That each arm
+differs from it in the dropped part only, and not by its build, is
+checked before A1's launch: a reproduction smoke, step2_closed_loop.py
+--v3 without --drop on the arms' build, over the 3 files of the
+comparator's smoke (results/raw/step2/v3_loop_s0_smoke), must equal that
+smoke's records word for word: every recorded field of every turn and
+hypothesis except the wall clock, the prompt, the discarded and deduped
+words, P, the stop and the commits included
+(scripts/v3_pilot_plan.loop_record_difference), by
+v3_attribution_score.py --repro. A difference stops the pass before A1
+and is reported.
+
+RUNS: one loop per arm, seed 0 only. That is a deviation from CLAUDE.md
+§2's three, with these reasons:
+- Ali's 5 (b) names M'(2) seed 0, the scored loop's model.
+- The replay runs on a simulated clock, and a step-2 loop of one model
+  was reproduced word for word (NOTES, "2026-11-27 — RUN (2) DONE"), so
+  a repeat of an arm is expected to give the same records; the
+  reproduction smoke above checks it for v3 on 3 files.
+
+ESTIMATOR, fixed now (src/scripts/v3_attribution_score.py, committed
+before the first run):
+- Unit: the file; the 574 selection files, in step 1's order.
+- Counting, as step2_v2_score.py counts a loop: count_turn, guarded, with
+  memory. A2, A3 and the comparator count by centre (the v3 rule's fresh
+  words); A1 counts by start (its rule's fresh words, as its loop decodes
+  them).
+- Per arm and for the comparator, each with a 95 % percentile bootstrap
+  CI over files (2000 resamples, seed 0: the draws the v3 verdict used):
+  - g_cl = (model − LA-2) / (oracle − LA-2) in correct-committed words,
+    with LA-2 and the oracle on step 1's stream (checked against the
+    anchors log's guarded line);
+  - the false-commit rate;
+  - the mechanism's share: among the offers after a commit, those whose
+    prefix stops at the first word (P-stop or guard first;
+    twl.step2_stops).
+- THE NUMBER SCORED, one per arm: the comparator minus the arm,
+  Δg_cl = g_cl(v3) − g_cl(arm), on the same draws (paired by file), with
+  its CI. The scorer prints it as "ATTRIBUTION <part>: ...".
+- Beside it, also paired: the difference in the false-commit rate and in
+  the mechanism's share.
+- Beside A1, descriptive: its records counted by centre as well, with
+  its g_cl and Δg_cl, so that the counting mode's part in A1's Δ is
+  shown (or the line says why that count could not be made).
+- Each Δg_cl gets one of three mechanical readings:
+  - its CI lies entirely above 0: on this model at this tau, the
+    comparator closes more of LA-2's gap to the oracle with the part
+    than without it;
+  - its CI lies entirely below 0: it closes less with the part;
+  - its CI includes 0: not detectable at n = 574 files, never "no
+    effect".
+- A VALIDITY line before any number: the comparator's g_cl and CI
+  reproduce its LOOP line in results/raw/run_logs/20261209_v3_score/score.log.
+- No exclusions: every file and every turn. A loop that departs from its
+  rule stops itself (below).
+
+POWER: n = 574 files, paired by file. The spread of a paired difference
+is not known before the data. For scale only: the comparator's own g_cl
+CI spans 0.0879 (ARITHMETIC: 0.6289 − 0.5410, V3 SCORED).
+
+VALIDITY CHECKS, within each run:
+- The driver's, as in the verdict loops: a clean build; the lineage
+  (M'(2)); the configuration, the fit's CHOSEN CONFIG; the tau, the tau
+  log's; the model reproduces its scored P; the anchors' sha256; the
+  replay settings, step 1's with the guard on; the tail guard 0.3 s.
+- A RULE line naming the arm.
+- Every turn checked under the arm's rule (check_turn); the first
+  departure stops the run (a STOP line).
+- The header records v3, the part dropped and the rule.
+In the scorer:
+- each header's part and rule;
+- the arms' model, configuration, seed and tau, which must be the
+  comparator's;
+- 574 files and 15220 scored final words per loop (the LOOP lines of
+  results/raw/run_logs/20261209_v3_score/score.log);
+- every turn under its own rule.
+
+WHAT THIS PASS CAN AND CANNOT SHOW:
+- Each arm drops one part with the others in place. So each Δg_cl is
+  that part's share on this model, at this tau, given the rest.
+- The three need not add up to v3's gain over v2: the parts interact. In
+  A1 the other two act on nothing, so its Δ is the three parts together
+  on this model. The prompt's cut and the dedup are separable only with
+  the lookback in place.
+- A1 is not v2's verdict loop. Its model is M'(2), fit on v3's streams,
+  at the tau chosen under v3's count. v2's loops ran M(3) under the v2
+  rule, each at its own tau. A1 shows what removing the lookback does to
+  this model, not what v2 did.
+- In-sample: the 574 are the files v3's verdict was judged on, after the
+  earlier designs were examined on them. The pass uses one model seed,
+  so the spread over model seeds is not measured. It is a replay on a
+  simulated clock. Out of sample and live remain for
+  the phase's step 5 and the sealed set.
+
+Reviewed before commit (round 196: 10 findings, 10 resolved; round 197 verified them: 1 NIT, resolved).
