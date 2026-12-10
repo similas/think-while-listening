@@ -21629,3 +21629,310 @@ AFTER A1: the fence check, the unmask, a results entry, the reviewer, a
 commit; then A2's lift entry.
 
 Reviewed before commit (round 201: 2 findings on this entry, resolved; round 202 verified them and found 2 more, resolved).
+
+## 2026-12-10 — V3 ATTRIBUTION LOOP A1 DONE (the lookback dropped; M'(2) seed 0 at 0.52, the 574 selection files): no STOP; the reproduction smoke REPRODUCED before it; unscored until A3 has run; swap and 12 departures recorded. Ali's GO through A2 and A3
+
+ALI'S GO, 14:26:16 (during A1's run; copied by script from the session's
+record, whose stamp 19:26:16 UTC is converted to local time by script):
+
+    GO. Continue through A2 and A3 without a check-in. One report when all three are scored, with each loop's g_cl against v3's 0.5861 [0.5410, 0.6289], paired where the item sets allow, and the coupling of lookback and dedup stated in the entry.
+
+Read as:
+1. A2 and A3 run without a check-in, each after its own freeze-lift
+   entry, as registered and amended.
+2. One report, when all three are scored.
+3. Each loop's g_cl beside v3's 0.5861 [0.5410, 0.6289] ("V3 SCORED"),
+   paired by file on the same draws, the registered estimator. A1's
+   records cover verdict loop 1's 574 selection files in the same order
+   (by script); A2 and A3 take the same arguments, and the scorer
+   refuses a loop whose files are not that set (per_file), so the item
+   sets allow pairing for each loop that passes it. The reply to the GO
+   (14:26:27) said otherwise: "If any loop ends on a different file set,
+   the report will say so and pair only on the shared files." (copied by
+   script). The scorer does not pair on a subset; it refuses, as
+   registered.
+4. The coupling, stated in the scoring entry as here: the dedup compares
+   only committed words ending after the decode start, and the prompt's
+   cut keeps the committed words ending at or before it. Without a
+   lookback the decode starts at the committed end, so the first finds
+   none and the second keeps all, and the replay refuses either option
+   without a lookback (twl.label_replay.replay; the registration's A1).
+   So A1's Δ holds the lookback with the two parts that act only through
+   it, and also the change of counting mode and of the hypotheses'
+   cadence (the amendment's 3). A2's and A3's are each one part's share,
+   on this model, at this tau, given the other two. The parts interact
+   and no loop drops the lookback alone, so the three Δs need not add up
+   to v3's gain over v2 (the registration).
+
+THE REPRODUCTION SMOKE (unit twl-v3-attr-repro-smoke; the snapshots and
+the board of "THE FREEZE LIFTED FOR THE V3 ATTRIBUTION LOOPS'
+REPRODUCTION SMOKE AND LOOP A1"). Its launch.log and driver.log (copied
+by script):
+
+    [2026-12-10T14:08:04-0500] watchdog: guarding pid 1376823, ceiling 85.0 C, trips [74.0, 95.0, 104.5], poll 2.0s
+    ARMED 2026-12-10T14:08:05-05:00
+    [2026-12-10T14:08:22-0500] watchdog: guarded pid 1376823 exited; peak tj 61.7 C over 9 samples
+    DONE: 3 files in 11 s; tj max 61.4 C, now 60.5 C; swap used 1 MB; swap traffic since the start pswpin +0, pswpout +38; results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl
+
+The check before A1 (its log,
+results/raw/run_logs/20261210_v3_attr_repro/repro.log; copied by
+script):
+
+    REPRODUCED: results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl (build cc9615f) equals results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl (build 8e89649) on 3 files, 3 turns, 10 hypotheses, every recorded field but the wall clock; the comparator's smoke ran on the comparator's build 8e89649 with its arguments, model, tau and replay settings
+
+So the build of the arms reproduces the comparator's smoke in every
+recorded field but the wall clock, and, in the line's words, "the
+comparator's smoke ran on the comparator's build 8e89649 with its
+arguments, model, tau and replay settings". The registration's condition
+for A1 held.
+
+A1'S SMOKE (unit twl-v3-attr-lookback-smoke; never scored; its header
+records drop "lookback" and 3 files). Copied by script:
+
+    [2026-12-10T14:11:21-0500] watchdog: guarding pid 1377160, ceiling 85.0 C, trips [74.0, 95.0, 104.5], poll 2.0s
+    ARMED 2026-12-10T14:11:22-05:00
+    [2026-12-10T14:11:39-0500] watchdog: guarded pid 1377160 exited; peak tj 61.2 C over 9 samples
+    DONE: 3 files in 11 s; tj max 61.1 C, now 60.0 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +0; results/raw/step2/v3_attr_lookback_smoke/closed_loop.jsonl
+    RULE v3 without the lookback: lookback 0.0 s; prompt before the decode start False; dedup up to 0 words; tail guard 0.3 s; tau 0.52
+
+A1 (unit twl-v3-attr-lookback-full). Copied by script:
+
+    [2026-12-10T14:13:16-0500] watchdog: guarding pid 1377475, ceiling 85.0 C, trips [74.0, 95.0, 104.5], poll 2.0s
+    ARMED 2026-12-10T14:13:16-05:00
+    [2026-12-10T14:56:15-0500] watchdog: guarded pid 1377475 exited; peak tj 66.7 C over 1288 samples
+    DONE: 574 files in 2572 s; tj max 66.4 C, now 66.3 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +51; results/raw/step2/v3_attr_lookback/closed_loop.jsonl
+    RULE v3 without the lookback: lookback 0.0 s; prompt before the decode start False; dedup up to 0 words; tail guard 0.3 s; tau 0.52
+
+Its closed_loop.log has 8 VALIDITY lines and no STOP line; no driver log
+of the three units holds a STOP, ABORTED or Traceback line (by script).
+Its output, results/raw/step2/v3_attr_lookback/closed_loop.jsonl (sha256
+b3dac1cce30cf20a, by script): a header (build cc9615f, drop "lookback",
+rule lookback 0.0 s, prompt before the start False, dedup 0; 574 files,
+no limit, no snapping, tau 0.52) and 574 records, verdict loop 1's 574
+selection files in its order (by script).
+
+THE BOARD before each launch (scratch records, read by script): build
+cc9615f; twl-llama stopped (llama_server.sh stop, exit 0; the unit
+inactive) and no llama-server process; swapoff -a and swapon -a (exit 0
+each), 0 used; zram off; fwupd's two units masked and fwupd inactive;
+the run lock free; spotifyd active; the tree clean; repro smoke
+14:07:57, tj 60.3 C; lookback smoke 14:11:18, tj 59.8 C; lookback full
+14:13:11, tj 59.7 C. fwupd unmasked after each unit's fence check (the
+reproduction smoke's in the same command as, and before, its
+reproduction check): repro smoke exit 0 at 14:11:11; lookback smoke exit
+0 at 14:13:11; lookback full exit 0 at 14:58:08.
+
+THE FENCE (v3_attr_fence.sh, sha256 9ec38d40f021a3f1 in each record;
+scratch records, read by script). Windows: repro smoke 14:08:04 to
+14:08:22; lookback smoke 14:11:21 to 14:11:39; lookback full 14:13:16 to
+14:56:15. Each opens at the unit's guarding line, after the launch's
+clock read: repro smoke launched 14:08:03, its window from 14:08:04 (1 s
+later, ARITHMETIC); lookback smoke launched 14:11:21, its window from
+14:11:21 (0 s later, ARITHMETIC); lookback full launched 14:13:15, its
+window from 14:13:16 (1 s later, ARITHMETIC); the system journal holds
+no line in those seconds (by script). The unit journal's start line:
+repro smoke 14:08:04; lookback smoke 14:11:21; lookback full 14:13:15;
+lookback full's falls before its window, so its window's user-journal
+count lacks the start line the smokes' counts hold (systemd init.scope).
+In each: launch.log's "watchdog exit 0" line, driver.log's "=== done"
+line, and the unit journal's start and "Consumed" lines (a --collect
+unit's Result=success and ExecMainStatus=0 are its defaults whatever the
+run did, the run skill); no process left in the driver's process group;
+in the repository outside .git, only the run's own logs, output and the
+run lock; in .git one entry, .git itself (by inference the driver's git
+calls at its start); nothing in the scratchpad; the kernel journal
+empty. After each window, until its fence check: in the repository only
+the run's own log directory and its files; in .git nothing; in the
+scratchpad only the fence's own record; llama-server.log unchanged since
+2026-12-04 10:37:56. The user journal: repro smoke {'systemd
+init.scope': 1, 'sudo twl-v3-attr-repro-smoke.service': 3}; lookback
+smoke {'systemd init.scope': 1, 'sudo
+twl-v3-attr-lookback-smoke.service': 3}; lookback full {'sudo
+twl-v3-attr-lookback-full.service': 3}. The system journal (journalctl
+at writing, by script, each count equal to the fence record's; the fence
+record keeps the first 60 lines): in repro smoke's window, none; in
+lookback smoke's window, none; in lookback full's window, by identifier
+{'tailscaled': 102, 'CRON': 6, 'systemd': 2, 'anacron': 2,
+'wpa_supplicant': 1, 'NetworkManager': 1}; the network daemon's 102
+lines: 30 lines of inbound connections its proxy passed to local port
+8000, refused (nothing listens there); 19 rate-limit notices; 17 lines
+of inbound TCP packets its filter dropped (no rules matched); 16 relay
+connection changes; 7 direct-path changes; 4 relay status reports; 4
+network-map cache updates; 4 network-condition reports; 1
+new-peer-contact line; the rate-limit notices report 19 further lines
+suppressed (their "(N dropped)" values, summed; their format string is
+the drop lines' shape, read by hand); the drop lines from 2 distinct
+source addresses (9, 8 lines), none of them the destination's (by
+script; no address printed or kept); the 47 inbound lines between
+14:13:20 and 14:15:15; the others: the hourly cron at 14:17:01; the
+anacron check at 14:30:01; systemd starting anacron at 14:30:12;
+anacron's run at 14:30:12; anacron's "Normal exit (0 jobs run)" at
+14:30:12; systemd ending anacron at 14:30:12; a wpa_supplicant group
+rekeying line at 14:33:03; a DHCP line, "state changed new lease" at
+14:50:06; and 4 cron session lines (opened and closed) at those
+commands' seconds. After repro smoke's window, until its fence check
+(14:08:22 to 14:11:03, the first bound that reproduces the fence's
+count; the fence's count {}), none; after lookback smoke's window, until
+its fence check (14:11:39 to 14:13:05, the first bound that reproduces
+the fence's count; the fence's count {'tailscaled': 27}), by identifier
+{'tailscaled': 27}; the network daemon's 27 lines: 19 lines of inbound
+connections its proxy passed to local port 8000, refused (nothing
+listens there); 6 lines of inbound TCP packets its filter dropped (no
+rules matched); 2 direct-path changes; the drop lines from 2 distinct
+source addresses (5, 1 lines), none of them the destination's (by
+script; no address printed or kept); the 25 inbound lines between
+14:12:42 and 14:13:04; after lookback full's window, until its fence
+check (14:56:15 to 14:58:07, the first bound that reproduces the fence's
+count; the fence's count {}), none. Read by hand: the drop lines'
+sources are private-network addresses of other machines (their count by
+script above), the proxy lines name none; the proxy passes inbound
+connections to local port 8000, where nothing listens; no address is
+recorded. The replay's clock is simulated, so wall time, clocks and swap
+enter no number (the driver's BOARD line); none of these lines'
+processes wrote in the repository or the scratchpad in the windows (the
+fence's lists).
+
+SWAP (the DONE lines and the fence's /proc/swaps after each unit; by
+script): repro smoke: 38 pages out and 0 in by its DONE line;
+/proc/swaps 768 kB used after it, 192 pages of 4096 bytes (ARITHMETIC:
+768 / 4), 154 more than the DONE line's out (ARITHMETIC); lookback
+smoke: 0 pages out and 0 in by its DONE line; /proc/swaps 0 kB used
+after it, 0 pages of 4096 bytes (ARITHMETIC: 0 / 4), 0 more than the
+DONE line's out (ARITHMETIC); lookback full: 51 pages out and 0 in by
+its DONE line; /proc/swaps 512 kB used after it, 128 pages of 4096 bytes
+(ARITHMETIC: 512 / 4), 77 more than the DONE line's out (ARITHMETIC).
+Where the two differ the difference is not explained, as verdict loop
+1's was not (its entry); the BOARD line holds: swap enters no number.
+
+THE WAKEUPS (the session's record, by script):
+- repro smoke: launched 14:08:03 (the launch command's clock read);
+  HH:MM by the lift entry 14:10 (ARITHMETIC: the launch plus 1 min, up
+  to the minute); the message's 14:11. Its read: scheduled at 14:08:07
+  with 120 s (for 14:10:07, ARITHMETIC); the tool gave "14:11:00 (in
+  173s)"; it fired at 14:11:00; its first act, at 14:11:03, the fence
+  check and read-only shell (echo, cat), found the unit ended. Its one
+  message, at 14:08:13, beginning "Running until 14:11: the v3
+  attribution reproduction smoke (unit twl-v3-attr-repro-smoke, launched
+  14:08:03, 3 files). Nothing else is running on the box until then."
+  (with its summary; copied by script).
+- lookback smoke: launched 14:11:21 (the launch command's clock read);
+  HH:MM by the lift entry 14:13 (ARITHMETIC: the launch plus 1 min, up
+  to the minute); the message's 14:13. Its read: scheduled at 14:11:25
+  with 90 s (for 14:12:55, ARITHMETIC); the tool gave "14:13:00 (in
+  95s)"; it fired at 14:13:00; its first act, at 14:13:04, the fence
+  check and read-only shell (echo, sed, grep), found the unit ended. Its
+  one message, at 14:11:29, beginning "Running until 14:13: A1's smoke
+  (unit twl-v3-attr-lookback-smoke, launched 14:11:21, 3 files). Nothing
+  else is running on the box until then." (with its summary; copied by
+  script).
+- lookback full: launched 14:13:15 (the launch command's clock read);
+  HH:MM by the lift entry 14:58 (ARITHMETIC: the launch plus 44 min, up
+  to the minute); the message's 14:58. Its read: scheduled at 14:13:21
+  with 2620 s (for 14:57:01, ARITHMETIC); the tool gave "14:58:00 (in
+  2679s)"; it fired at 14:58:00; its first act, at 14:58:03, the unit's
+  state (systemctl --user is-active) and a clock read, found the unit
+  ended. Its one message, at 14:13:25, beginning "Running until 14:58:
+  loop A1, v3 without the lookback (unit twl-v3-attr-lookback-full,
+  launched 14:13:15, 574 files). Nothing else is running on the box
+  until then." (with its summary; copied by script).
+
+DEPARTURES (by script from the session's record, against the run skill;
+recorded):
+- (1) repro smoke: the read at 14:11:00 began with the fence check and
+  read-only shell (echo, cat)
+  (results/raw/script_snapshots/v3_attr_fence.sh runs its reads of
+  launch.log, the clock and .git's times before its systemctl --user
+  show, and runs whether or not the unit has ended), not the run skill's
+  one act, systemctl --user show twl-v3-attr-repro-smoke -p LoadState -p
+  ActiveState, alone
+- (2) repro smoke: the first read fired at 14:11:00, after the lift
+  entry's HH:MM 14:10 (the run skill: the first wakeup is at HH:MM); it
+  was asked for 14:10:07 (ARITHMETIC) and the tool set it on the next
+  whole minute
+- (3) repro smoke: the message's HH:MM, 14:11, is the wakeup tool's
+  time, not the lift entry's 14:10
+- (4) repro smoke: my text at 14:08:13 said "Nothing else is running on
+  the box until then." during the run, a claim about what did not run
+  (the run skill's reading (6): a report sent during the run makes none)
+- (5) lookback smoke: the read at 14:13:00 began with the fence check
+  and read-only shell (echo, sed, grep)
+  (results/raw/script_snapshots/v3_attr_fence.sh runs its reads of
+  launch.log, the clock and .git's times before its systemctl --user
+  show, and runs whether or not the unit has ended), not the run skill's
+  one act, systemctl --user show twl-v3-attr-lookback-smoke -p LoadState
+  -p ActiveState, alone
+- (6) lookback smoke: the first read was asked for 14:12:55
+  (ARITHMETIC), before the lift entry's HH:MM 14:13; the tool set it on
+  a whole minute, 14:13:00, so it fired at HH:MM
+- (7) lookback smoke: my text at 14:11:29 said "Nothing else is running
+  on the box until then." during the run, a claim about what did not run
+  (the run skill's reading (6): a report sent during the run makes none)
+- (8) lookback full: the read at 14:58:00 began with the unit's state
+  (systemctl --user is-active) and a clock read, not the run skill's one
+  act, systemctl --user show twl-v3-attr-lookback-full -p LoadState -p
+  ActiveState, alone
+- (9) lookback full: the first read was asked for 14:57:01 (ARITHMETIC),
+  before the lift entry's HH:MM 14:58; the tool set it on a whole
+  minute, 14:58:00, so it fired at HH:MM
+- (10) lookback full: the turn on Ali's message at 14:26:16 ended
+  without scheduling the next due act again (the run skill's v3 section:
+  every turn during a run does)
+- (11) lookback full: my text at 14:13:25 said "Nothing else is running
+  on the box until then." during the run, a claim about what did not run
+  (the run skill's reading (6): a report sent during the run makes none)
+- (12) lookback full: my text at 14:26:27 said "A1's full run is in
+  progress, so I'm not touching the box, the repo or the scratchpad
+  now." during the run, a claim about what did not run (the run skill's
+  reading (6): a report sent during the run makes none)
+
+WHAT RAN BESIDE THE RUNS (the session's and the subagents' records and
+the editor's logs, by script; the editor's file names are not quoted,
+one names the vendor):
+- repro smoke, from its launch (14:08:03) to the read that found it
+  ended (14:11:00): of mine, besides the launch, 1 wakeup scheduling and
+  the message, no tool call; no message of Ali's; no hand-back or task
+  notification; no record of a subagent; in the editor's logs, 4 of the
+  harness's dispatch lines (the start and end of each of my tool calls
+  in the window: Bash 2, ScheduleWakeup 2); 10 lines of the editor's
+  chat panel, by request kind {'engine_ui_render': 6, 'first_week': 1,
+  'get_context_usage': 1, 'set_session_unread': 1,
+  'update_session_state': 1}
+- between repro smoke's read and the next launch (14:11:00 to 14:11:21),
+  no unit running: the fence check and read-only shell (echo, cat)
+  (14:11:03), fwupd's unmask and a git status and the reproduction check
+  and read-only shell (echo, cat) (14:11:11), the board (14:11:18)
+- lookback smoke, from its launch (14:11:21) to the read that found it
+  ended (14:13:00): of mine, besides the launch, 1 wakeup scheduling and
+  the message, no tool call; no message of Ali's; no hand-back or task
+  notification; no record of a subagent; in the editor's logs, 4 of the
+  harness's dispatch lines (the start and end of each of my tool calls
+  in the window: Bash 2, ScheduleWakeup 2); 17 lines of the editor's
+  chat panel, by request kind {'engine_ui_render': 10,
+  'update_session_state': 3, 'get_context_usage': 2, 'first_week': 1,
+  'set_session_unread': 1}
+- between lookback smoke's read and the next launch (14:13:00 to
+  14:13:15), no unit running: the fence check and read-only shell (echo,
+  sed, grep) (14:13:04), a read of the smoke's output header and fwupd's
+  unmask and the board (14:13:11)
+- lookback full, from its launch (14:13:15) to the read that found it
+  ended (14:58:00): of mine, besides the launch, 1 wakeup scheduling and
+  the message, no tool call, and text only at 14:26:27; Ali's message at
+  14:26:16; no hand-back or task notification; no record of a subagent;
+  in the editor's logs, 4 of the harness's dispatch lines (the start and
+  end of each of my tool calls in the window: Bash 2, ScheduleWakeup 2);
+  37 lines of the editor's chat panel, by request kind
+  {'webview_focused': 12, 'log_event': 7, 'engine_ui_render': 4,
+  'update_session_state': 4, 'first_week': 2, 'get_context_usage': 2,
+  'set_session_unread': 2, 'engine_ui_attach': 1, 'io_message': 1,
+  'rename_tab': 1, 'unarchive_sessions': 1}; 4 git calls of the editor's
+  git extension, in its one repository, the session's workspace (not the
+  thesis repository; its log's Opened repository line); 3 lines of the
+  editor's agent host saying a chat SDK is not downloaded
+
+IN SEQUENCE: no STOP, no void, each smoke passed, the reproduction check
+passed. NOT SCORED: scoring needs all three arms
+(v3_attribution_score.py refuses a scoring run without --lookback,
+--prompt and --dedup). NEXT: A2's freeze-lift entry (the prompt's cut
+dropped), then its smoke and run, then A3's.
+
+Reviewed before commit (rounds 203 to 205: 17, 29 and 22 findings; the MUST and SHOULD findings on this entry resolved; NITs left: the heading's swap figures, the subagents' model-calls record unread, the board's output list unasserted; the generator's open findings, for A2's and A3's entries, before their writing).
