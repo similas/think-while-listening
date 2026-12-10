@@ -20940,3 +20940,70 @@ nothing ran in between (no twl unit, the tree as the session left it at
   compile-reports.
 
 Reviewed before commit (round 192: 11 findings, 11 resolved; round 193: 3 findings, 3 resolved).
+
+## 2026-12-10 — 9975436'S GATE, CLEAN RE-RUN, COMPILE AND OVERLEAF PUSHES: the gate's first failure on formatting; 40 of 40 claim lines on the clean build; paper and thesis exit 0, the short paper's content end where 36c5253 left it; four overfull boxes more in the thesis, the four v3 ledger rows; both projects pushed
+
+The rest of STEP 4 after 9975436 ("THE V3 CLAIMS REGISTERED AND
+REGENERATED", above).
+
+- THE GATE ON 9975436 (round 194's finding 10), after rounds 192 and 193:
+  the first make check failed at ruff format --check (Makefile:19), where
+  make stopped, so mypy and pytest ran only in the second; on
+  src/scripts/paper_sources.py, whose v3 claim statements were split
+  string literals (its line, copied by script from the session's record:
+  "1 file would be reformatted, 254 files already formatted"). ruff format
+  joined them (09:54:40), which leaves each string's value unchanged. A
+  script then counted, for every claim, the RESULTS.md headings its
+  statement heads: each of the 15 v3 claims heads exactly one; the five
+  other claims that do not (p9_items, in no section; four tax claims, in
+  two sections each) gave the same counts on 03f7e55's registry and
+  RESULTS.md. Rounds 192 and 193 reviewed the registry before the
+  reformat. The second make check passed, and the commit followed. That
+  check's last line, by script:
+    633 passed, 22 skipped, 1 warning in 33.47s
+- THE CLEAN RE-RUN, as that entry's REPRODUCTION CHECK promised:
+  src/scripts/claim_repro_check.py over the six committer sources
+  (step2_loop, stop_reading, v2_score, v2_conv, v3_score, v3_conv), on the
+  clean build 9975436 (results/raw/run_logs/
+  20261210_v3_claim_repro_clean/repro.log, 09:55:46; its header names the
+  build without -dirty, and RESULTS.md's sha256 equals the dirty runs',
+  read by hand). Its last line:
+    REPRODUCTION: 40 of 40 claim lines identical to their recorded log lines; 0 differ
+- THE COMPILE (the CI's report, compile-reports, compile/9975436.../
+  summary.txt, read 09:57). Its lines, copied by script:
+    BUILD paper: latexmk exit 0, its error lines 0; TeX Live 2026; 8 pages (main.pdf); errors 0; missing files 0; overfull 1; underfull 36; warnings 0 (0 distinct); bibtex warnings 0; absent logs none; max_print_line 4000, lines at that width 0
+    engine: pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026); switches in main.tex: \extendedfalse \anonymousfalse
+    TWL-PAGES limitations-end=4 fig:stages=1 fig:tax=2 fig:penalties=0 fig:window=3 tab:allocator=2 fig:listener=4
+    TWL-POS limitations-end x=33839756sp y=11827620sp
+    BUILD thesis: latexmk exit 0, its error lines 0; TeX Live 2026; 92 pages (main.pdf); errors 0; missing files 0; overfull 22; underfull 321; warnings 4 (3 distinct); bibtex warnings 0; absent logs none; max_print_line 4000, lines at that width 0
+  The paper: the committed switches are the short build's, and its pages,
+  float pages and content end (TWL-PAGES, TWL-POS) equal 36c5253's lines
+  (identical, compared by script), so Ali's one line of margin stands as
+  36c5253 measured it. The extended build, which carries the new sentence,
+  is not what CI compiles (the committed switches); its compile is owed.
+  The thesis: overfull 22 where 36c5253's report gave 18 (its BUILD line:
+  "BUILD thesis: latexmk exit 0, its error lines 0; ... overfull 18").
+  Between the two main.logs (their Overfull and Warning lines, sorted and
+  compared by diff, read by hand), four boxes are new: 8.93086pt at lines
+  57--58, 58--59 and 60--61, and 65.69084pt at 59--60, all in
+  generated/ledger_full.tex (the open file before them in the log, read by
+  hand), whose lines 57 to 60 are the four v3 ledger rows. They have the
+  widths of the boxes v2's four rows already gave at lines 53 to 56, so
+  the generated appendix gives them, not the prose. Two boxes moved lines
+  only (1.02159pt, 9--57 to 9--61; 260.71014pt, 269--280 to 289--300). The
+  warnings are 4, 3 distinct, as at 36c5253.
+- OVERLEAF (the overleaf skill; Ali's STEP 4, "both Overleaf projects
+  pushed"). Both clones pulled first: no Overleaf edit since the last
+  pushes (git log from the last push to HEAD empty for both, read by hand;
+  the last pushes: "f2980d8 Paper: TTFA reworded, one line of margin, from
+  d164dff"; "96e3e5b Thesis: verify fixes and Ali's 2 (a), from 36c5253").
+  The paper bundle: no file only on Overleaf; main.tex and four generated
+  files differ; the switches as committed. Pushed: "0b057cd Paper: v3's
+  verdict in Limitations, from 9975436". The thesis bundle: no file only
+  on Overleaf; six chapter files and four generated files differ. Pushed:
+  "a3a004a Thesis: v3 scored, ch1, ch3, ch6-8, from 9975436". Each clone
+  level with its remote after its push, read by hand. The token stayed in
+  the credential helper. Overleaf's own compiles are Ali's to read; they
+  are not readable from here.
+
+Reviewed before commit (round 194: 10 findings, 10 resolved; round 195: 3 findings, 3 resolved).
