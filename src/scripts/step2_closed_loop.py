@@ -82,6 +82,15 @@ S'(2), the model's latest on-policy directory; --train-log, the fit of
 every turn with the lookback, the prompt and the dedup; a RULE line states
 the rule; the header says v3 true and records the rule. Not with --v2.
 
+WITH --v3 --drop PART (the REGISTRATION of 2026-12-10, "the v3 attribution
+loops"; DESCRIPTIVE): as --v3, under v3's rule with one part dropped,
+scripts/v3_pilot_plan.DROPS[PART]: lookback (the v2 rule: without a lookback
+the prompt's cut and the dedup act on nothing), prompt (the prompt up to the
+committed end, v2's) or dedup (none). The RULE line names the part; every
+turn is checked under the arm's rule; the header records "drop". Scored by
+v3_attribution_score.py, never by step2_v2_score.py (its header check
+refuses a rule that is not v3's).
+
 Run in ~/.venvs/twl-learn with PYTHONPATH=src, from the repository root:
 
     step2_closed_loop.py --models results/raw/step2/primary --config L63_R200_text --seed 2
@@ -121,7 +130,7 @@ from scripts.commit_labels import (
 from scripts.la_operating_point import provenance
 from scripts.step2_train import NUMERIC, features
 from scripts.step2_v2_tau import chosen_tau, lineage_v3, train_choice
-from scripts.v3_pilot_plan import RULES
+from scripts.v3_pilot_plan import DROPS, rule_name, rule_of
 from twl import clocks
 from twl.closed_loop import ModelCommitter, Row
 from twl.commit import Word
@@ -181,6 +190,12 @@ def main() -> None:
     p.add_argument("--v3", action="store_true", help="the v3 rule (the v3 PRE-REGISTRATION)")
     p.add_argument("--train-log", type=Path, default=None, help="step2_train.py's log (--v3)")
     p.add_argument(
+        "--drop",
+        choices=sorted(DROPS),
+        default=None,
+        help="with --v3: v3's rule with this part dropped (the attribution loops)",
+    )
+    p.add_argument(
         "--reproduce",
         type=Path,
         default=None,
@@ -189,6 +204,7 @@ def main() -> None:
     args = p.parse_args()
     if args.v2 and args.v3:
         raise SystemExit("--v2 and --v3 are two rules; give one")
+    rule_of(args.v3, args.drop)  # --drop takes --v3
     v2like = args.v2 or args.v3
     # SIGTERM (the launcher's stop, the watchdog's) raises SystemExit, so the
     # abort record below is written before the process ends.
@@ -315,10 +331,10 @@ def main() -> None:
     say(f"VALIDITY replay: step 1's settings and hypothesis model, with the guard on: {mine}")
     if v2like and settings.tail_guard_s != GUARD_S:
         stop(f"the replay's tail guard {settings.tail_guard_s} is not the v2 rule's {GUARD_S}")
-    rule = RULES["v3"] if args.v3 else RULES["v2"]
+    rule, name = rule_of(args.v3, args.drop), rule_name(args.v3, args.drop)
     if v2like:
         say(
-            f"RULE {'v3' if args.v3 else 'v2'}: lookback {rule.lookback_s} s; prompt before the "
+            f"RULE {name}: lookback {rule.lookback_s} s; prompt before the "
             f"decode start {rule.prompt_before_start}; dedup up to {rule.dedup_max_n} words; "
             f"tail guard {settings.tail_guard_s} s; tau {args.tau}"
         )
@@ -420,6 +436,7 @@ def main() -> None:
         "v2": args.v2,
         "v3": args.v3,
         "rule": dataclasses.asdict(rule) if v2like else None,
+        "drop": args.drop,
         "snap": False,  # the AMENDMENT of 2026-11-30: snapping dropped
         "tau_log": str(args.tau_log) if args.tau_log else None,
         "train_log": str(args.train_log) if args.train_log else None,
@@ -449,7 +466,7 @@ def run_files(  # type: ignore[no-untyped-def]
     """The replay over the files, checkpointing each; progress with the board.
     Returns the maximum tj read."""
     v2like = args.v2 or args.v3
-    rule = RULES["v3"] if args.v3 else RULES["v2"]
+    rule, name = rule_of(args.v3, args.drop), rule_name(args.v3, args.drop)
     t_run = time.monotonic()
     tj0, si0, so0 = (
         read_tj_c(),
@@ -502,7 +519,6 @@ def run_files(  # type: ignore[no-untyped-def]
                             dedup_max_n=rule.dedup_max_n,
                         )
                     except ValueError as e:
-                        name = "v3" if args.v3 else "v2"
                         line = f"STOP: {uid} turn {k}: not the {name} rule's: {e}"
                         print(line, flush=True)
                         if args.log:
