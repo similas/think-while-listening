@@ -22554,3 +22554,110 @@ NEXT: the scoring by v3_attribution_score.py on this commit, its entry,
 the reviewer, a commit; the report to Ali.
 
 Reviewed before commit (round 208: 9 findings, no MUST; its SHOULDs and 5 of its 7 NITs resolved; N5 kept, the ruling in both the qualifier and the notes; N7 the renderer's, older than this change).
+
+## 2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]
+
+Run on 34c4925 (the log's header; a clean build), after A3's entry and
+the relabel-3 edits, as the amendment ordered. The command and every
+line of its log, copied by script from
+results/raw/run_logs/20261210_v3_attr_score/score.log (sha256
+ebaf6d324f1c359e; the log is gitignored (.gitignore:3, results/raw/*),
+so this entry carries every line):
+
+    # v3_attribution_score.py build 34c492551eb0bcb8585b506485d9a9e9481650cc; --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log --log results/raw/run_logs/20261210_v3_attr_score/score.log
+    VALIDITY REPRODUCED: results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl (build cc9615f) equals results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl (build 8e89649) on 3 files, 3 turns, 10 hypotheses, every recorded field but the wall clock
+    VALIDITY builds: the comparator's smoke ran on the comparator's build 8e89649 with its arguments, model, tau and replay settings; the reproduction smoke ran on cc9615f; each arm's arguments (but --out, --log, --drop), model, tau and replay settings are the comparator's, and its build has the reproduction smoke's src/ (lookback cc9615f, prompt dfa0328, dedup 6ee8d9e)
+    VALIDITY lineage: results/raw/step2/v3_m2 is M'(2) of the v3 lineage, its streams results/raw/commit_labels/v3_s1, results/raw/commit_labels/v3_s2; L15_R600_text_s0 at tau 0.52, as results/raw/run_logs/20261209_v3_tau3/tau.log chose it on results/raw/commit_labels/v3_s2/librispeech-test-clean.onpolicy
+    VALIDITY the v3 rule: results/raw/step2/v3_loop_s0/closed_loop.jsonl (build 8e89649, clean; guarded; tail guard 0.3 s); lookback 1.0 s, prompt before the decode start True, dedup up to 5; every turn follows its rule (check_turn); counted by centre
+    VALIDITY v3 without the lookback: results/raw/step2/v3_attr_lookback/closed_loop.jsonl (build cc9615f, clean; guarded; tail guard 0.3 s); lookback 0.0 s, prompt before the decode start False, dedup up to 0; every turn follows its rule (check_turn); counted by start; no prompt recorded (without a lookback the replay records none: v2's prompt holds by its code path, unchecked here)
+    VALIDITY v3 without the prompt's cut: results/raw/step2/v3_attr_prompt/closed_loop.jsonl (build dfa0328, clean; guarded; tail guard 0.3 s); lookback 1.0 s, prompt before the decode start False, dedup up to 5; every turn follows its rule (check_turn); counted by centre
+    VALIDITY v3 without the dedup: results/raw/step2/v3_attr_dedup/closed_loop.jsonl (build 6ee8d9e, clean; guarded; tail guard 0.3 s); lookback 1.0 s, prompt before the decode start True, dedup up to 0; every turn follows its rule (check_turn); counted by centre
+    VALIDITY anchors: on step 1's stream, LA-2 commits 7038 (correct 6716), correct-committed 6718, the oracle 11845: the anchors log's totals
+    VALIDITY comparator: its LOOP line equals results/raw/run_logs/20261209_v3_score/score.log's: LOOP L15_R600_text_s0 (tau 0.52): g_cl = 0.5861 [0.5410, 0.6289] (model 9723 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0437 [0.0387, 0.0488] (10167 commits)
+    VALIDITY mechanism: the comparator's (after a commit, 146 of 1555 offers stop at the first word: 0.0939 [0.0750, 0.1129]) equals results/raw/run_logs/20261209_v3_score/score.log's
+    COMPARATOR (the v3 rule): LOOP L15_R600_text_s0 (tau 0.52): g_cl = 0.5861 [0.5410, 0.6289] (model 9723 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0437 [0.0387, 0.0488] (10167 commits); mechanism after a commit, 146 of 1555 offers stop at the first word: 0.0939 [0.0750, 0.1129]
+    ARM lookback (v3 without the lookback): g_cl = 0.1342 [0.0535, 0.2123] (model 7406); false-commit rate 0.0471 [0.0411, 0.0533] (7772 commits); mechanism after a commit, 544 of 1556 offers stop at the first word: 0.3496 [0.3130, 0.3857]
+    ATTRIBUTION lookback: the comparator minus the loop without the lookback, paired by file: Delta g_cl = +0.4519 [+0.3705, +0.5297] -> the CI lies entirely above 0: on this model at this tau, the comparator closes more of LA-2's gap to the oracle with the lookback (and so the prompt's cut and the dedup, which act only with it) than without it
+    BESIDE lookback: Delta false-commit rate -0.0034 [-0.0083, +0.0014]; Delta mechanism share -0.2557 [-0.2909, -0.2204] (the comparator minus the loop)
+    ARM prompt (v3 without the prompt's cut): g_cl = 0.4240 [0.3726, 0.4720] (model 8892); false-commit rate 0.0435 [0.0383, 0.0490] (9296 commits); mechanism after a commit, 228 of 1568 offers stop at the first word: 0.1454 [0.1179, 0.1716]
+    ATTRIBUTION prompt: the comparator minus the loop without the prompt's cut, paired by file: Delta g_cl = +0.1621 [+0.1152, +0.2118] -> the CI lies entirely above 0: on this model at this tau, the comparator closes more of LA-2's gap to the oracle with the prompt's cut than without it
+    BESIDE prompt: Delta false-commit rate +0.0002 [-0.0032, +0.0037]; Delta mechanism share -0.0515 [-0.0768, -0.0250] (the comparator minus the loop)
+    ARM dedup (v3 without the dedup): g_cl = 0.5844 [0.5392, 0.6263] (model 9714); false-commit rate 0.0452 [0.0402, 0.0505] (10174 commits); mechanism after a commit, 148 of 1554 offers stop at the first word: 0.0952 [0.0763, 0.1141]
+    ATTRIBUTION dedup: the comparator minus the loop without the dedup, paired by file: Delta g_cl = +0.0018 [-0.0006, +0.0060] -> the CI includes 0: not detectable at n = 574 files (the paired 95 % CI spans [-0.0006, +0.0060])
+    BESIDE dedup: Delta false-commit rate -0.0015 [-0.0023, -0.0009]; Delta mechanism share -0.0013 [-0.0034, +0.0000] (the comparator minus the loop)
+    BESIDE lookback, by centre (descriptive): g_cl = 0.1342 [0.0535, 0.2123] (model 7406); Delta g_cl = +0.4519 [+0.3705, +0.5297]; per file, the same counts as by start (expected: without a lookback every decode starts at the committed end, so by start and by centre take the same fresh words)
+
+THE PAIRING (by script): the comparator's and each arm's
+closed_loop.jsonl hold the same 574 files in the same order, so every Δ
+is paired on all 574 files, on the same 2000 bootstrap draws (seed 0,
+the draws the v3 verdict used; the scorer's docstring). No arm lost a
+file; the item sets are equal. The registered "574 files and 15220
+scored final words per loop" is checked in the scorer's code ("if
+(len(per), words) != (FILES, WORDS):", by script) and has no VALIDITY
+line of its own; for the arms it runs after the COMPARATOR line. A
+failure there ends in a STOP line (the amendment's 7), and the log holds
+none (by script).
+
+EACH LOOP AGAINST V3'S 0.5861 [0.5410, 0.6289] (the COMPARATOR line
+above; Ali's GO of 14:26:16):
+- A1, v3 without the lookback: g_cl 0.1342 [0.0535, 0.2123] against v3's
+  0.5861 [0.5410, 0.6289]; the registered number, paired by file: Δg_cl
+  +0.4519 [+0.3705, +0.5297], its CI entirely above 0: "the CI lies
+  entirely above 0: on this model at this tau, the comparator closes
+  more of LA-2's gap to the oracle with the lookback (and so the
+  prompt's cut and the dedup, which act only with it) than without it"
+- A2, v3 without the prompt's cut: g_cl 0.4240 [0.3726, 0.4720] against
+  v3's 0.5861 [0.5410, 0.6289]; the registered number, paired by file:
+  Δg_cl +0.1621 [+0.1152, +0.2118], its CI entirely above 0: "the CI
+  lies entirely above 0: on this model at this tau, the comparator
+  closes more of LA-2's gap to the oracle with the prompt's cut than
+  without it"
+- A3, v3 without the dedup: g_cl 0.5844 [0.5392, 0.6263] against v3's
+  0.5861 [0.5410, 0.6289]; the registered number, paired by file: Δg_cl
+  +0.0018 [-0.0006, +0.0060], its CI includes 0: "the CI includes 0: not
+  detectable at n = 574 files (the paired 95 % CI spans [-0.0006,
+  +0.0060])"
+
+THE COUPLING. As A1's results entry stated it for this entry, its item 4
+(copied by script): "The coupling, stated in the scoring entry as here:
+the dedup compares only committed words ending after the decode start,
+and the prompt's cut keeps the committed words ending at or before it.
+Without a lookback the decode starts at the committed end, so the first
+finds none and the second keeps all, and the replay refuses either
+option without a lookback (twl.label_replay.replay; the registration's
+A1). So A1's Δ holds the lookback with the two parts that act only
+through it, and also the change of counting mode and of the hypotheses'
+cadence (the amendment's 3). A2's and A3's are each one part's share, on
+this model, at this tau, given the other two. The parts interact and no
+loop drops the lookback alone, so the three Δs need not add up to v3's
+gain over v2 (the registration)." The registration's WHAT THIS PASS CAN
+AND CANNOT SHOW (copied by script): "Each arm drops one part with the
+others in place. So each Δg_cl is that part's share on this model, at
+this tau, given the rest." "The three need not add up to v3's gain over
+v2: the parts interact. In A1 the other two act on nothing, so its Δ is
+the three parts together on this model. The prompt's cut and the dedup
+are separable only with the lookback in place." Its amendment, items 3
+and 4 (copied by script): "A1's Δ also holds the change of counting mode
+(by start, against the comparator's by centre) and of the hypotheses'
+cadence, as registered." "The scorer prints whether its per-file counts
+equal those by start. If they do, the counting mode's part in A1's Δ is
+0 by construction, not a measurement." The BESIDE line counting A1 by
+centre reports the same per-file counts as by start, so the counting
+mode's part in A1's Δ is 0 by construction, and A1's Δ is the lookback
+with the two parts that act only through it, plus the change in the
+hypotheses' cadence (copied above).
+
+WHAT IT CANNOT SHOW (the registration, copied by script): "A1 is not
+v2's verdict loop. Its model is M'(2), fit on v3's streams, at the tau
+chosen under v3's count. v2's loops ran M(3) under the v2 rule, each at
+its own tau. A1 shows what removing the lookback does to this model, not
+what v2 did." "In-sample: the 574 are the files v3's verdict was judged
+on, after the earlier designs were examined on them. The pass uses one
+model seed, so the spread over model seeds is not measured. It is a
+replay on a simulated clock. Out of sample and live remain for the
+phase's step 5 and the sealed set."
+
+NEXT: the report to Ali; then step 5's facts (Ali's 5 (a)): item sets,
+run plan, durations, for Ali's registration.
+
+Reviewed before commit (round 209: 10 findings, 2 MUST; all 10 resolved: the coupling and the A1-is-not-v2 item copied in, the unpaired overlaps and the sum dropped, the word-count check stated).
