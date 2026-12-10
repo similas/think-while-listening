@@ -22244,3 +22244,224 @@ entry, the reviewer, a commit; then the relabel-3 edits under src/ and
 make results (the amendment), then the scoring.
 
 Reviewed before commit (round 206: its findings on this entry, the two typed values, resolved by script).
+
+## 2026-12-10 — V3 ATTRIBUTION LOOP A3 DONE (the dedup dropped; M'(2) seed 0 at 0.52, the 574 selection files): no STOP; the last arm; unscored until the relabel-3 edits and make results; swap recorded, no departure found by script; an SSH session of user ali ended during it, the run went on
+
+A3 ran under its freeze-lift entry, committed as 6ee8d9e (its snapshots,
+its reads, its board, its build). The snapshots' sha256 equal the lift
+entry's (v3_attr_dedup_launch.sh b1c6cddec6ea5fc8; v3_attr_dedup.sh
+ec6a165da771d8e8), and each file is older than the smoke's launch (by
+script).
+
+A3'S SMOKE (unit twl-v3-attr-dedup-smoke; never scored; its header
+records drop "dedup", 3 files and the build 6ee8d9e). Copied by script:
+
+    [2026-12-10T17:12:27-0500] watchdog: guarding pid 1389385, ceiling 85.0 C, trips [74.0, 95.0, 104.5], poll 2.0s
+    ARMED 2026-12-10T17:12:28-05:00
+    [2026-12-10T17:12:45-0500] watchdog: guarded pid 1389385 exited; peak tj 62.0 C over 9 samples
+    DONE: 3 files in 10 s; tj max 61.4 C, now 60.7 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +0; results/raw/step2/v3_attr_dedup_smoke/closed_loop.jsonl
+    RULE v3 without the dedup: lookback 1.0 s; prompt before the decode start True; dedup up to 0 words; tail guard 0.3 s; tau 0.52
+
+A3 (unit twl-v3-attr-dedup-full). Copied by script:
+
+    [2026-12-10T17:14:13-0500] watchdog: guarding pid 1389702, ceiling 85.0 C, trips [74.0, 95.0, 104.5], poll 2.0s
+    ARMED 2026-12-10T17:14:14-05:00
+    [2026-12-10T17:56:49-0500] watchdog: guarded pid 1389702 exited; peak tj 66.5 C over 1276 samples
+    DONE: 574 files in 2548 s; tj max 66.4 C, now 65.2 C; swap used 0 MB; swap traffic since the start pswpin +0, pswpout +0; results/raw/step2/v3_attr_dedup/closed_loop.jsonl
+    RULE v3 without the dedup: lookback 1.0 s; prompt before the decode start True; dedup up to 0 words; tail guard 0.3 s; tau 0.52
+
+Its closed_loop.log has 8 VALIDITY lines and no STOP line; neither
+unit's driver logs hold a STOP, ABORTED or Traceback line (by script).
+Its output, results/raw/step2/v3_attr_dedup/closed_loop.jsonl (sha256
+3420fbd9e2300107, by script): a header (build 6ee8d9e, drop "dedup",
+rule lookback 1.0 s, prompt before the start True, dedup 0; 574 files,
+no limit, no snapping, tau 0.52) and 574 records, verdict loop 1's 574
+selection files in its order (by script).
+
+THE BOARD before each launch (scratch records, read by script): build
+6ee8d9e; twl-llama stopped (llama_server.sh stop, exit 0; the unit
+inactive) and no llama-server process; swapoff -a and swapon -a (exit 0
+each), 0 used; zram off; fwupd's two units masked and fwupd inactive;
+the run lock free; spotifyd active; the tree clean; dedup smoke
+17:12:23, tj 60.5 C; dedup full 17:14:10, tj 60.3 C. fwupd unmasked
+after each unit's fence check: dedup smoke exit 0 at 17:14:10; dedup
+full exit 0 at 17:59:07.
+
+THE FENCE (v3_attr_fence.sh, sha256 9ec38d40f021a3f1 in each record;
+scratch records, read by script). Windows: dedup smoke 17:12:27 to
+17:12:45; dedup full 17:14:13 to 17:56:49. Each opens at the unit's
+guarding line, at or after the launch's clock read: dedup smoke launched
+17:12:27, its window from 17:12:27 (the same second); dedup full
+launched 17:14:13, its window from 17:14:13 (the same second). The unit
+journal's start line: dedup smoke 17:12:27; dedup full 17:14:13. In
+each: launch.log's "watchdog exit 0" line, driver.log's "=== done" line,
+and the unit journal's start and "Consumed" lines (a --collect unit's
+Result=success and ExecMainStatus=0 are its defaults whatever the run
+did, the run skill); no process left in the driver's process group; in
+the repository outside .git, only the run's own logs, output and the run
+lock; in .git one entry, .git itself (by inference the driver's git
+calls at its start); nothing in the scratchpad; the kernel journal
+empty. After each window, until its fence check: in the repository only
+the run's own log directory and its files; in .git nothing; in the
+scratchpad only the fence's own record; llama-server.log unchanged since
+2026-12-04 10:37:56. The user journal: dedup smoke {'systemd
+init.scope': 1, 'sudo twl-v3-attr-dedup-smoke.service': 3}; dedup full
+{'systemd init.scope': 1, 'sudo twl-v3-attr-dedup-full.service': 3}. The
+system journal (journalctl at writing, by script, each count equal to
+the fence record's; the fence record keeps the first 60 lines): in dedup
+smoke's window, by identifier {'tailscaled': 3}; the network daemon's 3
+lines: 3 lines of a relay not knowing a peer, its route removed; in
+dedup full's window, by identifier {'tailscaled': 169, 'CRON': 6,
+'sshd': 1, 'systemd-logind': 1, 'systemd': 2, 'anacron': 2,
+'wpa_supplicant': 1}; the network daemon's 169 lines: 145 lines of a
+relay not knowing a peer, its route removed; 7 relay connection changes;
+4 new-peer-contact lines; 3 relay status reports; 3 direct-path changes;
+2 network-condition reports; 2 lines of its own endpoints changing; 2
+rate-limit notices; 1 network-map cache update; the rate-limit notices
+report 1 further line suppressed (their "(N dropped)" values, summed;
+their format string is the shape of the lines of a relay not knowing a
+peer, its route removed, by script); the others: the hourly cron at
+17:17:01; sshd's "session closed for user ali" at 17:19:20; logind's
+"Session N logged out" at 17:19:20; the anacron check at 17:30:01;
+systemd starting anacron at 17:30:52; anacron's run at 17:30:52; systemd
+ending anacron at 17:30:52; anacron's "Normal exit (0 jobs run)" at
+17:30:52; a wpa_supplicant group rekeying line at 17:33:03; and 4 cron
+session lines (opened and closed) at those commands' seconds. After
+dedup smoke's window, until its fence check (17:12:45 to 17:14:06, the
+first bound that reproduces the fence's count; the fence's count
+{'tailscaled': 15}), by identifier {'tailscaled': 15}; the network
+daemon's 15 lines: 15 lines of a relay not knowing a peer, its route
+removed; after dedup full's window, until its fence check (17:56:49 to
+17:59:06, the first bound that reproduces the fence's count; the fence's
+count {}), none. No address is recorded. The replay's clock is
+simulated, so wall time, clocks and swap enter no number (the driver's
+BOARD line); none of these lines' processes wrote in the repository or
+the scratchpad in the windows (the fence's lists).
+
+SWAP (the DONE lines and the fence's /proc/swaps after each unit; by
+script): dedup smoke: 0 pages out and 0 in by its DONE line; /proc/swaps
+0 kB used after it, 0 pages of 4096 bytes (ARITHMETIC: 0 / 4), 0 more
+than the DONE line's out (ARITHMETIC); dedup full: 0 pages out and 0 in
+by its DONE line; /proc/swaps 0 kB used after it, 0 pages of 4096 bytes
+(ARITHMETIC: 0 / 4), 0 more than the DONE line's out (ARITHMETIC). The
+BOARD line holds: swap enters no number.
+
+AN SSH SESSION OF USER ali ENDED DURING A3 (by script). At 17:19:20 the
+system journal holds sshd's "pam_unix(sshd:session): session closed for
+user ali" and logind's "Session 3831 logged out. Waiting for processes
+to exit." (session 3831: "New session 3831 of user ali." at 09:35:49 on
+2026-12-10; no "Removed session 3831." line to writing; loginctl
+show-session at writing: Remote=yes, State=closing). The journal does
+not show what ended it. The session is the editor's connection: its
+scope, session-3831.scope, holds the editor's server and this session's
+harness, which schedules the wakeups: the harness's parent is the
+extension host whose launch the server logged (by pid), and its
+ancestors are in the scope (10 processes, by cgroup and /proc at
+writing; no address or argument kept). At 17:19:50 (30 s later,
+ARITHMETIC) the editor's server logged "The client has disconnected,
+will wait for reconnection 3h before disposing...". At each of the 4
+session closes since 2026-12-08, the server's disconnect line followed
+sshd's by 30 s (by script). The wakeup chain held: the full run's wakeup
+fired at 17:59:00, 2350 s after the disconnect (ARITHMETIC), inside that
+wait. On the two earlier days whose extension host ended with no other
+client in between, it ended 10809 s after sshd's close on 2026-12-08 and
+10810 s after sshd's close on 2026-12-09 (ARITHMETIC); on the other, it
+ended 301 s after another client connected (2026-12-09 14:07:29,
+ARITHMETIC). The run went on: its guarded process exited at 17:56:49
+(2249 s after 17:19:20, ARITHMETIC), and its DONE line above counts 574
+files. Not a void, and reported here: the run skill's fence check
+expects "no extension, login-session or fwupd" line in the system
+journal, and these two are login-session lines; its void rule is "A
+change to code or config, or a process, under a running arm VOIDS that
+run", and neither line is a change to code or config or a process under
+the arm: the fence's lists hold only the run's own writes, and the unit
+ran under the user manager (systemd-run --user, the launch command),
+outside any login session, the user lingering (Linger=yes, loginctl
+show-user, at writing, after the run). NOTES records earlier session
+ends during a run: the step-2 relabel of 2026-11-24, aborted by "the
+teardown of the session task it was launched from" before runs became
+user units (the CORRECTION in V2 VERDICT LOOP 1's entry); V2 RELABEL 4
+(2026-12-02, "AN SSH SESSION OF USER ali ENDED DURING THE RUN"); and V3
+RELABEL 1 (2026-12-09, "a login session (the editor's, by inference)
+ended during it and the next wakeup never fired", its login-session line
+reported); this entry follows the last, the cgroup in place of its
+inference.
+
+THE WAKEUPS (the session's record, by script):
+- dedup smoke: launched 17:12:27 (the launch command's clock read);
+  HH:MM by the lift entry 17:14 (ARITHMETIC: the launch plus 1 min, up
+  to the minute); the message's 17:14. Its read: a wakeup scheduled at
+  17:12:32 with 84 s (for 17:13:56, ARITHMETIC); the tool gave "17:14:00
+  (in 87s)"; it fired at 17:14:00; the read, at 17:14:01, the unit's
+  state (systemctl --user show) and a clock read, found the unit ended.
+  Its one message, at 17:12:34, beginning "Running until 17:14: A3's
+  smoke (unit twl-v3-attr-dedup-smoke, launched 17:12:27, 3 files)."
+  (with its summary; copied by script).
+- dedup full: launched 17:14:13 (the launch command's clock read); HH:MM
+  by the lift entry 17:59 (ARITHMETIC: the launch plus 44 min, up to the
+  minute); the message's 17:59. Its read: a wakeup scheduled at 17:14:19
+  with 2678 s (for 17:58:57, ARITHMETIC); the tool gave "17:59:00 (in
+  2681s)"; it fired at 17:59:00; the read, at 17:59:02, the unit's state
+  (systemctl --user show) and a clock read, found the unit ended. Its
+  one message, at 17:14:21, beginning "Running until 17:59: A3 (unit
+  twl-v3-attr-dedup-full, launched 17:14:13, 574 files)." (with its
+  summary; copied by script).
+
+DEPARTURES (by script from the session's record, against the run skill;
+recorded):
+- none found by script: each read was its unit's systemctl --user show
+  alone (with a clock read); each first wakeup fired at the lift entry's
+  HH:MM; each message has the lift entry's shape, HH:MM, unit and launch
+  time; no turn on a message during a run; no text of mine in a window
+  matched the claim patterns (beside.CLAIM); my only texts in the
+  windows are the messages above.
+
+NOTES ON THE READS (by script):
+- dedup smoke: the first wakeup was asked for 17:13:56 (ARITHMETIC), not
+  17:14:00; the tool set it on the whole minute 17:14:00, so it fired at
+  HH:MM
+- dedup full: the first wakeup was asked for 17:58:57 (ARITHMETIC), not
+  17:59:00; the tool set it on the whole minute 17:59:00, so it fired at
+  HH:MM
+- A1's results entry counted a first wakeup asked before HH:MM:00 that
+  fired at HH:MM as a departure (its (6) and (9)); this entry notes it
+  instead, since the run skill's line is on the wakeup's time ("The
+  first wakeup is at HH:MM"); read as A1's entry did, the notes above
+  are departures.
+
+WHAT RAN BESIDE THE RUNS (the session's and the subagents' records and
+the editor's logs, by script; the editor's file names are not quoted,
+one names the vendor):
+- dedup smoke, from its launch (17:12:27) to the read that found it
+  ended (17:14:01): of mine, besides the launch, 1 wakeup scheduling, no
+  read that found it running, and the message, no tool call; no message
+  of Ali's (the user records and the queued messages); no hand-back or
+  task notification; no record of a subagent; in the editor's logs, 6 of
+  the harness's dispatch lines (the start and end of each of my tool
+  calls in the window: Bash 4, ScheduleWakeup 2)
+- between dedup smoke's ending read and the next launch (17:14:01 to
+  17:14:13), no unit running: the fence check and a read of the smoke's
+  output header and a python3 -c call (its code in the session's record)
+  and read-only shell (echo, sed, cut, grep) (17:14:05), fwupd's unmask
+  and the board and read-only shell (sed) (17:14:10)
+- dedup full, from its launch (17:14:13) to the read that found it ended
+  (17:59:02): of mine, besides the launch, 1 wakeup scheduling, no read
+  that found it running, and the message, no tool call; no message of
+  Ali's (the user records and the queued messages); no hand-back or task
+  notification; no record of a subagent; in the editor's logs, 6 of the
+  harness's dispatch lines (the start and end of each of my tool calls
+  in the window: Bash 4, ScheduleWakeup 2); 1 line of the editor's
+  server, "The client has disconnected, will wait for reconnection" (at
+  17:19:50); 3 lines of the editor's agent host saying a chat SDK is not
+  downloaded
+
+IN SEQUENCE: no STOP, no void, the smoke passed. NOT SCORED: all three
+arms have now run; the scoring waits for the relabel-3 edits and make
+results, which the amendment puts after A3's exit. NEXT: the relabel-3
+edits under src/ and make results (the amendment: after A3 has exited);
+then the scoring by v3_attribution_score.py, its entry, the reviewer, a
+commit, and the report to Ali. If the harness ends first (the editor's
+server waits 3 h for the client, above), the work resumes from NOTES'
+last entry (the run skill).
+
+Reviewed before commit (round 207: 15 findings, 2 MUST; the MUSTs, the SHOULDs and 7 of its 10 NITs resolved, 12 of 15; N8 to N10 open).
