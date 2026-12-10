@@ -21551,3 +21551,81 @@ Not done here: the Overleaf pushes of the paper and the thesis, once
 this commit's compile is read.
 
 Reviewed before commit (round 201: 4 findings on this entry, resolved; round 202 verified them and found 1 more, resolved).
+
+## 2026-12-10 — THE FREEZE LIFTED FOR THE V3 ATTRIBUTION LOOPS' REPRODUCTION SMOKE AND LOOP A1 (M'(2) seed 0 at 0.52, the 574 selection files, the lookback dropped), by Ali's 5 (b); their snapshots and their board. Before their launch
+
+Ali's 5 (b) of "2026-12-10 — DECISIONS on e3d830c (Ali)" ("register and
+run the three attribution loops on M'(2) seed 0 now, under the run
+skill, autonomously") lifts the freeze for each attribution run,
+recorded before each launch, as reading 5 there sets out. This entry
+covers the reproduction smoke and A1, its smoke and its run. A2 and A3
+each get their own entry after the previous loop's results entry.
+- IN SEQUENCE: the REGISTRATION ("2026-12-10 — REGISTRATION: the v3
+  attribution loops ...", 6761283), its AMENDMENT (97ccf95) and the
+  code (118c957) precede this entry.
+- NO CHANGE UNDER src/ UNTIL A3 HAS RUN: the amendment's builds check
+  needs each arm's build to have the reproduction smoke's src/. So the
+  edits of src/scripts/paper_results.py and
+  src/scripts/paper_ledger.json
+  for relabel 3's ruling (reading 1 of the DECISIONS entry), and make
+  results, wait until A3 has exited (the amendment); the commits between
+  the runs change nothing under src/.
+- THE REPRODUCTION SMOKE (the registration's check, before A1): unit
+  twl-v3-attr-repro-smoke, step2_closed_loop.py --v3 WITHOUT --drop and
+  verdict loop 1's arguments, --limit 3, writing
+  results/raw/step2/v3_attr_repro_smoke/. Read after it exits, then
+  checked (the amendment), from the repository root, by:
+      PYTHONPATH=src ~/.venvs/twl-learn/bin/python \
+        src/scripts/v3_attribution_score.py \
+        --repro results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl \
+        --against results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl \
+        --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl \
+        --log results/raw/run_logs/20261210_v3_attr_repro/repro.log
+  (the comparator's smoke ran on 8e89649). A STOP line there stops the
+  pass before A1, reported.
+- A1: step2_closed_loop.py --v3 --drop lookback, with verdict loop 1's
+  other arguments (NOTES, "THE FREEZE LIFTED FOR THE FIRST V3 VERDICT
+  LOOP"): --models results/raw/step2/v3_m2 --config L15_R600_text --seed
+  0 --tau 0.52, the anchors, tau and train logs as there, the model file
+  results/raw/step2/v3_m2/models/L15_R600_text_s0.txt (sha256
+  32082f51602b136a...). The smoke (--limit 3) writes
+  results/raw/step2/v3_attr_lookback_smoke/, never scored; the full run
+  writes results/raw/step2/v3_attr_lookback/ (its log
+  results/raw/run_logs/v3_attr_lookback_full/closed_loop.log). None of
+  these exists now (by script).
+- THE SNAPSHOTS (results/raw/script_snapshots/, gitignored; sha256 by
+  script):
+  - v3_attr_repro_launch.sh 8ef185fd78994451
+  - v3_attr_repro.sh ae95efa6c37c0d4f
+  - v3_attr_lookback_launch.sh 45c0ac61f431d5e2
+  - v3_attr_lookback.sh de136f2cb739a3a7
+  - v3_attr_fence.sh 9ec38d40f021a3f1
+  Each driver is verdict loop 1's (v3_loop_s0.sh) with its names, its
+  header comment and, in A1's, "--drop lookback" changed; the
+  reproduction smoke's refuses a full mode. Each launcher is verdict
+  loop 1's with its names and header comment changed (lines changed
+  against verdict loop 1's, by script: the reproduction smoke's driver
+  8, A1's driver 9, the launchers 8 and 7). The
+  fence check is v3_attr_fence.sh, verdict loop 1's v3_loop_fence.sh
+  with
+  its names, its usage line and its argument (SEED to NAME) changed and
+  seed 0 written into its model line.
+- NO CAP, as for the verdict loops. HH:MM for A1 = the launch plus 44
+  min, as for verdict loop 1 (its entry's arithmetic: 2624 s rounded up
+  to the minute); A1's decodes are shorter, so it is not expected to run
+  longer. The smokes: the launch plus 1 min. The wakeups as for the
+  verdict loops: the first at HH:MM, then every 10 min.
+- THE BUILD: this entry's commit. Its src/ is the code commit's
+  (118c957; git diff --quiet over src/, by script); make check green
+  at it (the gate before this commit).
+THE BOARD, as for the verdict loops: twl-llama stopped and no
+llama-server process; swapoff -a and swapon -a; zram off; fwupd masked;
+the run lock free; spotifyd up; tj below 65 C; the tree clean at the
+launch build. Each smoke, then the full loop, is launched as a unit with
+its one message "running until HH:MM", the after-run checks between
+them, and the routine again before each launch. Beside each run, the
+simulated-clock carve-out (f087ed4's entry and the rulings of 14:41).
+AFTER A1: the fence check, the unmask, a results entry, the reviewer, a
+commit; then A2's lift entry.
+
+Reviewed before commit (round 201: 2 findings on this entry, resolved; round 202 verified them and found 2 more, resolved).
