@@ -104,7 +104,7 @@ with (a) now; NOTES "2026-12-03 — DECISIONS on 71f5031 (Ali)"):
   (Ali, 2026-12-10) compiles the extended paper from a copy of `paper/` with
   `\extendedtrue` (the committed switches unchanged) and commits
   `compile/<commit>/summary-extended.txt` and `paper-extended.*.gz` beside
-  them, after the first job. On a commit that has the second job, an absent
+  them, after the first job. On a commit that has the second job (6b05f1f is the first), an absent
   `summary-extended.txt` means that job stopped before its push (its copy
   step checks the one switch line it changes); the run's log on GitHub says
   why, and the extended compile is reported as owed. At most one run

@@ -99,25 +99,28 @@ Ali Salimi Sadr
 \end{center}
 % At most 250 words. Written last, from results/RESULTS.md.
 A cascaded voice agent on an edge device answers seconds after the user
-stops speaking. The usual remedy, starting the language model on partial
-transcripts, assumes compute spent while the user speaks is
-otherwise idle. On a unified-memory system-on-chip it is not. On a
-Jetson Orin Nano, this thesis measures that silence, prices
-the two ways of spending the listening window, and builds a rule to
-allocate it. The recognizer's final decode is the largest stage after speech
+stops. The usual remedy, starting the language model on partial
+transcripts, assumes idle compute, which a unified-memory system-on-chip
+lacks. On a
+Jetson Orin Nano, this thesis prices
+both ways of spending the listening window and builds a rule
+allocating it. The recognizer's final decode is the largest stage after speech
 at every length tested: \SttShareMulti\% of the stage sum on spoken
 multi-step math problems, against \LlmShareMulti\% for the language model's
 first token. An inert process of the language model's size slows the
-recognizer, whose huge-page fallbacks rise. A reply draft still decoding at the endpoint costs
-\ThinkerOverlap{} ($n=\ThinkerOverlapN$ turns). Here a draft becomes usable only near the utterance's end,
-where it no longer fits; a pre-registered test closed that line. Committing agreed recognizer hypotheses during speech attacks
-the largest stage. With a feasibility gate and a freeze of the
-orphaned hypothesis at the endpoint, it changes the median paired time to
-first audio on long utterances by \PthreeDiff{} ($n=\PthreeN$ items;
-negative is faster; the interval reaches inside the registered bar), and abstains on short ones. At the gate's duty bound, a
-simulated planner over the endpoint hazard changes the same median
-against the gate by \PlannerDPDiff{} ($n=\PlannerN$ items). Predictions were registered before their data; every number comes
-from a script over the logs.
+recognizer. A reply draft still decoding at the endpoint costs
+\ThinkerOverlap{} ($n=\ThinkerOverlapN$ turns). A draft becomes usable only near the utterance's end,
+where it no longer fits. Committing agreed recognizer hypotheses during speech attacks
+the largest stage. With a feasibility gate, and the
+orphaned hypothesis frozen at the endpoint, it changes the median paired time to
+first audio on long utterances by \PthreeDiff{} ($n=\PthreeN$;
+the interval reaches inside the registered bar), and abstains on short ones. At the gate's duty bound, a
+simulated planner changes the same median
+against the gate by \PlannerDPDiff{} ($n=\PlannerN$). A learned
+committer failed its registered predictions in two designs; in a third it
+closes \VthreeGcl{} of the agreement rule's gap to an oracle ($n=\SelFiles$
+files, an in-sample replay). Predictions were registered before their data;
+every number comes from a script over the logs.
 
 \chapter*{Acknowledgements}
 \addcontentsline{toc}{chapter}{Acknowledgements}

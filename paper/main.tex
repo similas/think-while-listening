@@ -153,20 +153,20 @@ Compute on a Jetson-Class Unified-Memory Device}
 \begin{abstract}
 % Interspeech 2027: at most 1,000 characters including spaces, as rendered.
 % paper_results.py checks it on every `make results`.
-Cascaded voice agents (recognizer, language model, synthesizer) on edge
-devices answer seconds after the user stops. Starting the language model on
-partial transcripts assumes compute is idle while the user speaks. On a
-Jetson-class unified-memory device, recognizer and language model share memory
-and cores, and on a Jetson Orin Nano the recognizer's final decode is the
-largest part of the wait: \SttShareMulti\% on spoken math problems, against
-\LlmShareMulti\% for the language model's first token. A reply draft still
-running when speech ends delays the answer by \ThinkerOverlap. We spend the
-listening time on the recognizer: it commits the words its successive
-hypotheses agree on, issues a hypothesis only if it can finish in time, and
-freezes any still running when speech ends. This changes the median time to
-first audio by \PthreeDiff{} ($n=\PthreeN$; the interval includes savings
-smaller than the registered 300\,ms), with no detectable change on short
-utterances. Predictions were pre-registered.
+Cascaded voice agents on edge devices answer seconds after the user stops.
+Speculation on partial transcripts assumes idle compute.
+On a Jetson-class unified-memory device, recognizer and language model share
+memory and cores; on a Jetson Orin Nano the recognizer's final decode is the
+largest stage: \SttShareMulti\% on spoken math problems, against \LlmShareMulti\%
+for the language model's first token. A reply draft still running at speech end
+delays the answer by \ThinkerOverlap. We spend listening time on the
+recognizer: it commits words successive hypotheses agree on, issues a
+hypothesis only if it can finish in time, and freezes any still running at
+speech end. This changes the median time to first audio by \PthreeDiff{}
+($n=\PthreeN$; the interval admits savings below the registered 300\,ms),
+with no detectable change on short utterances. After two failed designs, a learned committer closes
+\VthreeGcl{} of agreement's gap to an oracle (in-sample replay). Predictions
+were pre-registered.
 \end{abstract}
 
 \section{Introduction}
@@ -268,8 +268,7 @@ pipeline without partial decodes ($n=\PthreeN$ items); (3)~\textbf{a gate with
 logged rationale}: the thinker's gate logs every decision with its inputs and
 reason, and in one logged run never drafted (Table~\ref{tab:allocator}); for
 the listener's gate, a simulated planner changes median TTFA by only
-\PlannerDPDiff, so the simple rule is near-optimal at the median (Sec.~\ref{sec:planner}\ifanonymous\else;
-\theauthors{} thesis\fi); (4)~\textbf{the record}: every prediction with its
+\PlannerDPDiff, so the simple rule is near-optimal at the median (Sec.~\ref{sec:planner}); (4)~\textbf{the record}: every prediction with its
 registration commit and verdict, failures included; the full ledger
 \fullledgerwhere.
 \fi
@@ -316,7 +315,7 @@ Local agreement commits the prefix that consecutive streaming hypotheses agree
 on \cite{machacek2023whisperstreaming}, over Whisper \cite{radford2023whisper};
 other streaming policies decide when to emit
 \cite{wang2024simulwhisper,x2streaming2026}.
-We use it, not claim it. Co-running models interfere on systems-on-chip and servers
+Co-running models interfere on systems-on-chip and servers
 \cite{haxconn2024,aliyun2018bwlock,kim2024interference,kang2026emcgovernor,sgdrc2025,quilt2026,prophet2017,igniter2022};
 our tax comes from a process that does not run.
 \fi
@@ -548,7 +547,7 @@ each item's value its median over three runs. Differences are treatment minus
 baseline (negative is a saving), with 95\% percentile-bootstrap intervals over
 items unless stated. Split turns, turns whose endpoint fired after the final,
 and runs failing a registered validity check are excluded. Predictions, bars
-and scorers were committed before the runs that test them; the ledger marks
+and scorers were committed before their runs; the ledger marks
 every scorer written after its data.
 \fi
 
@@ -724,8 +723,7 @@ short-digit, long-digit and multi-step sets. Our prediction that its share
 would rise with length and stay above half is falsified: it does neither.
 
 \textbf{The occupancy tax.} Alone, the final decode takes \AloneSTT{}, with
-\AloneFallback{} huge-page fault fallbacks per decode (faults that fell back to
-small pages) and \AloneHuge\,MB of
+\AloneFallback{} huge-page fault fallbacks per decode and \AloneHuge\,MB of
 huge pages kept (Fig.~\ref{fig:tax}). A co-resident process of the language
 model's size that only holds pages brings \BallastFallback{} fallbacks and
 leaves \BallastHuge\,MB; paired per turn, it adds \TaxBallastA{} and
@@ -880,9 +878,12 @@ tax rests on one run per condition, which confounds time order with
 condition. Frozen decodes still cost energy, freezing needs a 3\,s quiet period
 after each reply, and a turn that opens while the worker is frozen gets no
 hypotheses. Draft usability comes from an offline
-probe without an interval. The ungated pass lacks a same-day baseline. A
-learned committer, evaluated on-policy, is reported
-\ifanonymous separately\else in \theauthors{} thesis\fi.
+probe without an interval. The ungated pass lacks a same-day baseline.
+After two designs that failed their predictions, a learned committer's third
+closes \VthreeGcl{} of LocalAgreement-2's gap to a perfect committer in closed
+loop, its interval entirely above the pre-registered 0.5 ($n=\SelFiles$ files;
+in-sample, in a replay; \ifanonymous reported separately\else see
+\theauthors{} thesis\fi).
 \fi
 \unskip\zsavepos{twl:contentend}\label{twl:contentend}
 

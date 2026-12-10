@@ -21251,3 +21251,115 @@ WHAT THIS PASS CAN AND CANNOT SHOW:
   the phase's step 5 and the sealed set.
 
 Reviewed before commit (round 196: 10 findings, 10 resolved; round 197 verified them: 1 NIT, resolved).
+
+## 2026-12-10 — THE SHORT PAPER STATES V3 WITH ITS NUMBER, AND BOTH ABSTRACTS CARRY IT (Ali's 3 (b) and 4 (b)): the cuts, none dropping a claim from the short build; the page is the CI compile's to measure
+
+Ali's 3 (b) and 4 (b) of "2026-12-10 — DECISIONS on e3d830c (Ali)",
+readings 3 and 4 there. Text only, in paper/main.tex and thesis/main.tex.
+
+THE SHORT BUILD'S COMMITTER SENTENCE, in Limitations (copied by script
+from paper/main.tex at this commit):
+
+    After two designs that failed their predictions, a learned committer's third
+    closes \VthreeGcl{} of LocalAgreement-2's gap to a perfect committer in closed
+    loop, its interval entirely above the pre-registered 0.5 ($n=\SelFiles$ files;
+    in-sample, in a replay; \ifanonymous reported separately\else see
+    \theauthors{} thesis\fi).
+
+It carries the number with its CI, n, the registered bar with the
+interval above it, the two designs that failed before it, closed loop,
+in-sample and the replay. It leaves to the extended build and the
+thesis that the verdict compares different streams and that it is one
+verdict on the rule as a whole.
+The extended build's sentence is unchanged.
+
+THE SHORT BUILD'S CUTS, each dropping no claim (the old text, then the
+new, from git diff at this commit):
+- Related work:
+      - We use it, not claim it. Co-running models interfere on systems-on-chip and servers
+      + Co-running models interfere on systems-on-chip and servers
+- Results, the occupancy tax: the gloss of the fallbacks:
+      - \AloneFallback{} huge-page fault fallbacks per decode (faults that fell back to
+      - small pages) and \AloneHuge\,MB of
+      + \AloneFallback{} huge-page fault fallbacks per decode and \AloneHuge\,MB of
+- Introduction, contribution (3): the pointer to the thesis:
+      - \PlannerDPDiff, so the simple rule is near-optimal at the median (Sec.~\ref{sec:planner}\ifanonymous\else;
+      - \theauthors{} thesis\fi); (4)~\textbf{the record}: every prediction with its
+      + \PlannerDPDiff, so the simple rule is near-optimal at the median (Sec.~\ref{sec:planner}); (4)~\textbf{the record}: every prediction with its
+- Setup:
+      - and scorers were committed before the runs that test them; the ledger marks
+      + and scorers were committed before their runs; the ledger marks
+
+THE PAGE. At 36c5253 the content ended about 4.97 lines of 12 pt above
+the bottom of page 4's text block (round 192's ARITHMETIC on that
+compile's TWL-LAYOUT and TWL-POS lines, in "2026-12-10 — THE V3 CLAIMS
+REGISTERED AND REGENERATED"). Ali's line of margin leaves about 3.97
+lines (ARITHMETIC: 4.97 − 1). Whether the new sentence and the cuts keep
+it is not computed here: the CI compile of this commit measures it
+(TWL-PAGES, TWL-POS). If the content ends below the margin or off page
+4, the next cut is the energy sentence's derived clause "so one
+ampere-hour pays for the listener on about \ListenerTurnsPerAh{} turns",
+which the extended build keeps, recorded as a claim the short build
+stops carrying.
+
+THE PAPER'S ABSTRACT: 997 characters as rendered, against 993 before and
+the limit of 1000 (paper_results.abstract_chars, run by hand at this
+tree, read by hand). Its v3 clause: "After two failed designs, a learned
+committer closes \VthreeGcl{} of agreement's gap to an oracle (in-sample
+replay)." Its number goes without its n, as do the abstract's other
+numbers except the TTFA's, under the 1000 characters; the n is in the
+committer's sentence (Limitations in the short build).
+No claim is dropped. The cuts:
+- "(recognizer, language model, synthesizer)" after "Cascaded voice
+  agents";
+- "Starting the language model on partial transcripts assumes compute is
+  idle while the user speaks" became "Speculation on partial
+  transcripts assumes idle compute";
+- "the recognizer's final decode is the largest part of the wait" became
+  "... is the largest stage", with ", and on a" as "; on a";
+- "A reply draft still running when speech ends" became "... at speech
+  end";
+- "We spend the listening time" became "We spend listening time", and
+  "it commits the words its successive hypotheses agree on" became "it
+  commits words successive hypotheses agree on";
+- "freezes any still running when speech ends" became "... at speech
+  end";
+- "the interval includes savings smaller than the registered 300 ms"
+  became "the interval admits savings below the registered 300 ms".
+
+THE THESIS'S ABSTRACT (thesis/main.tex: "At most 250 words") gains: "A
+learned committer failed its registered predictions in two designs; in
+a third it closes \VthreeGcl{} of the agreement rule's gap to an oracle
+($n=\SelFiles$ files, an in-sample replay)." Its length is now checked:
+src/scripts/thesis_abstract_words.py counts the words as rendered (its
+docstring gives the rule: n and its value count as two words), and
+src/tests/test_thesis_abstract.py holds it at or under 250 in make
+check. By that count the abstract was 253 words at e3d830c, over its
+limit, and is 248 now (the script's output, run by hand at this tree,
+read by hand). The cuts:
+- "stops speaking" became "stops";
+- "assumes compute spent while the user speaks is otherwise idle. On a
+  unified-memory system-on-chip it is not." became "assumes idle
+  compute, which a unified-memory system-on-chip lacks.";
+- "this thesis measures that silence, prices the two ways ..., and
+  builds a rule to allocate it" became "this thesis prices both ways ...
+  and builds a rule allocating it";
+- ", whose huge-page fallbacks rise" after the inert process: a measured
+  claim the abstract stops carrying; Chapter 4 keeps it;
+- "Here" before "a draft becomes usable", and "; a pre-registered test
+  closed that line" after it: a claim the abstract stops carrying;
+  Chapter 5 keeps it;
+- "and a freeze of the orphaned hypothesis" became ", and the orphaned
+  hypothesis frozen";
+- "negative is faster;" inside the TTFA parenthesis, and "items" after
+  the TTFA's n and after the planner's n;
+- "over the endpoint hazard" after "a simulated planner".
+
+Not done here, and recorded when done:
+- relabel 3's ruling in the claims, the ledger and the thesis (reading 1
+  of the DECISIONS entry). The thesis's text is edited beside the
+  attribution loops under the carve-out; paper_results.py, the ledger
+  and make results wait for a window between units, before the scoring;
+- the Overleaf pushes, once the compile has measured the page.
+
+Reviewed before commit (round 197: 10 findings, 10 resolved; round 199 verified them and found 4 NITs, 4 resolved).
