@@ -1,0 +1,43 @@
+# step5_sets.py build 93423f427aa0ab8194b6752e2821003002b089e5
+SOURCE librispeech-test-clean: 2620 files (0 sealed: encoded bytes and transcript only); 39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23 test-clean.tar.gz
+SOURCE librispeech-test-other: 2939 files (0 sealed: encoded bytes and transcript only); d09c181bba5cf717b3dee7d4d592af11a3ee3a09e08ae025c5506f6ebe961c29 test-other.tar.gz
+SOURCE peoples-speech: 7756 files (0 sealed: encoded bytes and transcript only); 6cae812dd9f6a1e027ae7f672d7cb7c756253078d25b5d9eb4ae6171eb68fdf0 clean-test-00000-of-00009.parquet; 13eaf1b41f0ff5f07a45ef006f801998bbc3c5b66d88c38086fd81a498166dea clean-test-00001-of-00009.parquet
+SOURCE mqa-short_digit: 100 files (0 sealed: encoded bytes and transcript only); f153cd79e076b096de68c14d29bb3fca2b7d7bcfcea6b31cedc9f4c73e33c192 short_digit-00000-of-00001.parquet
+SOURCE mqa-long_digit: 173 files (0 sealed: encoded bytes and transcript only); 3bc985698111839148f3918fd9be735f887849997b54b28ac4669d861f0f944d long_digit-00000-of-00001.parquet
+SOURCE mqa-single_step: 594 files (0 sealed: encoded bytes and transcript only); 2fb8bceb4e1d101355f1f068ed930d15a0cdfb465aa53b59eaffec35e156c986 single_step_reasoning-00000-of-00001.parquet
+SOURCE mqa-multi_step: 1402 files (80 sealed: encoded bytes and transcript only); 96c9a84f17dd6c1f58dc80e0db5cf57d26ab49beeb7291145600f46046766895 multi_step_reasoning-00000-of-00002.parquet; 7733cefa030bf00b2ff34b6724b3ed16489eafa362b7161343bae36e3b3062da multi_step_reasoning-00001-of-00002.parquet
+FIT SOURCE librispeech-test-clean: 2620 files in results/raw/commit_labels/num/librispeech-test-clean.utterances.parquet (sha256 as results/raw/step2/v3_m2/manifest.json records), 2620 of the corpus's 2620; 2349 trained on, 271 held out
+FIT SOURCE librispeech-test-other: 2939 files in results/raw/commit_labels/num/librispeech-test-other.utterances.parquet (sha256 as results/raw/step2/v3_m2/manifest.json records), 2939 of the corpus's 2939; 2676 trained on, 263 held out
+FIT SOURCE peoples-speech: 7756 files in results/raw/commit_labels/num/peoples-speech.utterances.parquet (sha256 as results/raw/step2/v3_m2/manifest.json records), 7756 of the corpus's 7756; 7189 trained on, 567 held out
+CANDIDATE librispeech-dev-clean: 2703 files; 21 overlap a source and are dropped; 2682 kept; 76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3 dev-clean.tar.gz
+DROPPED librispeech-dev-clean:1462-170138-0005: transcript of librispeech-test-clean:4446-2271-0004
+DROPPED librispeech-dev-clean:1462-170138-0016: transcript of librispeech-test-clean:4446-2271-0010
+DROPPED librispeech-dev-clean:1462-170138-0018: transcript of librispeech-test-clean:4446-2271-0012
+DROPPED librispeech-dev-clean:1462-170138-0020: transcript of librispeech-test-clean:4446-2271-0015
+DROPPED librispeech-dev-clean:1462-170138-0026: transcript of librispeech-test-clean:4446-2271-0022
+DROPPED librispeech-dev-clean:1462-170142-0002: transcript of librispeech-test-clean:4446-2275-0001
+DROPPED librispeech-dev-clean:1462-170142-0003: transcript of librispeech-test-clean:4446-2275-0003
+DROPPED librispeech-dev-clean:1462-170142-0008: transcript of librispeech-test-clean:4446-2275-0008
+DROPPED librispeech-dev-clean:1462-170142-0009: transcript of librispeech-test-clean:4446-2275-0012
+DROPPED librispeech-dev-clean:1462-170142-0010: transcript of librispeech-test-clean:4446-2275-0013
+DROPPED librispeech-dev-clean:1462-170142-0011: transcript of librispeech-test-clean:4446-2275-0015
+DROPPED librispeech-dev-clean:1462-170142-0017: transcript of librispeech-test-clean:4446-2275-0018
+DROPPED librispeech-dev-clean:1462-170142-0025: transcript of librispeech-test-clean:4446-2275-0021
+DROPPED librispeech-dev-clean:1462-170142-0029: transcript of librispeech-test-clean:4446-2275-0030
+DROPPED librispeech-dev-clean:1462-170142-0030: transcript of librispeech-test-clean:4446-2275-0031
+DROPPED librispeech-dev-clean:1462-170142-0035: transcript of librispeech-test-clean:4446-2275-0037
+DROPPED librispeech-dev-clean:1462-170142-0037: transcript of librispeech-test-clean:4446-2275-0038
+DROPPED librispeech-dev-clean:1462-170142-0039: transcript of librispeech-test-clean:4446-2275-0041
+DROPPED librispeech-dev-clean:1462-170142-0040: transcript of librispeech-test-clean:4446-2275-0042
+DROPPED librispeech-dev-clean:1462-170142-0042: transcript of librispeech-test-clean:4446-2275-0044
+DROPPED librispeech-dev-clean:3081-166546-0073: transcript of peoples-speech:ps:Passive_Houses_Presentation/Passive_Houses_Presentation/Passive_Houses_Presentation_DOT_flac_00835.flac
+CANDIDATE librispeech-dev-other: 2864 files; 5 overlap a source and are dropped; 2859 kept; 12661c48e8c3fe1de2c1caa4c3e135193bfb1811584f11f569dd12645aa84365 dev-other.tar.gz
+DROPPED librispeech-dev-other:1686-142278-0041: transcript of peoples-speech:ps:Passive_Houses_Presentation/Passive_Houses_Presentation/Passive_Houses_Presentation_DOT_flac_00835.flac
+DROPPED librispeech-dev-other:1686-142278-0068: transcript of peoples-speech:ps:Passive_Houses_Presentation/Passive_Houses_Presentation/Passive_Houses_Presentation_DOT_flac_00162.flac
+DROPPED librispeech-dev-other:1701-141759-0020: transcript of peoples-speech:ps:ZBA040416CL19/ZBA040416CL19/ZBA_040416-CL19_DOT_flac_00305.flac
+DROPPED librispeech-dev-other:4515-11057-0053: transcript of peoples-speech:ps:Passive_Houses_Presentation/Passive_Houses_Presentation/Passive_Houses_Presentation_DOT_flac_00835.flac
+DROPPED librispeech-dev-other:700-122868-0033: transcript of peoples-speech:ps:ZBA040416CL19/ZBA040416CL19/ZBA_040416-CL19_DOT_flac_00901.flac
+SET tau-dev-clean: 271 files of librispeech-dev-clean; sha256 96b8ed59bc33e6e60934dc40226da9ad4d7db1149632e65714870bdc1b17aa95 results/step5/sets/tau-dev-clean.json
+SET test-dev-clean: 2356 files of librispeech-dev-clean; sha256 767925b085c379d759dd8ff24859cb362e31d100b3b402aec5ba6c8806bda8fd results/step5/sets/test-dev-clean.json
+SET test-dev-other: 2859 files of librispeech-dev-other; sha256 696691744f61a8faec4ea1542cdffba2d21c8962d80325fe1720f55cc778fee2 results/step5/sets/test-dev-other.json
+TAU SPEAKERS: 5 of 40 dev-clean speakers (2086, 6295, 3536, 1993, 251), 326 kept files; the clean test set holds none of them

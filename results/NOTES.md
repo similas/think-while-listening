@@ -22661,3 +22661,156 @@ NEXT: the report to Ali; then step 5's facts (Ali's 5 (a)): item sets,
 run plan, durations, for Ali's registration.
 
 Reviewed before commit (round 209: 10 findings, 2 MUST; all 10 resolved: the coupling and the A1-is-not-v2 item copied in, the unpaired overlaps and the sum dropped, the word-count check stated).
+
+## 2026-12-17 — STEP 5'S DATA AND SETS (Ali's STEP 5, standing GO of
+2026-12-17): LibriSpeech dev-clean and dev-other fetched, verified and
+pinned; test-clean and test-other are wholly label sources of the fit,
+so the test moves to dev-clean and dev-other; the lists written before
+any model reads a file
+
+ALI'S STEP 5 (2026-12-17 15:51:10, copied by script from the session
+record) replaces "the live step" of 5 (a): "Step 5 is v3's registered
+verdict, repeated unchanged on standard data it has never seen: same
+harness, same arms, same estimator, same scorers as the v3 verdict. Only
+the files and tau change." Its rule for this session: "Where you would
+ask, take your own recommendation, record it in NOTES as "decided under
+Ali's standing GO of 2026-12-17", and go on. One thing stops you:
+anything that would decode a test file before the bars are committed and
+pushed." At 15:59:00, while this work ran (copied by script): "You are
+in auto mode and I am leaving. If a permission block stops a step, do
+not wait for me: do that step inside the chain's units instead, or skip
+it and record it in NOTES."
+
+DATA. dev-clean and dev-other downloaded from openslr.org/resources/12
+on 2026-12-17. Their md5, against OpenSLR's md5sum.txt fetched the same
+day (its lines, copied by script): 42e2234ba48799c1f50f24a7926300a1
+dev-clean.tar.gz; c8d0bcc9cca99d4f8b62fcc847357931  dev-other.tar.gz.
+Both matched (md5sum on the downloaded archives, the same values). Their
+sha256 are pinned in src/scripts/fetch_corpora.sh (93423f4), and
+~/corpora/SHA256SUMS, rewritten by that script, now lists them:
+76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3
+./librispeech/dev-clean.tar.gz;
+12661c48e8c3fe1de2c1caa4c3e135193bfb1811584f11f569dd12645aa84365
+./librispeech/dev-other.tar.gz. Extracted in place (the CANDIDATE lines
+below count their files). Licence (LibriSpeech/LICENSE.TXT, copied by
+script): "LibriSpeech ASR corpus is licensed under a Creative Commons
+Attribution 4.0 International License."
+
+THE LEAK CHECK (src/scripts/step5_sets.py, build
+93423f427aa0ab8194b6752e2821003002b089e5; its log
+results/step5/leak_check.txt, committed; lines copied by script). Every
+file any label or training file came from, the 574 and the sealed 80 are
+sources; dev-clean and dev-other are candidates. A candidate is dropped
+when its encoded audio, its decoded audio (16 kHz PCM, commit_labels'
+decode; never for the sealed 80, whose bytes are hashed undecoded) or
+its normalised transcript equals a source file's. No model reads any
+file: the decode is the audio reader's, to hash.
+SOURCE librispeech-test-clean: 2620 files (0 sealed: encoded bytes and
+transcript only);
+39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23
+test-clean.tar.gz
+SOURCE librispeech-test-other: 2939 files (0 sealed: encoded bytes and
+transcript only);
+d09c181bba5cf717b3dee7d4d592af11a3ee3a09e08ae025c5506f6ebe961c29
+test-other.tar.gz
+SOURCE peoples-speech: 7756 files (0 sealed: encoded bytes and
+transcript only);
+6cae812dd9f6a1e027ae7f672d7cb7c756253078d25b5d9eb4ae6171eb68fdf0
+clean-test-00000-of-00009.parquet;
+13eaf1b41f0ff5f07a45ef006f801998bbc3c5b66d88c38086fd81a498166dea
+clean-test-00001-of-00009.parquet
+SOURCE mqa-short_digit: 100 files (0 sealed: encoded bytes and
+transcript only);
+f153cd79e076b096de68c14d29bb3fca2b7d7bcfcea6b31cedc9f4c73e33c192
+short_digit-00000-of-00001.parquet
+SOURCE mqa-long_digit: 173 files (0 sealed: encoded bytes and transcript
+only); 3bc985698111839148f3918fd9be735f887849997b54b28ac4669d861f0f944d
+long_digit-00000-of-00001.parquet
+SOURCE mqa-single_step: 594 files (0 sealed: encoded bytes and
+transcript only);
+2fb8bceb4e1d101355f1f068ed930d15a0cdfb465aa53b59eaffec35e156c986
+single_step_reasoning-00000-of-00001.parquet
+SOURCE mqa-multi_step: 1402 files (80 sealed: encoded bytes and
+transcript only);
+96c9a84f17dd6c1f58dc80e0db5cf57d26ab49beeb7291145600f46046766895
+multi_step_reasoning-00000-of-00002.parquet;
+7733cefa030bf00b2ff34b6724b3ed16489eafa362b7161343bae36e3b3062da
+multi_step_reasoning-00001-of-00002.parquet
+FIT SOURCE librispeech-test-clean: 2620 files in
+results/raw/commit_labels/num/librispeech-test-clean.utterances.parquet
+(sha256 as results/raw/step2/v3_m2/manifest.json records), 2620 of the
+corpus's 2620; 2349 trained on, 271 held out
+FIT SOURCE librispeech-test-other: 2939 files in
+results/raw/commit_labels/num/librispeech-test-other.utterances.parquet
+(sha256 as results/raw/step2/v3_m2/manifest.json records), 2939 of the
+corpus's 2939; 2676 trained on, 263 held out
+FIT SOURCE peoples-speech: 7756 files in
+results/raw/commit_labels/num/peoples-speech.utterances.parquet (sha256
+as results/raw/step2/v3_m2/manifest.json records), 7756 of the corpus's
+7756; 7189 trained on, 567 held out
+CANDIDATE librispeech-dev-clean: 2703 files; 21 overlap a source and are
+dropped; 2682 kept;
+76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3
+dev-clean.tar.gz
+CANDIDATE librispeech-dev-other: 2864 files; 5 overlap a source and are
+dropped; 2859 kept;
+12661c48e8c3fe1de2c1caa4c3e135193bfb1811584f11f569dd12645aa84365
+dev-other.tar.gz
+The 26 drops all match by transcript, none by audio: 20 against
+test-clean (20 of them dev-clean speaker 1462's, reading the same
+chapters as test-clean speaker 4446), 6 against People's Speech (short
+sentences). The DROPPED lines list each file and its match.
+
+DECISION 1, decided under Ali's standing GO of 2026-12-17: THE TEST
+SETS. Ali named "all of test-clean and all of test-other are the test",
+with the rule "An overlapping test file is dropped and listed." The FIT
+SOURCE lines show every file of both in the label files M'(2) was fit
+with: test-clean 2620 of 2620 (2349 trained on, 271 held out for
+configuration choice, tau and convergence), test-other 2939 of 2939
+(2676 trained on, 263 held out). By the rule all of them drop and no
+test set remains. Options: (a) the test becomes LibriSpeech's other two
+standard evaluation sets, dev-clean (less the tau set's speakers) and
+dev-other, the only standard LibriSpeech sets no label, fit, choice or
+tau ever read; (b) stop until Ali answers (the GO rules out waiting);
+(c) run on test-clean and test-other as named, in-sample, against the
+GO's "standard data it has never seen". Taken: (a). So the two sets are
+dev-clean's test part (2356 files) and dev-other (2859 files); each is
+reported apart, as Ali's bars ask per set. The old tau's 271 test-clean
+files are among the dropped (held out by the fit), so Ali's line on them
+does not apply.
+
+DECISION 2, decided under Ali's standing GO of 2026-12-17: THE TAU SET,
+SPEAKER-DISJOINT. Ali: "A seeded sample of 271 dev-clean utterances is
+the tau set", the old tau set's n With the test now in dev-clean too, a
+plain sample would put tau's speakers in the clean test set.
+LibriSpeech's own sets share no speaker, and Ali's design had tau and
+test in different sets, so the sample is drawn within seeded speakers
+(the script's rule, in each set file): 5 of 40 speakers (2086, 6295,
+3536, 1993, 251), 326 kept files, 271 drawn. Every other speaker's kept
+files are the clean test set. Cost: the clean test set has 2356 files,
+against 2411 for a plain sample (ARITHMETIC: 2682 - 271). Option not
+taken: the plain sample.
+
+THE LISTS (committed here, before any model reads a dev file; seed
+20261217):
+SET tau-dev-clean: 271 files of librispeech-dev-clean; sha256
+96b8ed59bc33e6e60934dc40226da9ad4d7db1149632e65714870bdc1b17aa95
+results/step5/sets/tau-dev-clean.json
+SET test-dev-clean: 2356 files of librispeech-dev-clean; sha256
+767925b085c379d759dd8ff24859cb362e31d100b3b402aec5ba6c8806bda8fd
+results/step5/sets/test-dev-clean.json
+SET test-dev-other: 2859 files of librispeech-dev-other; sha256
+696691744f61a8faec4ea1542cdffba2d21c8962d80325fe1720f55cc778fee2
+results/step5/sets/test-dev-other.json
+
+DECISION 3, decided under Ali's standing GO of 2026-12-17: THE REVIEWER.
+Ali: "One reviewer round on the registration; apply its fixes without a
+second round." The one round reviews the registration with every step-5
+commit before it (93423f4 and this one); its fixes go into the
+registration's commit.
+
+NEXT: the step-5 options of the harness's scripts (glue: which files
+they read), the registration, the smoke on three tau files, the chain.
+
+Reviewed before commit: no round of its own; the one round on the
+registration covers it (DECISION 3).
