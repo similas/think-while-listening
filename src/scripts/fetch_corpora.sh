@@ -4,7 +4,8 @@
 # Each file comes from a fixed revision and is checked against a fixed sha256:
 # for Hugging Face, the file's LFS oid at that revision (checked 2026-11-18);
 # for LibriSpeech, the sha256 of the archives whose MD5s matched OpenSLR's
-# md5sum.txt on 2026-11-18. A mismatch stops the script. The table below was
+# md5sum.txt on 2026-11-18 (dev-clean and dev-other: on 2026-12-17, for
+# Ali's STEP 5). A mismatch stops the script. The table below was
 # generated from the fetched files' SHA256SUMS, not typed.
 #
 # The destination is outside the repository: results/raw/ is deposited without
@@ -41,6 +42,8 @@ while read -r sum dest url; do
 done <<'TABLE'
 39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23 librispeech/test-clean.tar.gz https://www.openslr.org/resources/12/test-clean.tar.gz
 d09c181bba5cf717b3dee7d4d592af11a3ee3a09e08ae025c5506f6ebe961c29 librispeech/test-other.tar.gz https://www.openslr.org/resources/12/test-other.tar.gz
+76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3 librispeech/dev-clean.tar.gz https://www.openslr.org/resources/12/dev-clean.tar.gz
+12661c48e8c3fe1de2c1caa4c3e135193bfb1811584f11f569dd12645aa84365 librispeech/dev-other.tar.gz https://www.openslr.org/resources/12/dev-other.tar.gz
 6cae812dd9f6a1e027ae7f672d7cb7c756253078d25b5d9eb4ae6171eb68fdf0 peoples_speech/clean-test-00000-of-00009.parquet $HF/MLCommons/peoples_speech/resolve/$PS_REV/clean/test-00000-of-00009.parquet
 13eaf1b41f0ff5f07a45ef006f801998bbc3c5b66d88c38086fd81a498166dea peoples_speech/clean-test-00001-of-00009.parquet $HF/MLCommons/peoples_speech/resolve/$PS_REV/clean/test-00001-of-00009.parquet
 3bc985698111839148f3918fd9be735f887849997b54b28ac4669d861f0f944d spoken_mqa/long_digit-00000-of-00001.parquet $HF/amao0o0/spoken-mqa/resolve/$MQA_REV/data/long_digit-00000-of-00001.parquet

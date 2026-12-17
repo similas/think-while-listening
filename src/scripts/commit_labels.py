@@ -124,7 +124,14 @@ MQA_SPLITS = {
     "mqa-single_step": "single_step_reasoning",
     "mqa-multi_step": "multi_step_reasoning",
 }
-CORPORA = ("librispeech-test-clean", "librispeech-test-other", "peoples-speech", *MQA_SPLITS)
+CORPORA = (
+    "librispeech-test-clean",
+    "librispeech-test-other",
+    "peoples-speech",
+    *MQA_SPLITS,
+    "librispeech-dev-clean",
+    "librispeech-dev-other",
+)
 # Ali's step 2 and the labels skill's table. Training refuses any other role.
 ROLE = {
     "librispeech-test-clean": "train",
@@ -134,6 +141,9 @@ ROLE = {
     "mqa-short_digit": "offline evaluation",
     "mqa-long_digit": "offline evaluation",
     "mqa-multi_step": "offline evaluation only; never train or validate",
+    # Ali's STEP 5 (2026-12-17): never trained on; results/step5/sets names the files
+    "librispeech-dev-clean": "step 5: the tau set and the clean test set; never train",
+    "librispeech-dev-other": "step 5: the other test set; never train",
 }
 Pcm = npt.NDArray[np.float32]
 
