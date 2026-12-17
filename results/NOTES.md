@@ -23102,3 +23102,121 @@ dev-other has no tau of its own. Not the sealed set.
 Reviewed before commit (round 211: 15 findings, 15 resolved; one round,
 its fixes applied without a second, as Ali ordered; the code's fixes in
 4df45f6).
+
+## 2026-12-17 — THE FREEZE LIFTED FOR STEP 5'S CHAIN (Ali's STEP 5 and standing GO of 2026-12-17): 17 units, one launch; the snapshots, the board, the expected durations. Before its launch
+
+IN SEQUENCE: the data (93423f4), the lists with "STEP 5'S DATA AND SETS"
+(af20e7b), the glue (e8c9b58), round 211's fixes to it (4df45f6), the
+PRE-REGISTRATION (step 5) and its ledger row (35bbc6d), this entry. The
+smoke ran on e8c9b58, and again on 4df45f6 after the fixes (the
+registration's THE SMOKE is the second; the first's directories carry
+the suffix 1).
+NO CHANGE UNDER src/ AND A CLEAN CHECKOUT UNTIL THE CHAIN ENDS: every
+unit's board refuses a dirty tree or a HEAD other than the launch build,
+and every script refuses a dirty build. The carve-out's text work (Ali's
+5: the attribution finding into the paper, thesis ch6 and ch8, the
+presentation) is done in a separate worktree and committed after the
+chain.
+THE LAUNCH BUILD: this entry's commit. Its src/ is the registration's
+(35bbc6d; git diff --quiet 35bbc6d HEAD -- src/: True), and src/ apart
+from the ledger is 4df45f6's, the second smoke's (git diff --quiet
+4df45f6 35bbc6d -- src/ ':!src/scripts/paper_ledger.json': True); both
+by script. The snapshot of order.sh is src/scripts/step5/order.sh
+(sha256 30b6bb90f166f370) with one line appended after this commit,
+LAUNCH_BUILD=<this commit>, by script; every unit's board checks HEAD
+against it.
+
+THE UNITS, in order, each started by the exit of the one before
+(results/raw/script_snapshots/step5/order.sh's ORDER_full): labels-tau,
+anchors-tau, relabel-tau, tau, labels-dc, anchors-dc, loop-dc-s0,
+labels-do, anchors-do, loop-do-s0, score-primary, tau-robust,
+loop-dc-s1, loop-dc-s2, loop-do-s1, loop-do-s2, score-robust. Their
+commands are driver.sh's (snapshot); their logs
+results/raw/run_logs/step5_full/<unit>/ (board.txt, launch.log,
+driver.log, driver_py.log, after.txt; abort.txt if it fails) and
+chain.log; their outputs under results/raw/commit_labels/step5/ and
+results/raw/step5/ (tau.txt, the loops, PRIMARY.md, ROBUSTNESS.md). None
+of these directories exists now (by script).
+THE SNAPSHOTS (results/raw/script_snapshots/step5/, gitignored; sha256
+by script): launch.sh c91293bc9d628c8d, driver.sh 6aa3157788990929,
+progress.sh 1fe3d42c69c4d15c, each byte-equal to src/scripts/step5/'s
+(True, by script); order.sh as THE LAUNCH BUILD says.
+THE BOARD, per unit (launch.sh, before its driver; board.txt): twl-llama
+stopped and no llama-server process; swapoff -a and swapon -a, up to
+three times until 0 kB is used (swap left is recorded, not a failure:
+the clock is simulated); zram not in /proc/swaps; fwupd masked; tj read
+until below 62 C, for at most 3600 s, then the unit stops if tj is at or
+above the ceiling 65 C or unreadable; the tree clean at the launch
+build; and, before the first unit that reads a test file (labels-dc),
+the launch build on origin's main and its NOTES holding the step-5
+PRE-REGISTRATION, the push tried in the unit if not (ten tries a minute
+apart), every later unit refusing if it is not (the registration's THE
+CHAIN). The driver runs under the thermal watchdog, proven attached;
+after it, after.txt (exit codes, line counts, journals in the window and
+the count of kernel lines naming OOM or throttling, swaps, the tree) and
+the unmask of fwupd. A unit that fails writes abort.txt and a FLAGGED
+line in chain.log; an EXIT trap writes the unit's line and starts the
+next unit whatever the outcome (three tries; a CHAIN BROKEN line if none
+starts).
+DECISION 8, decided under Ali's standing GO of 2026-12-17: THE TJ WAIT.
+Ali: "tj under the ceiling or wait". The scripts stop at a start at or
+above 65 C, and the verdict loops ended at 65.2, 64.8, 64.7 C (their
+DONE lines' "now", copied by script). A unit started at the ceiling
+would stop; so the board waits for 62 C, a margin of 3 C, at most an
+hour, and lets a unit start below 65 C after that hour.
+RESTARTS (by hand only; the chain reruns nothing): commit_labels.py
+resumes from its checkpoint; a relabel or loop does not resume, so the
+driver moves its earlier output aside, says RESTART and starts over.
+
+EXPECTED DURATIONS (Ali: from the verdict loops' cost per second of
+audio; not gated on). The verdict loops: 2536, 2603 and 2558 s on the
+574 files' 6080 s of audio (their DONE lines; the durations from step
+1's dur_s), 0.4220 s per second of audio. The label units at step 1's
+own cost (its COST lines): test-clean 0.6529, test-other 0.6755 s per
+second. The relabel at v3 relabel 2's (7771 s on test-clean's 19452 s,
+0.3995). The audio, from the flac files' headers (no decode): the tau
+set 2034 s, the clean test set 16884 s, the other 18430 s. Not timed
+before, guessed: each anchors unit 1 min, the tau unit 10 min,
+tau-robust 5 min, the primary scoring 15 min, the robustness scoring 30
+min. Per unit: twl-s5-labels-tau-full 22 min (from the launch 0.4 h);
+twl-s5-anchors-tau-full 1 min (from the launch 0.4 h);
+twl-s5-relabel-tau-full 14 min (from the launch 0.6 h); twl-s5-tau-full
+10 min (from the launch 0.8 h); twl-s5-labels-dc-full 184 min (from the
+launch 3.8 h); twl-s5-anchors-dc-full 1 min (from the launch 3.9 h);
+twl-s5-loop-dc-s0-full 119 min (from the launch 5.8 h);
+twl-s5-labels-do-full 207 min (from the launch 9.3 h);
+twl-s5-anchors-do-full 1 min (from the launch 9.3 h);
+twl-s5-loop-do-s0-full 130 min (from the launch 11.5 h);
+twl-s5-score-primary-full 15 min (from the launch 11.7 h);
+twl-s5-tau-robust-full 5 min (from the launch 11.8 h);
+twl-s5-loop-dc-s1-full 119 min (from the launch 13.8 h);
+twl-s5-loop-dc-s2-full 119 min (from the launch 15.8 h);
+twl-s5-loop-do-s1-full 130 min (from the launch 17.9 h);
+twl-s5-loop-do-s2-full 130 min (from the launch 20.1 h);
+twl-s5-score-robust-full 30 min (from the launch 20.6 h). PRIMARY.md
+about 11.7 h after the launch, the whole chain about 20.6 h, tj waits
+not counted.
+
+THE FENCE (the registration's DECISION 7): from the launch to CHAIN END
+the main checkout is not edited or committed, and no make, python or
+script of mine runs on the board. The carve-out holds beside the labels,
+relabel and loop units (simulated clock): text-only edits under thesis/
+and paper/ in the separate worktree (/home/ali/twl-text, branch
+step5-text, made before the launch), reviewer rounds, read-only shell.
+The anchors, tau, tau-robust and scoring units keep the full fence (the
+run skill's reading (2)). The reads: a wakeup at PRIMARY's expected end
+and at the chain's (Ali's 5), placeholder hops between; each wakeup's
+first act the systemctl read of the twl-s5 units with a clock read, then
+chain.log; every turn ends by scheduling the next due act.
+PROGRESS (read-only, for Ali): bash
+results/raw/script_snapshots/step5/progress.sh full.
+A RECORD NOTE: the heading of "STEP 5'S DATA AND SETS" (af20e7b) was
+wrapped over 5 lines by my generator (counted by script), so only its
+first line renders as the heading; NOTES is append-only, so it stays,
+and its full heading is that line with the ones after it up to the blank
+line. The registration's heading and this one are one line each.
+
+Reviewed before commit: no round of its own; round 211 on the
+registration covered the chain this entry describes (its 15 findings
+resolved in 4df45f6 and 35bbc6d), and Ali's STEP 5 allows that one
+round.
