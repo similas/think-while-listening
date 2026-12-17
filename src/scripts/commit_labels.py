@@ -59,6 +59,7 @@ import pyarrow.parquet as pq
 from faster_whisper.audio import decode_audio
 from faster_whisper.vad import VadOptions, get_speech_timestamps
 
+from scripts.step5_common import read_set
 from twl.commit import Word
 from twl.config import TwlConfig, load_config
 from twl.label_io import (
@@ -575,6 +576,13 @@ def main() -> None:
     p.add_argument("--out", type=Path, default=OUT)
     p.add_argument("--approved", default="", help="Ali's GO for a whole-corpus run, quoted")
     p.add_argument(
+        "--set",
+        type=Path,
+        default=None,
+        help="step 5 (Ali, 2026-12-17): a results/step5/sets file; its files only, in corpus "
+        "order (not with --limit)",
+    )
+    p.add_argument(
         "--agreement",
         type=int,
         default=0,
@@ -603,6 +611,16 @@ def run(args: argparse.Namespace) -> None:
     if any(not ref.strip() for _, ref in corpus.refs):
         raise LabelRunError(f"{args.corpus}: an empty reference; WER would drop its insertions")
     chosen = draw(corpus.refs, args.limit, args.seed)
+    set_record: list[str] | None = None
+    if args.set is not None:  # step 5: the set file's files, nothing else
+        set_corpus, set_uids, set_sha = read_set(args.set)
+        if set_corpus != args.corpus or args.limit:
+            raise LabelRunError(f"{args.set}: a set of {set_corpus}; --corpus {args.corpus}")
+        want = set(set_uids)
+        chosen = [(u, r) for u, r in corpus.refs if u in want]
+        if len(chosen) != len(want):
+            raise LabelRunError(f"{args.set}: {len(want)} files named, {len(chosen)} found")
+        set_record = [str(args.set), set_sha]
     require_approval(len(chosen), args.approved)
     file_sha = verify_files(args.corpora, corpus.files)
     record = settings_record(cfg, settings)
@@ -618,6 +636,8 @@ def run(args: argparse.Namespace) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     ckpt = args.out / f"{stem}.jsonl"
     header = {"header": record, "corpus": args.corpus, "seed": args.seed, "limit": args.limit}
+    if set_record is not None:  # a resume with another set stops (read_checkpoint)
+        header["set"] = set_record
     if ckpt.exists():
         cp = read_checkpoint(ckpt.read_text().splitlines(), header)
         if cp.truncated:
@@ -665,6 +685,7 @@ def run(args: argparse.Namespace) -> None:
         "approved": args.approved or None,
         "utterances_in_corpus": len(corpus.refs),
         "drawn_uids": [u for u, _ in chosen],
+        "set": set_record,
     }
     parts = args.out / f"{stem}.parts"
     # Catch up: utterances checkpointed but not yet in a part (a crash between the two).

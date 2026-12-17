@@ -129,7 +129,14 @@ from scripts.commit_labels import (
 )
 from scripts.la_operating_point import provenance
 from scripts.step2_train import NUMERIC, features
-from scripts.step2_v2_tau import chosen_tau, lineage_v3, train_choice
+from scripts.step2_v2_tau import (
+    STEP5_TAU_SET,
+    STEP5_TAU_STREAM,
+    chosen_tau,
+    lineage_v3,
+    train_choice,
+)
+from scripts.step5_common import read_set
 from scripts.v3_pilot_plan import DROPS, rule_name, rule_of
 from twl import clocks
 from twl.closed_loop import ModelCommitter, Row
@@ -196,6 +203,19 @@ def main() -> None:
         help="with --v3: v3's rule with this part dropped (the attribution loops)",
     )
     p.add_argument(
+        "--set",
+        type=Path,
+        default=None,
+        help="step 5 (Ali, 2026-12-17): a results/step5/sets file, in place of the selection "
+        "set; with --v3 and --labels",
+    )
+    p.add_argument(
+        "--labels",
+        type=Path,
+        default=None,
+        help="with --set: step 1's label directory for the set (its corpus's files)",
+    )
+    p.add_argument(
         "--reproduce",
         type=Path,
         default=None,
@@ -204,6 +224,8 @@ def main() -> None:
     args = p.parse_args()
     if args.v2 and args.v3:
         raise SystemExit("--v2 and --v3 are two rules; give one")
+    if (args.set is None) != (args.labels is None) or (args.set is not None and not args.v3):
+        raise SystemExit("--set and --labels go together, with --v3")
     rule_of(args.v3, args.drop)  # --drop takes --v3
     v2like = args.v2 or args.v3
     # SIGTERM (the launcher's stop, the watchdog's) raises SystemExit, so the
@@ -257,11 +279,30 @@ def main() -> None:
     lock_fd = hold_run_lock(REPO / RUN_LOCK)  # the fence, both ways
     # ---- VALIDITY, before the first decode
     anchors = args.anchors.read_text().splitlines()
-    rows_path, utts_path = LABELS / f"{SEL}.parquet", LABELS / f"{SEL}.utterances.parquet"
+    sel_rows_path = LABELS / f"{SEL}.parquet"  # the model's P check reads the selection set
+    rows_path, utts_path = sel_rows_path, LABELS / f"{SEL}.utterances.parquet"
+    set_uids: list[str] | None = None
+    corpus_name = SEL
+    if args.set is not None:  # step 5: the set's own step-1 labels and its anchors log
+        corpus_name, set_uids, set_sha = read_set(args.set)
+        rows_path = args.labels / f"{corpus_name}.parquet"
+        utts_path = args.labels / f"{corpus_name}.utterances.parquet"
+        if (
+            f"# sha256 {set_sha} {args.set}" not in anchors
+            or f"# corpus {corpus_name}: {len(set_uids)} files, held out in {args.set}"
+            not in anchors
+        ):
+            stop(f"{args.anchors}: not the anchors over {args.set}")
     for f in (rows_path, utts_path):
         if f"# sha256 {sha(f)} {f}" not in anchors:
             stop(f"{f}: sha256 not the anchors log's")
-    say("VALIDITY sha256: the selection set's label files equal the anchors log's")
+    if args.set is not None:
+        say(
+            f"VALIDITY sha256 (step 5): {args.set} (sha256 {set_sha}), {len(set_uids or [])} "
+            f"files of {corpus_name}; its step-1 label files equal the anchors log's"
+        )
+    else:
+        say("VALIDITY sha256: the selection set's label files equal the anchors log's")
     if v2like:
         # the verdict loops (4f473db): the model and tau as step2_v2_tau.py chose them on
         # S(3)'s 271 held-out files, not a step-2 scoring log; v3's on S'(2)'s
@@ -286,7 +327,12 @@ def main() -> None:
             )
             say(f"VALIDITY configuration: {args.config}, the CHOSEN CONFIG of {args.train_log}")
         tau_c, st_dir, st_stem = chosen_tau(
-            args.tau_log, args.models, args.config, args.seed, v3=args.v3
+            args.tau_log,
+            args.models,
+            args.config,
+            args.seed,
+            v3=args.v3,
+            step5=None if args.set is None else (STEP5_TAU_SET, STEP5_TAU_STREAM),
         )
         if tau_c != args.tau:
             stop(f"{args.tau_log} chose tau {tau_c} for {args.config}_s{args.seed}, not {args.tau}")
@@ -345,7 +391,7 @@ def main() -> None:
     model_file = args.models / "models" / f"{args.config}_s{args.seed}.txt"
     booster = lgb.Booster(model_file=str(model_file))
     predict = predictor(booster, bool(cfg_of[args.config]["text"]))
-    rows = pq.read_table(rows_path).to_pylist()
+    rows = pq.read_table(sel_rows_path).to_pylist()
     rows = [r for r in rows if int(str(r["utt"]).split(":")[-1]) >= SELECTION_FROM]
     scored = {
         (str(r["utt"]), int(r["turn"]), int(r["hyp_index"]), int(r["word_index"])): float(r["p"])
@@ -365,14 +411,24 @@ def main() -> None:
         f"VALIDITY model: {model_file} (sha256 {sha(model_file)}) reproduces its scored P on "
         f"{len(rows)} rows (largest difference {worst:.1e})"
     )
-    corpus = open_corpus(SEL, args.corpora)
+    corpus = open_corpus(corpus_name, args.corpora)
     verify_files(args.corpora, corpus.files)
     say("VALIDITY corpus: the files' sha256 verified")
-    utts = [
-        u
-        for u in pq.read_table(utts_path, columns=["utt", "turns"]).to_pylist()
-        if int(str(u["utt"]).split(":")[-1]) >= SELECTION_FROM
-    ]
+    if set_uids is not None:
+        want = set(set_uids)
+        utts = [
+            u
+            for u in pq.read_table(utts_path, columns=["utt", "turns"]).to_pylist()
+            if str(u["utt"]) in want
+        ]
+        if len(utts) != len(want):
+            stop(f"{args.set}: {len(want)} files named, {len(utts)} in {utts_path}")
+    else:
+        utts = [
+            u
+            for u in pq.read_table(utts_path, columns=["utt", "turns"]).to_pylist()
+            if int(str(u["utt"]).split(":")[-1]) >= SELECTION_FROM
+        ]
     if args.limit:
         utts = utts[: args.limit]
         say(f"SMOKE: the first {len(utts)} files only; the scorer refuses this run")
@@ -440,6 +496,8 @@ def main() -> None:
         "snap": False,  # the AMENDMENT of 2026-11-30: snapping dropped
         "tau_log": str(args.tau_log) if args.tau_log else None,
         "train_log": str(args.train_log) if args.train_log else None,
+        "set": [str(args.set), sha(args.set)] if args.set is not None else None,
+        "labels": str(args.labels) if args.labels is not None else None,
     }
     t_run = time.monotonic()
     try:

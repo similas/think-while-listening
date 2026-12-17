@@ -124,6 +124,7 @@ from scripts.commit_labels import (
 from scripts.la_operating_point import provenance
 from scripts.step2_closed_loop import predictor, sha
 from scripts.step2_v2_tau import M0, M0_V3, chosen_tau, flag, lineage_v3, logged_args, v3_round
+from scripts.step5_common import read_set
 from scripts.v3_pilot_plan import RULES, Rule
 from twl import clocks
 from twl.closed_loop import ModelCommitter
@@ -198,7 +199,23 @@ def main() -> None:
     p.add_argument("--log", type=Path, default=None)
     p.add_argument("--limit", type=int, default=0, help="the first N files only: a smoke test")
     p.add_argument("--cap-s", type=float, default=12600.0, help="Ali's cap: 3.5 h")
+    p.add_argument(
+        "--set", type=Path, default=None, help="step 5: a results/step5/sets file; its files only"
+    )
+    p.add_argument(
+        "--labels",
+        type=Path,
+        default=LABELS,
+        help="step 1's label directory for --set's corpus (default: the num relabel's)",
+    )
     args = p.parse_args()
+    # step 5 (Ali, 2026-12-17): the set's corpus and files in place of test-clean's; nothing else
+    set_uids: list[str] | None = None
+    corpus_name = CORPUS
+    if args.set is not None:
+        corpus_name, set_uids, set_sha = read_set(args.set)
+    elif args.labels != LABELS:
+        raise SystemExit("--labels goes with --set")
     if args.v2 and args.v3:
         raise SystemExit("--v2 and --v3 are two rules; give one")
     v2like = args.v2 or args.v3  # the v2 rounds' model choice and checks
@@ -212,7 +229,7 @@ def main() -> None:
     ).stdout.strip()
     if build.endswith("-dirty"):
         raise SystemExit(f"build {build} is dirty: a measured run needs a clean tree")
-    stem = args.out / f"{CORPUS}.onpolicy"
+    stem = args.out / f"{corpus_name}.onpolicy"
     out_jsonl = args.out / f"{stem.name}.jsonl"
     out_parquet = args.out / f"{stem.name}.parquet"
     out_partial = args.out / f"{stem.name}.parquet.partial"
@@ -326,7 +343,10 @@ def main() -> None:
         say(f"VALIDITY model choice: {scored_as}, as the scoring log scored")
     cfg = load_config(CONFIG)
     settings = dataclasses.replace(replay_settings(cfg), runaway_guard=True)
-    rows_path, utts_path = LABELS / f"{CORPUS}.parquet", LABELS / f"{CORPUS}.utterances.parquet"
+    rows_path, utts_path = (
+        args.labels / f"{corpus_name}.parquet",
+        args.labels / f"{corpus_name}.utterances.parquet",
+    )
     prov = provenance(rows_path)
     mine = {k: v for k, v in dataclasses.asdict(settings).items() if k != "runaway_guard"}
     theirs = {k: v for k, v in prov["settings"]["replay"].items() if k != "runaway_guard"}  # type: ignore[index,union-attr]
@@ -335,7 +355,7 @@ def main() -> None:
     tiny_name = cfg.stt.partial_model or "tiny"
     if model_identity(tiny_name) != prov["settings"]["models"]["hypothesis"]:  # type: ignore[index]
         stop("tiny is not the model step 1 used")
-    say(f"VALIDITY replay: step 1's {CORPUS} settings and hypothesis model, guard on: {mine}")
+    say(f"VALIDITY replay: step 1's {corpus_name} settings and hypothesis model, guard on: {mine}")
     if v2like and settings.tail_guard_s != GUARD_S:
         stop(f"the replay's tail guard {settings.tail_guard_s} is not the v2 rule's {GUARD_S}")
     if v2like:
@@ -346,13 +366,27 @@ def main() -> None:
         )
     manifest = json.loads((args.models / "manifest.json").read_text())
     source_sha = {str(f): sha(f) for f in (rows_path, utts_path)}
-    for f, h in source_sha.items():
-        if manifest["sha256"].get(f) != h:
-            stop(f"{f}: sha256 {h}, not the {manifest['sha256'].get(f)} the model trained on")
-    say(
-        f"VALIDITY step 1's label files: the sha256 the training manifest records ({rows_path}: "
-        f"{source_sha[str(rows_path)][:12]}..., {utts_path}: {source_sha[str(utts_path)][:12]}...)"
-    )
+    if args.set is not None:  # step 5: out of sample, so never among the fit's files
+        fit = set(manifest["sha256"].values()) | {Path(f).name for f in manifest["sha256"]}
+        if any(h in fit or Path(f).name in fit for f, h in source_sha.items()) or any(
+            str(c) == corpus_name for c in manifest.get("corpora", [])
+        ):
+            stop(f"{rows_path}: among the files or corpora {args.models} was fit with")
+        say(
+            f"VALIDITY step 1's label files (step 5): {rows_path} "
+            f"({source_sha[str(rows_path)][:12]}...) and {utts_path} "
+            f"({source_sha[str(utts_path)][:12]}...): not among the files, names or corpora "
+            f"{args.models}'s manifest records"
+        )
+    else:
+        for f, h in source_sha.items():
+            if manifest["sha256"].get(f) != h:
+                stop(f"{f}: sha256 {h}, not the {manifest['sha256'].get(f)} the model trained on")
+        say(
+            "VALIDITY step 1's label files: the sha256 the training manifest records "
+            f"({rows_path}: {source_sha[str(rows_path)][:12]}..., {utts_path}: "
+            f"{source_sha[str(utts_path)][:12]}...)"
+        )
     cfg_of = {c["name"]: c for c in manifest["configs"]}
     model_file = args.models / "models" / f"{args.config}_s{args.seed}.txt"
     booster = lgb.Booster(model_file=str(model_file))
@@ -379,10 +413,16 @@ def main() -> None:
         f"VALIDITY model: {model_file} (sha256 {sha(model_file)}) reproduces its scored P on "
         f"{len(sel_rows)} selection-set rows (largest difference {worst:.1e})"
     )
-    corpus = open_corpus(CORPUS, args.corpora)
+    corpus = open_corpus(corpus_name, args.corpora)
     verify_files(args.corpora, corpus.files)
     say("VALIDITY corpus: the files' sha256 verified")
     utts = pq.read_table(utts_path, columns=["utt", "turns"]).to_pylist()
+    if set_uids is not None:
+        want = set(set_uids)
+        utts = [u for u in utts if str(u["utt"]) in want]
+        if len(utts) != len(want):
+            stop(f"{args.set}: {len(want)} files named, {len(utts)} in step 1's {corpus_name}")
+        say(f"VALIDITY set: {args.set} (sha256 {set_sha}): {len(utts)} files of {corpus_name}")
     if args.limit:
         utts = utts[: args.limit]
         say(f"SMOKE: the first {len(utts)} files only")
@@ -403,7 +443,9 @@ def main() -> None:
     header = {
         "build": build,
         "args": sys.argv[1:],
-        "corpus": CORPUS,
+        "corpus": corpus_name,
+        "set": [str(args.set), set_sha] if args.set is not None else None,
+        "labels": str(args.labels),
         "settings": dataclasses.asdict(settings),
         "model_file": str(model_file),
         "model_sha256": sha(model_file),
@@ -424,7 +466,7 @@ def main() -> None:
     meta = build_run_meta(
         run_id=new_run_id("onpolicy"),
         config_path=CONFIG,
-        notes="step2_relabel " + CORPUS,
+        notes="step2_relabel " + corpus_name,
         extra_software={p: metadata.version(p) for p in (*STACK, "lightgbm")},
     )
     step1_settings = prov["settings"]
@@ -440,7 +482,7 @@ def main() -> None:
     run_prov: dict[str, object] = {
         "invocations": [{"run_meta": dataclasses.asdict(meta), "command": shlex.join(sys.argv)}],
         "settings": record,
-        "corpus": CORPUS,
+        "corpus": corpus_name,
         "role": prov.get("role"),
         "onpolicy": {k: v for k, v in header.items() if k != "settings"},
         "step1_provenance": {

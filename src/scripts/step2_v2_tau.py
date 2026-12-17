@@ -64,6 +64,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import os
 import random
 import re
 import subprocess
@@ -77,6 +78,7 @@ import pyarrow.parquet as pq
 
 from scripts.la_operating_point import BOOT, provenance
 from scripts.step2_train import features, read_rows
+from scripts.step5_common import read_set
 from scripts.v3_pilot_plan import RULES
 from twl.step2_count import Counts, Prepared, count_prepared, prepare_turn
 from twl.step2_rules import rate
@@ -93,6 +95,17 @@ M0_V3_DIR = Path("results/raw/step2/v2_m3")
 M0_V3 = (M0_V3_DIR, "L15_R600_text", 1)
 # v2's verdict taus for M(3), the pilot's 0.54 among them (seed 1)
 V2_TAU_LOG = Path("results/raw/run_logs/20261201_v2_tau4/tau.log")
+# Ali's STEP 5 (2026-12-17): tau re-chosen on the tau set's stream, v3's relabel 2 (M'(1) at
+# tau'(2)) run on the set's files; the set and the stream as the registration names them
+# (the smoke, TWL_STEP5=smoke: three tau files, its own directories; never scored)
+_SMOKE = os.environ.get("TWL_STEP5") == "smoke"
+STEP5_TAU_SET = Path(
+    "results/raw/step5_smoke/smoke-tau3.json" if _SMOKE else "results/step5/sets/tau-dev-clean.json"
+)
+STEP5_TAU_STREAM = (
+    Path(f"results/raw/commit_labels/{'step5_smoke' if _SMOKE else 'step5'}/tau_onpolicy"),
+    "librispeech-dev-clean.onpolicy",
+)
 
 
 def logged_args(text: str, script: str) -> list[str]:
@@ -256,12 +269,19 @@ def lineage_v3(models: Path, r: int) -> list[Path]:
 
 
 def chosen_tau(
-    tau_log: Path, models: Path, config: str, seed: int, v3: bool = False
+    tau_log: Path,
+    models: Path,
+    config: str,
+    seed: int,
+    v3: bool = False,
+    step5: tuple[Path, tuple[Path, str]] | None = None,
 ) -> tuple[float, Path, str]:
     """A clean step2_v2_tau.py log's tau for config_s{seed}, checked: the same
     --models (resolved), no STOP line, chosen on the stream the registration
     names for that model (stream_of), and counted under the asked rule (--v3 in
-    the log's arguments if and only if ``v3``). Returns the tau and that stream."""
+    the log's arguments if and only if ``v3``). Returns the tau and that stream.
+    ``step5`` (the set file, the stream): step 5's tau log, chosen with --set
+    that file on that stream, in place of the model's latest on-policy one."""
     text = tau_log.read_text()
     argv = logged_args(text, "step2_v2_tau.py")
     if ("--v3" in argv) != v3:
@@ -271,7 +291,11 @@ def chosen_tau(
     if re.search(r"^STOP", text, re.M):
         raise SystemExit(f"{tau_log}: a STOP line; no tau")
     st = flag(argv, "--stream")
-    want = stream_of(models)
+    want = stream_of(models) if step5 is None else step5[1]
+    if step5 is not None and [Path(x).resolve() for x in flag(argv, "--set")] != [
+        step5[0].resolve()
+    ]:
+        raise SystemExit(f"{tau_log}: not chosen with --set {step5[0]}")
     if len(st) != 2 or (Path(st[0]).resolve(), st[1]) != (want[0].resolve(), want[1]):
         raise SystemExit(f"{tau_log}: tau chosen on {st}, not on {want}")
     m = re.search(rf"^TAU {re.escape(config)}_s{seed}: tau ([0-9.]+);", text, re.M)
@@ -367,7 +391,13 @@ def main() -> None:
     ap.add_argument("--config", required=True)
     ap.add_argument("--seeds", type=int, nargs="+", required=True)
     ap.add_argument("--stream", nargs=2, required=True, metavar=("DIR", "STEM"))
-    ap.add_argument("--held-out", type=Path, required=True, help="the split's manifest.json")
+    ap.add_argument("--held-out", type=Path, default=None, help="the split's manifest.json")
+    ap.add_argument(
+        "--set",
+        type=Path,
+        default=None,
+        help="step 5 (Ali, 2026-12-17): the tau set's file, in place of --held-out; out of sample",
+    )
     ap.add_argument("--anchors", type=Path, required=True, help="the held-out anchors log")
     ap.add_argument("--log", type=Path, default=None)
     ap.add_argument("--v3", action="store_true", help="count as the v3 rule's committer")
@@ -393,11 +423,19 @@ def main() -> None:
         raise SystemExit(code)
 
     # ---- VALIDITY
-    held_all = json.loads(args.held_out.read_text())["held_out"]
-    mine = json.loads((args.models / "manifest.json").read_text())["held_out"]
-    if sorted(mine) != sorted(held_all):
-        raise SystemExit(f"{args.models}: its held-out files are not {args.held_out}'s")
-    held = {str(x).split(":", 1)[1] for x in held_all if str(x).startswith(f"{CORPUS}:")}
+    if (args.set is None) == (args.held_out is None):
+        raise SystemExit("give --held-out (the split's) or --set (step 5's), one of them")
+    corpus = CORPUS
+    if args.set is not None:  # step 5: the set's files; the anchors log was run over the set
+        corpus, set_uids, _set_sha = read_set(args.set)
+        held = set(set_uids)
+        args.held_out = args.set
+    else:
+        held_all = json.loads(args.held_out.read_text())["held_out"]
+        mine = json.loads((args.models / "manifest.json").read_text())["held_out"]
+        if sorted(mine) != sorted(held_all):
+            raise SystemExit(f"{args.models}: its held-out files are not {args.held_out}'s")
+        held = {str(x).split(":", 1)[1] for x in held_all if str(x).startswith(f"{CORPUS}:")}
     text = args.anchors.read_text()
     m = re.search(
         r"^ANCHORS guarded \(scored\): files (\d+);.*?LA-2 false-commit rate (\d+)/(\d+) = ",
@@ -408,7 +446,7 @@ def main() -> None:
         m is None
         or int(m.group(1)) != len(held)
         or f"# sha256 {sha(args.held_out)} {args.held_out}" not in text
-        or f"# corpus {CORPUS}: {len(held)} files, held out in {args.held_out}" not in text
+        or f"# corpus {corpus}: {len(held)} files, held out in {args.held_out}" not in text
     ):
         raise SystemExit(f"{args.anchors}: not the held-out anchors over {args.held_out}")
     bad, n = int(m.group(2)), int(m.group(3))
@@ -421,9 +459,23 @@ def main() -> None:
     manifest = json.loads((args.models / "manifest.json").read_text())
     for f in (rows_path, utts_path, args.held_out):
         say(f"# sha256 {sha(f)} {f}")
-    for f in (rows_path, utts_path):
-        if manifest["sha256"].get(str(f)) != sha(f):
-            raise SystemExit(f"{f}: not among the files {args.models} was fit with")
+    if args.set is not None:  # step 5: the set's relabel, never among the fit's files
+        with (d / f"{stem}.jsonl").open() as fh:
+            hd = json.loads(fh.readline())["header"]
+        fit = set(manifest["sha256"].values())
+        if (
+            (d.resolve(), stem) != (STEP5_TAU_STREAM[0].resolve(), STEP5_TAU_STREAM[1])
+            or args.set.resolve() != STEP5_TAU_SET.resolve()
+            or hd.get("set") != [str(args.set), sha(args.set)]
+            or sha(rows_path) in fit
+            or sha(utts_path) in fit
+            or corpus in manifest.get("corpora", [])
+        ):
+            raise SystemExit(f"{d}/{stem}: not step 5's tau stream of {args.set}, out of sample")
+    else:
+        for f in (rows_path, utts_path):
+            if manifest["sha256"].get(str(f)) != sha(f):
+                raise SystemExit(f"{f}: not among the files {args.models} was fit with")
     ops = manifest.get("onpolicy") or []
     ops = [ops] if isinstance(ops, dict) else ops
     source = next((str(o["source"]) for o in ops if Path(str(o["dir"])) == d), "step1")
@@ -441,41 +493,60 @@ def main() -> None:
     order, prep, rows = load_stream(d, stem, held, fresh_by_centre=stream_v3, count_v3=args.v3)
     if len(order) != len(held):
         raise SystemExit(f"the stream holds {len(order)} of the {len(held)} held-out files")
-    say(
-        f"VALIDITY: {args.models}'s held-out files are {args.held_out}'s; {len(order)} held-out "
-        f"{CORPUS} files in the stream {d}/{stem}; THE LIMIT, LA-2 on them (step 1's stream, "
-        f"{args.anchors}): {bad}/{n} = {limit:.4f}; tail guard {GUARD_S} s"
-    )
+    if args.set is not None:
+        say(
+            f"VALIDITY (step 5): {len(order)} {corpus} files of {args.set} in the stream "
+            f"{d}/{stem}, the set's relabel (its header names the set and its sha256); the "
+            f"stream's label files and corpus are not among {args.models}'s; THE LIMIT, LA-2 on "
+            f"them (step 1's stream, {args.anchors}): {bad}/{n} = {limit:.4f}; tail guard "
+            f"{GUARD_S} s"
+        )
+    else:
+        say(
+            f"VALIDITY: {args.models}'s held-out files are {args.held_out}'s; {len(order)} "
+            f"held-out {CORPUS} files in the stream {d}/{stem}; THE LIMIT, LA-2 on them (step "
+            f"1's stream, {args.anchors}): {bad}/{n} = {limit:.4f}; tail guard {GUARD_S} s"
+        )
 
     cfg = next(c for c in manifest["configs"] if c["name"] == args.config)
     rng = random.Random(0)
     dr = [[rng.randrange(len(order)) for _ in order] for _ in range(BOOT)]
     for seed in args.seeds:
         p = predict_p(args.models, args.config, seed, rows, bool(cfg["text"]))
-        ho = [
-            r
-            for r in pq.read_table(
-                args.models / "heldout" / f"{args.config}_s{seed}.parquet"
-            ).to_pylist()
-            # the first model's held-out files predate the source column: step 1's rows only
-            if r.get("source", "step1") == source and str(r["key"]).split(":", 1)[1] in held
-        ]
-        worst = max(
-            abs(
-                float(r["p"])
-                - p[str(r["key"]).split(":", 1)[1]][
-                    (int(r["turn"]), int(r["hyp_index"]), int(r["word_index"]))
-                ]
+        if args.set is not None:  # step 5: no held-out predictions exist for these files
+            mf = args.models / "models" / f"{args.config}_s{seed}.txt"
+            say(
+                f"VALIDITY {args.config}_s{seed} (step 5): {mf} (sha256 {sha(mf)}); P by "
+                "predict_p, the path every v3 tau log used; no held-out prediction to reproduce"
             )
-            for r in ho
-        )
-        if not ho or worst > 1e-12:
-            raise SystemExit(f"seed {seed}: P differs from its held-out predictions by {worst}")
-        say(
-            f"VALIDITY {args.config}_s{seed}: the stream's files are among those it was fit with "
-            f"(source {source}); its P on the stream reproduces its {len(ho)} held-out "
-            f"predictions of that source (largest difference {worst:.1e})"
-        )
+        else:
+            ho = [
+                r
+                for r in pq.read_table(
+                    args.models / "heldout" / f"{args.config}_s{seed}.parquet"
+                ).to_pylist()
+                # the first model's held-out files predate the source column: step 1's rows only
+                if r.get("source", "step1") == source and str(r["key"]).split(":", 1)[1] in held
+            ]
+            worst = max(
+                (
+                    abs(
+                        float(r["p"])
+                        - p[str(r["key"]).split(":", 1)[1]][
+                            (int(r["turn"]), int(r["hyp_index"]), int(r["word_index"]))
+                        ]
+                    )
+                    for r in ho
+                ),
+                default=0.0,
+            )
+            if not ho or worst > 1e-12:
+                raise SystemExit(f"seed {seed}: P differs from its held-out predictions by {worst}")
+            say(
+                f"VALIDITY {args.config}_s{seed}: the stream's files are among those it was fit "
+                f"with (source {source}); its P on the stream reproduces its {len(ho)} held-out "
+                f"predictions of that source (largest difference {worst:.1e})"
+            )
         per_tau: dict[float, list[Counts]] = {}
         points = []
         for tau in GRID:

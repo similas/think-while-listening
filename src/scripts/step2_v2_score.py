@@ -105,6 +105,8 @@ from scripts.step2_closed_loop_score import FILES, WORDS, recorded
 from scripts.step2_score import SEL, SELECTION_FROM, counts_file, g_of, load, sha
 from scripts.step2_v2_tau import (
     GRID,
+    STEP5_TAU_SET,
+    STEP5_TAU_STREAM,
     chosen_tau,
     counts_at,
     lineage,
@@ -113,6 +115,7 @@ from scripts.step2_v2_tau import (
     predict_p,
     train_choice,
 )
+from scripts.step5_common import read_set
 from scripts.v3_pilot_plan import RULES
 from twl.step2_count import Counts, count_turn, la2_decide, oracle_decide, prepare_turn
 from twl.step2_rules import ece, quantile, rate, verdict
@@ -175,13 +178,23 @@ def calib_bins(
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--runs", type=Path, nargs=3, required=True)
+    ap.add_argument("--runs", type=Path, nargs="+", required=True, help="three; with --set, 1-3")
     ap.add_argument("--tau-log", type=Path, required=True, help="step2_v2_tau.py's on S(3)")
     ap.add_argument("--anchors", type=Path, required=True, help="step2_anchors.py's log")
     ap.add_argument("--labels", type=Path, default=Path("results/raw/commit_labels/num"))
     ap.add_argument("--log", type=Path, default=None)
     ap.add_argument("--v3", action="store_true", help="v3's verdict loops (by centre)")
+    ap.add_argument(
+        "--set",
+        type=Path,
+        default=None,
+        help="step 5 (Ali, 2026-12-17): the loops' set file (with --v3 and --labels, the set's "
+        "step-1 labels); one to three seeds; no unguarded sensitivity",
+    )
     args = ap.parse_args()
+    if (args.set is not None and not args.v3) or (args.set is None and len(args.runs) != 3):
+        raise SystemExit("three --runs, or --set with --v3 and one to three")
+    step5 = None if args.set is None else (STEP5_TAU_SET, STEP5_TAU_STREAM)
     name = "v3" if args.v3 else "v2"
     rule = RULES[name]
     by_centre = args.v3
@@ -229,7 +242,9 @@ def main() -> None:
         tau = float(h["tau"])
         if Path(arg(h, "--tau-log")).resolve() != args.tau_log.resolve():
             raise SystemExit(f"{path}: its tau log is not {args.tau_log}")
-        tau_c, sd, ss = chosen_tau(args.tau_log, models, config, seed, v3=args.v3)
+        if args.set is not None and h.get("set") != [str(args.set), sha(args.set)]:
+            raise SystemExit(f"{path}: not a loop over {args.set}")
+        tau_c, sd, ss = chosen_tau(args.tau_log, models, config, seed, v3=args.v3, step5=step5)
         if tau_c != tau:
             raise SystemExit(f"{path}: tau {tau}, the tau log's {tau_c}")
         if args.v3:
@@ -260,7 +275,8 @@ def main() -> None:
         )  # fmt: skip
     if len({(r["models"].resolve(), r["config"]) for r in runs}) != 1:
         raise SystemExit("the three runs are not of one fit and configuration")
-    if sorted(r["seed"] for r in runs) != [0, 1, 2]:
+    seeds = sorted(r["seed"] for r in runs)
+    if (args.set is None and seeds != [0, 1, 2]) or len(set(seeds)) != len(seeds):
         raise SystemExit(f"the runs' seeds are {[r['seed'] for r in runs]}, not 0, 1, 2")
     if args.v3:
         chain = lineage_v3(runs[0]["models"], 2)
@@ -286,10 +302,26 @@ def main() -> None:
 
     # ---- step 1's anchors, per file, in step 1's order
     anchors = args.anchors.read_text().splitlines()
-    for p in (args.labels / f"{SEL}.parquet", args.labels / f"{SEL}.utterances.parquet"):
+    corpus, keep = SEL, None
+    if args.set is not None:  # step 5: the set's step-1 labels; the anchors run over the set
+        corpus, set_uids, set_sha = read_set(args.set)
+        keep = set(set_uids)
+        if (
+            f"# sha256 {set_sha} {args.set}" not in anchors
+            or f"# corpus {corpus}: {len(keep)} files, held out in {args.set}" not in anchors
+        ):
+            raise SystemExit(f"{args.anchors}: not the anchors over {args.set}")
+    for p in (args.labels / f"{corpus}.parquet", args.labels / f"{corpus}.utterances.parquet"):
         if f"# sha256 {sha(p)} {p}" not in anchors:
             raise SystemExit(f"{p}: sha256 not the anchors log's")
-    step1, _ = load(args.labels, SEL, SELECTION_FROM)
+    step1, _ = load(args.labels, corpus, SELECTION_FROM, keep)
+    if keep is not None:
+        if len(step1) != len(keep):
+            raise SystemExit(f"{len(step1)} of {args.set}'s {len(keep)} files in {args.labels}")
+        say(
+            f"VALIDITY set (step 5): {args.set} (sha256 {set_sha}): {len(step1)} files of "
+            f"{corpus}, step 1's labels in {args.labels} (the anchors log's sha256)"
+        )
     order = [f.utt for f in step1]
     la2 = [counts_file(f, True, lambda k, f=f: la2_decide(f.la2[True][k])) for f in step1]
     orc = [counts_file(f, True, lambda k: oracle_decide(), memory=False) for f in step1]
@@ -313,7 +345,7 @@ def main() -> None:
         f"LA-2's false-commit rate {limit:.4f}"
     )
     sens: dict[str, Any] | None = None
-    if args.v3:  # the sensitivity's checks, before any verdict line
+    if args.v3 and args.set is None:  # the sensitivity's checks, before any verdict line
         sens = sensitivity_inputs(step1, order, anchors, args.labels)
         u = sens["anchors"]
         say(
@@ -331,7 +363,7 @@ def main() -> None:
     for r in runs:
         by_utt = {str(x["utt"]): x for x in r["files"]}
         if sorted(by_utt) != sorted(order):
-            raise SystemExit(f"{r['path']}: its files are not step 1's selection set")
+            raise SystemExit(f"{r['path']}: its files are not step 1's {corpus} set")
         per = []
         for u in order:
             c = Counts()
@@ -343,7 +375,7 @@ def main() -> None:
                 c.credited_at.update({(k, j): v for j, v in tc.credited_at.items()})  # type: ignore[dict-item]
             per.append(c)
         words = sum(c.words for c in per)
-        if (len(per), words) != (FILES, WORDS):
+        if (args.set is None and (len(per), words) != (FILES, WORDS)) or len(per) != len(order):
             raise SystemExit(f"{r['path']}: {len(per)} files, {words} words")
         m_cw = [c.correct_words for c in per]
         cc = [c.correct_commits for c in per]
@@ -363,17 +395,19 @@ def main() -> None:
             f"[{r['g_ci'][0]:.4f}, {r['g_ci'][1]:.4f}] (model {sum(m_cw)} on its own stream; "
             f"LA-2 {sum(la_cw)}, oracle {sum(orc_cw)} on step 1's; of {words} words); "
             f"false-commit rate {r['fcr']:.4f} [{r['fcr_ci'][0]:.4f}, {r['fcr_ci'][1]:.4f}] "
-            f"({sum(cm)} commits)"
+            f"({sum(cm)} commits, {sum(cm) - sum(cc)} false)"
         )
 
     # ---- THE VERDICT: the median loop
     ranked = sorted(runs, key=lambda x: (x["g"], x["seed"]))
-    s = ranked[1]
+    # step 5: the scored loop is the verdict model's seed's (the first of --runs)
+    s = ranked[1] if args.set is None else runs[0]
     g_lo, g_hi = s["g_ci"]
     bar_broken = s["fcr_ci"][0] > limit
     word = "NOT MET ON PRECISION" if bar_broken else verdict(s["g"], g_lo, g_hi)
     say(
-        f"VERDICT ({'v3, the v3 PRE-REGISTRATION' if args.v3 else 'v2, 4f473db'}; the median "
+        ("V3 RULE'S WORD, BESIDE (step 5 is judged by its own bars) " if args.set else "")
+        + f"VERDICT ({'v3, the v3 PRE-REGISTRATION' if args.v3 else 'v2, 4f473db'}; the median "
         f"of three seeds' g_cl, E (a): {s['config']}_s"
         f"{s['seed']}): g_cl = {s['g']:.4f} [{g_lo:.4f}, {g_hi:.4f}] -> {word}"
     )
@@ -384,14 +418,15 @@ def main() -> None:
         + f" entirely above LA-2's {limit:.4f} (step 1's stream)"
         + ("; NOT MET ON PRECISION" if bar_broken else "; the bar is met")
     )
-    say(
-        "BESIDE (the other two seeds): "
-        + "; ".join(
-            f"s{x['seed']} g_cl {x['g']:.4f} [{x['g_ci'][0]:.4f}, {x['g_ci'][1]:.4f}], "
-            f"false-commit rate {x['fcr']:.4f}"
-            for x in (ranked[0], ranked[2])
+    if args.set is None:
+        say(
+            "BESIDE (the other two seeds): "
+            + "; ".join(
+                f"s{x['seed']} g_cl {x['g']:.4f} [{x['g_ci'][0]:.4f}, {x['g_ci'][1]:.4f}], "
+                f"false-commit rate {x['fcr']:.4f}"
+                for x in (ranked[0], ranked[2])
+            )
         )
-    )
 
     # ---- THE MECHANISM, on the scored loop
     by_utt = {str(x["utt"]): x for x in s["files"]}

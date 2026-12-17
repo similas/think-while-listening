@@ -134,7 +134,9 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def load(labels: Path, corpus: str, from_item: int) -> tuple[list[FileData], float]:
+def load(
+    labels: Path, corpus: str, from_item: int, keep: set[str] | None = None
+) -> tuple[list[FileData], float]:
     rows_path = labels / f"{corpus}.parquet"
     tail_guard = float(provenance(rows_path)["settings"]["replay"]["tail_guard_s"])  # type: ignore[index]
     by_utt: dict[str, list[tuple[int, int, int, int]]] = defaultdict(list)
@@ -148,7 +150,10 @@ def load(labels: Path, corpus: str, from_item: int) -> tuple[list[FileData], flo
     for u in pq.read_table(
         labels / f"{corpus}.utterances.parquet", columns=["utt", "turns"]
     ).to_pylist():
-        if int(str(u["utt"]).split(":")[-1]) < from_item:
+        if keep is not None:  # step 5: the set's files, whatever their uids
+            if str(u["utt"]) not in keep:
+                continue
+        elif int(str(u["utt"]).split(":")[-1]) < from_item:
             continue
         turns = u["turns"]
         out.append(
