@@ -405,12 +405,18 @@ def main() -> None:
     g_lo, g_hi = s["g_ci"]
     bar_broken = s["fcr_ci"][0] > limit
     word = "NOT MET ON PRECISION" if bar_broken else verdict(s["g"], g_lo, g_hi)
-    say(
-        ("V3 RULE'S WORD, BESIDE (step 5 is judged by its own bars) " if args.set else "")
-        + f"VERDICT ({'v3, the v3 PRE-REGISTRATION' if args.v3 else 'v2, 4f473db'}; the median "
-        f"of three seeds' g_cl, E (a): {s['config']}_s"
-        f"{s['seed']}): g_cl = {s['g']:.4f} [{g_lo:.4f}, {g_hi:.4f}] -> {word}"
-    )
+    if args.set is not None:
+        say(
+            "V3 RULE'S WORD, BESIDE (v3's registered bar on g_cl, printed beside; step 5 is "
+            f"judged by its own bars): the loop {s['config']}_s{s['seed']}: g_cl = {s['g']:.4f} "
+            f"[{g_lo:.4f}, {g_hi:.4f}] -> {word}"
+        )
+    else:
+        say(
+            f"VERDICT ({'v3, the v3 PRE-REGISTRATION' if args.v3 else 'v2, 4f473db'}; the median "
+            f"of three seeds' g_cl, E (a): {s['config']}_s"
+            f"{s['seed']}): g_cl = {s['g']:.4f} [{g_lo:.4f}, {g_hi:.4f}] -> {word}"
+        )
     say(
         f"PRECISION BAR (carried from d8797b2): the scored loop's false-commit rate "
         f"{s['fcr']:.4f} [{s['fcr_ci'][0]:.4f}, {s['fcr_ci'][1]:.4f}] "

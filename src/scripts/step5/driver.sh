@@ -13,7 +13,7 @@ for _ in $(seq 60); do [ -e "$L/armed" ] && break; sleep 1; done
 if [ ! -e "$L/armed" ] || [ "$(cat "$L/armed")" != "$$" ]; then
   echo "REFUSING: the watchdog is not armed on pid $$" >&2; echo 3 > "$L/driver.rc"; exit 3
 fi
-if [ -n "$(git status --porcelain)" ]; then echo "REFUSING: tree is dirty" >&2; echo 1 > "$L/driver.rc"; exit 1; fi
+if [ -n "$(git --no-optional-locks status --porcelain)" ]; then echo "REFUSING: tree is dirty" >&2; echo 1 > "$L/driver.rc"; exit 1; fi
 echo "=== step 5 $MODE $NAME $(date -Is) build $(git rev-parse HEAD) pid $$ ==="
 WD0=$(cat "$L/watchdog.pid" 2>/dev/null)
 ( while kill -0 "$WD0" 2>/dev/null; do sleep 10; done
@@ -38,7 +38,10 @@ else
   DCANCH=$R/anchors-dc.log; DOANCH=$R/anchors-do.log
 fi
 mkdir -p "$OUT"
-tau_of() { awk -v s="s$1" '$1 == s {print $2}' "$OUT/tau.txt" 2>/dev/null; }
+# seed 0's tau: tau.txt (the tau unit, before the test loops); seeds 1 and 2: tau-robust.txt
+taufile() { [ "$1" = 0 ] && echo "$OUT/tau.txt" || echo "$OUT/tau-robust.txt"; }
+taulog() { [ "$1" = 0 ] && echo "$R/tau.log" || echo "$R/tau-robust.log"; }
+tau_of() { awk -v s="s$1" '$1 == s {print $2}' "$(taufile "$1")" 2>/dev/null; }
 aside() {  # a relabel's or loop's earlier output: moved, never resumed
   local f
   for f in "$@"; do
@@ -50,17 +53,27 @@ aside() {  # a relabel's or loop's earlier output: moved, never resumed
 }
 loop() {  # loop SET LABELS ANCHORS SEED OUTDIR
   local t; t=$(tau_of "$4")
-  if [ -z "$t" ]; then echo "STOP: no tau for seed $4 in $OUT/tau.txt"; return 4; fi
+  if [ -z "$t" ]; then echo "STOP: no tau for seed $4 in $(taufile "$4")"; return 4; fi
   aside "$5/closed_loop.jsonl"
   "${PY[@]}" src/scripts/step2_closed_loop.py --models "$M2" --config "$CFG" --seed "$4" \
-    --tau "$t" --v3 --anchors "$3" --tau-log "$R/tau.log" \
+    --tau "$t" --v3 --anchors "$3" --tau-log "$(taulog "$4")" \
     --train-log results/raw/run_logs/20261209_v3_fit2/train.log \
     --set "$1" --labels "$2" --out "$5" --log "$L/closed_loop.log"
 }
-score() {  # score SET LABELS ANCHORS LOG RUN...
-  local set=$1 lab=$2 anch=$3 log=$4; shift 4
+score() {  # score TAULOG SET LABELS ANCHORS LOG RUN...
+  local tl=$1 set=$2 lab=$3 anch=$4 log=$5; shift 5
   "${PY[@]}" src/scripts/step2_v2_score.py --v3 --set "$set" --labels "$lab" --runs "$@" \
-    --tau-log "$R/tau.log" --anchors "$anch" --log "$log"
+    --tau-log "$tl" --anchors "$anch" --log "$log"
+}
+choose() {  # choose LOG TXT SEED... : the tau rule on the tau set's stream; the values copied
+  local log=$1 txt=$2; shift 2
+  rm -f "$txt"
+  "${PY[@]}" src/scripts/step2_v2_tau.py --models "$M2" --config "$CFG" --seeds "$@" \
+    --stream "$CL/tau_onpolicy" librispeech-dev-clean.onpolicy --set "$TAUSET" \
+    --anchors "$R/anchors-tau.log" --v3 --log "$log" || return $?
+  grep -oE "^TAU ${CFG}_s[0-9]+: tau [0-9.]+" "$log" | sed -E "s/^TAU ${CFG}_(s[0-9]+): tau /\1 /" > "$txt"
+  echo "TAU FILE $txt:"; sed 's/^/TAU FILE LINE /' "$txt"
+  local s; for s in "$@"; do [ -n "$(tau_of "$s")" ] || return 6; done
 }
 run() {
   case "$NAME" in
@@ -74,16 +87,8 @@ run() {
         --v3 --tau-log results/raw/run_logs/20261209_v3_tau2/tau.log \
         --train-log results/raw/run_logs/20261209_v3_fit1/train.log \
         --set "$TAUSET" --labels "$CL/tau" --out "$CL/tau_onpolicy" --log "$L/relabel.log" ;;
-    tau)
-      rm -f "$OUT/tau.txt"
-      "${PY[@]}" src/scripts/step2_v2_tau.py --models "$M2" --config "$CFG" --seeds 0 1 2 \
-        --stream "$CL/tau_onpolicy" librispeech-dev-clean.onpolicy --set "$TAUSET" \
-        --anchors "$R/anchors-tau.log" --v3 --log "$R/tau.log" || return $?
-      # THE VALUE, written before the first test loop: each seed's TAU line, copied
-      grep -oE "^TAU ${CFG}_s[0-9]+: tau [0-9.]+" "$R/tau.log" \
-        | sed -E "s/^TAU ${CFG}_(s[0-9]+): tau /\1 /" > "$OUT/tau.txt"
-      echo "TAU FILE $OUT/tau.txt:"; cat "$OUT/tau.txt"
-      [ -n "$(tau_of 0)" ] ;;
+    tau) choose "$R/tau.log" "$OUT/tau.txt" 0 ;;  # the verdict's seed, before the test loops
+    tau-robust) choose "$R/tau-robust.log" "$OUT/tau-robust.txt" 1 2 ;;  # after PRIMARY
     labels-dc) "${PY[@]}" src/scripts/commit_labels.py --corpus librispeech-dev-clean \
         --set "$DCSET" --out "$DCLAB" --approved "$GO" ;;
     labels-do) "${PY[@]}" src/scripts/commit_labels.py --corpus librispeech-dev-other \
@@ -96,9 +101,11 @@ run() {
     loop-do-s[0-2]) loop "$DOSET" "$DOLAB" "$DOANCH" "${NAME: -1}" "$OUT/loop-do-s${NAME: -1}" ;;
     score-primary)
       local rc=0
-      score "$DCSET" "$DCLAB" "$DCANCH" "$R/score-dc-primary.log" "$OUT/loop-dc-s0/closed_loop.jsonl" || rc=$?
+      score "$R/tau.log" "$DCSET" "$DCLAB" "$DCANCH" "$R/score-dc-primary.log" \
+        "$OUT/loop-dc-s0/closed_loop.jsonl" || rc=$?
       if [ "$MODE" = full ]; then
-        score "$DOSET" "$DOLAB" "$DOANCH" "$R/score-do-primary.log" "$OUT/loop-do-s0/closed_loop.jsonl" || rc=$?
+        score "$R/tau.log" "$DOSET" "$DOLAB" "$DOANCH" "$R/score-do-primary.log" \
+          "$OUT/loop-do-s0/closed_loop.jsonl" || rc=$?
       fi
       "${PY[@]}" src/scripts/step5_report.py --out "$OUT/PRIMARY.md" \
         --title "Step 5 PRIMARY ($MODE): v3 (M'(2) seed 0) against LA-2, per set" \
@@ -107,12 +114,14 @@ run() {
       return $rc ;;
     score-robust)
       local rc=0 k
-      score "$DCSET" "$DCLAB" "$DCANCH" "$R/score-dc-robust.log" \
-        $(for k in 0 1 2; do echo "$OUT/loop-dc-s$k/closed_loop.jsonl"; done) || rc=$?
-      score "$DOSET" "$DOLAB" "$DOANCH" "$R/score-do-robust.log" \
-        $(for k in 0 1 2; do echo "$OUT/loop-do-s$k/closed_loop.jsonl"; done) || rc=$?
-      "${PY[@]}" src/scripts/step5_report.py --out "$OUT/ROBUSTNESS.md" \
-        --title "Step 5 ROBUSTNESS ($MODE): M'(2) seeds 0, 1 and 2 (seed 0 the verdict's; 1 and 2 do not enter it)" \
+      score "$R/tau-robust.log" "$DCSET" "$DCLAB" "$DCANCH" "$R/score-dc-robust.log" \
+        "$OUT/loop-dc-s1/closed_loop.jsonl" "$OUT/loop-dc-s2/closed_loop.jsonl" || rc=$?
+      if [ "$MODE" = full ]; then
+        score "$R/tau-robust.log" "$DOSET" "$DOLAB" "$DOANCH" "$R/score-do-robust.log" \
+          "$OUT/loop-do-s1/closed_loop.jsonl" "$OUT/loop-do-s2/closed_loop.jsonl" || rc=$?
+      fi
+      "${PY[@]}" src/scripts/step5_report.py --out "$OUT/ROBUSTNESS.md" --robust \
+        --title "Step 5 ROBUSTNESS ($MODE): M'(2) seeds 1 and 2, each at its own tau (they do not enter the verdict; seed 0 is PRIMARY.md's)" \
         --set dev-clean "$R/score-dc-robust.log" "$DCANCH" \
         --set dev-other "$R/score-do-robust.log" "$DOANCH" > /dev/null || rc=$?
       return $rc ;;

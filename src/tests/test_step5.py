@@ -87,3 +87,17 @@ def test_section_says_a_missing_or_stopped_log(tmp_path: Path) -> None:
     assert any(x.startswith("MISSING") for x in section("x", tmp_path / "no", tmp_path / "no"))
     s, a = _logs(tmp_path, "STOP: something", "")
     assert any(x.startswith("STOPPED") for x in section("x", s, a))
+
+
+def test_section_robust_gives_no_verdict_and_reads_each_seed(tmp_path: Path) -> None:
+    loop1 = LOOP.format(g="0.3333", lo="0.1000", hi="0.5000").replace("_s0", "_s1")
+    s, a = _logs(tmp_path, loop1, "PRECISION BAR ...; the bar is met")
+    text = "\n".join(section("dev-clean", s, a, robust=True))
+    assert "VERDICT" not in text and "L15_R600_text_s1" in text
+    assert "(read off the rounded values)" in text
+
+
+def test_section_refuses_a_primary_log_without_seed_0(tmp_path: Path) -> None:
+    loop1 = LOOP.format(g="0.3333", lo="0.1000", hi="0.5000").replace("_s0", "_s1")
+    s, a = _logs(tmp_path, loop1, "PRECISION BAR ...; the bar is met")
+    assert any(x.startswith("INCOMPLETE") for x in section("dev-clean", s, a))

@@ -102,6 +102,9 @@ _SMOKE = os.environ.get("TWL_STEP5") == "smoke"
 STEP5_TAU_SET = Path(
     "results/raw/step5_smoke/smoke-tau3.json" if _SMOKE else "results/step5/sets/tau-dev-clean.json"
 )
+# the stream's maker (DECISION 4 of the step-5 registration): M'(1) seed 0 at its tau'(2)
+STEP5_TAU_MAKER = (Path("results/raw/step2/v3_m1"), "L15_R600_text", 0)
+STEP5_TAU_MAKER_LOG = Path("results/raw/run_logs/20261209_v3_tau2/tau.log")
 STEP5_TAU_STREAM = (
     Path(f"results/raw/commit_labels/{'step5_smoke' if _SMOKE else 'step5'}/tau_onpolicy"),
     "librispeech-dev-clean.onpolicy",
@@ -472,6 +475,22 @@ def main() -> None:
             or corpus in manifest.get("corpora", [])
         ):
             raise SystemExit(f"{d}/{stem}: not step 5's tau stream of {args.set}, out of sample")
+        mk_dir, mk_cfg, mk_seed = STEP5_TAU_MAKER
+        mk_file = mk_dir / "models" / f"{mk_cfg}_s{mk_seed}.txt"
+        mk_tau, _md, _ms = chosen_tau(STEP5_TAU_MAKER_LOG, mk_dir, mk_cfg, mk_seed, v3=True)
+        if (
+            hd.get("model_sha256") != sha(mk_file)
+            or float(str(hd.get("tau"))) != mk_tau
+            or not hd.get("v3")
+        ):
+            raise SystemExit(
+                f"{d}/{stem}: not made by {mk_file} at {mk_tau} under v3 (its header: "
+                f"{hd.get('model_file')}, tau {hd.get('tau')}, v3 {hd.get('v3')})"
+            )
+        say(
+            f"VALIDITY (step 5) the stream's maker: {mk_file} (sha256 {sha(mk_file)}) at tau "
+            f"{mk_tau}, as {STEP5_TAU_MAKER_LOG} chose it, under v3 (the relabel's header)"
+        )
     else:
         for f in (rows_path, utts_path):
             if manifest["sha256"].get(str(f)) != sha(f):

@@ -9,7 +9,11 @@ bars are read off it:
 - B3: written after the data (the registration), so PENDING here.
 A set's verdict: HOLDS only if B1, B2 and B3 all hold there. So with B3
 pending, a set reads DOES NOT HOLD if B1 or B2 fails, and PENDING B3
-otherwise. A missing or stopped log is said, never filled.
+otherwise; the verdict's loop is seed 0's. With --robust (seeds 1 and 2),
+no verdict: each seed's B1, and its B2 read off its LOOP line's rounded
+values against LA-2's rounded rate, descriptive. The copied MECHANISM,
+SECONDARY and V3 RULE lines carry v3's registered bars, printed beside;
+they are not step 5's. A missing or stopped log is said, never filled.
 
     step5_report.py --out FILE --title TEXT --set NAME SCORE_LOG ANCHORS_LOG [--set ...]
 """
@@ -42,7 +46,7 @@ def bar1(lo: float, hi: float, g: float) -> tuple[str, str]:
     return held, half
 
 
-def section(name: str, score: Path, anchors: Path) -> list[str]:
+def section(name: str, score: Path, anchors: Path, robust: bool = False) -> list[str]:
     out = [f"## {name}", ""]
     if not score.is_file() or not anchors.is_file():
         return [*out, f"MISSING: {score if not score.is_file() else anchors}; nothing scored", ""]
@@ -60,6 +64,8 @@ def section(name: str, score: Path, anchors: Path) -> list[str]:
             f"INCOMPLETE: {score} or {anchors} lacks its LOOP, PRECISION BAR or ANCHORS line",
             "",
         ]
+    if not robust and not any(m.group(1).endswith("_s0") for m in loops):
+        return [*out, f"INCOMPLETE: {score} holds no seed-0 LOOP line, the verdict's", ""]
     out.append(f"Logs: {score}; {anchors}. Lines copied:")
     out += ["", "```"] + [
         x
@@ -74,18 +80,18 @@ def section(name: str, score: Path, anchors: Path) -> list[str]:
         f"({ma.group(2)} false of {ma.group(3)} commits), {ma.group(1)} files."
     )
     out.append("")
-    for k, m in enumerate(loops):
+    for m in loops:
         g, lo, hi = float(m.group(3)), float(m.group(4)), float(m.group(5))
         b1, half = bar1(lo, hi, g)
-        scored = k == 0
+        scored = not robust and m.group(1).endswith("_s0")
         la2 = float(ma.group(4))
         f_lo = float(m.group(11)) if m.group(11) != "nan" else float("nan")
         # the scored loop's B2 is the scorer's PRECISION BAR line; another seed's, read off
         # its LOOP line the same way (the CI's lower end against LA-2's rate), descriptive
         b2 = (
             ("MET" if "the bar is met" in pbar else "NOT MET")
-            if k == 0
-            else ("NOT MET" if f_lo > la2 else "MET")
+            if scored
+            else ("NOT MET" if f_lo > la2 else "MET") + " (read off the rounded values)"
         )
         head = f"{m.group(1)} at tau {m.group(2)}" + (" (the verdict's model)" if scored else "")
         out.append(
@@ -123,13 +129,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--title", required=True)
+    ap.add_argument("--robust", action="store_true", help="seeds 1 and 2: no verdict")
     ap.add_argument(
         "--set", nargs=3, action="append", required=True, metavar=("NAME", "SCORE", "ANCHORS")
     )
     args = ap.parse_args()
     lines = [f"# {args.title}", "", __doc__.split("\n\n")[1], ""]
     for name, score, anchors in args.set:
-        lines += section(name, Path(score), Path(anchors))
+        lines += section(name, Path(score), Path(anchors), args.robust)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
