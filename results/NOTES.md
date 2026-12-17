@@ -22814,3 +22814,291 @@ they read), the registration, the smoke on three tau files, the chain.
 
 Reviewed before commit: no round of its own; the one round on the
 registration covers it (DECISION 3).
+
+## 2026-12-17 — PRE-REGISTRATION: step 5, v3's verdict repeated out of sample on LibriSpeech dev-clean and dev-other (Ali's STEP 5 and standing GO of 2026-12-17; the bars are Ali's). Committed and pushed before any model reads a test file
+
+Ali's design (STEP 5, 2026-12-17 15:51:10; every quotation of it here is
+copied by script from the session record): "Step 5 is v3's registered
+verdict, repeated unchanged on standard data it has never seen: same
+harness, same arms, same estimator, same scorers as the v3 verdict. Only
+the files and tau change." APPROVAL: the bars and the design are Ali's;
+this entry is written under Ali's "Standing GO for everything below: the
+corpus downloads (about 1 GB), runs over 30 minutes, and the
+registration." It is not read by Ali before the run ("No decision comes
+back to me before the end."); that GO supersedes, for this entry, the
+preregister skill's line that step 5's registration is Ali's to write.
+The quotations in "STEP 5'S DATA AND SETS" (af20e7b) were checked by
+script against the same message. Every unit runs on the launch build
+named in the freeze-lift entry (make check green), under the thermal
+watchdog. A run voided by an invariant is reported with its cause and
+not re-run.
+
+THE TEST SETS AND THE TAU SET (af20e7b, DECISIONS 1 and 2 there): the
+clean test set, 2356 LibriSpeech dev-clean files
+(results/step5/sets/test-dev-clean.json, sha256
+767925b085c379d759dd8ff24859cb362e31d100b3b402aec5ba6c8806bda8fd); the
+other test set, 2859 dev-other files (test-dev-other.json, sha256
+696691744f61a8faec4ea1542cdffba2d21c8962d80325fe1720f55cc778fee2); the
+tau set, 271 dev-clean files of speakers the clean test set does not
+hold (tau-dev-clean.json, sha256
+96b8ed59bc33e6e60934dc40226da9ad4d7db1149632e65714870bdc1b17aa95). No
+model has read a test file; the leak check decoded their audio to PCM to
+hash it (af20e7b). Each set is reported apart; nothing is pooled across
+sets.
+
+THE MODEL (Ali: "Model: the model of v3's scored verdict loop. The other
+two seeds are robustness, run after, and do not enter the verdict."):
+M'(2), results/raw/step2/v3_m2, configuration L15_R600_text, seed 0, the
+model file results/raw/step2/v3_m2/models/L15_R600_text_s0.txt (sha256
+32082f51602b136aa9338cdd81098239825d583c9dba4d1f237ad267cc686384): the
+ledger row "v3" names it (its verdict, copied by script: "HOLDS: the
+median of three seeds' closed loops (L15_R600_text_s0, tau 0.52), g_cl =
+0.5861 [0.5410, 0.6289], entirely above 0.5, n=574 files; the precision
+bar met (false-commit rate 0.0437 [0.0387, 0.0488], not entirely above
+LA-2's 0.0458)"). Seeds 1 and 2 run after PRIMARY, each at its own tau
+chosen after PRIMARY, into ROBUSTNESS.md; they do not enter the verdict,
+and nothing of theirs runs before PRIMARY.
+
+THE ARMS, as the v3 verdict's: v3, one guarded closed loop per set
+(step2_closed_loop.py --v3: the rule RULES["v3"], copied by script:
+{'lookback_s': 1.0, 'prompt_before_start': True, 'dedup_max_n': 5}; the
+tail guard 0.3 s, the runaway guard on), replaying each file's turns as
+step 1 recorded them; LA-2 and the oracle on step 1's stream of the same
+files (step2_score's functions, through step2_anchors.py and the
+scorer). Step 1 for each set is commit_labels.py with --set (the turns,
+the base final, tiny's hypotheses, as step 1 recorded every earlier
+corpus).
+
+TAU (Ali: "Tau: re-chosen on the 271 dev-clean files by the v3
+procedure, unchanged, with the LA-2 limit recomputed on those files. The
+rule is registered; the chain writes the value to a file before the
+first test loop."). THE RULE, unchanged from tau'(3)'s
+(20261209_v3_tau3/tau.log, its arguments copied by script:
+"step2_v2_tau.py build f087ed478d3339e799edab2b7290bbb3c370f8de;
+--models results/raw/step2/v3_m2 --config L15_R600_text --seeds 0 1 2
+--stream results/raw/commit_labels/v3_s2 librispeech-test-clean.onpolicy
+--held-out results/raw/step2/retrained/manifest.json --anchors
+results/raw/run_logs/20261130_step2_anchors_test_clean_heldout/anchors.log
+--v3 --log results/raw/run_logs/20261209_v3_tau3/tau.log"):
+step2_v2_tau.py --v3 on the stream that M'(2)'s tau was chosen on, here
+made on the tau set: v3 relabel 2's model at its tau (M'(1),
+results/raw/step2/v3_m1, L15_R600_text seed 0,
+results/raw/step2/v3_m1/models/L15_R600_text_s0.txt sha256
+2afd75ed87f1a41e28367202af5dcaa89f5594e4aba75a1c2de242702200e6d7, at
+tau'(2) 0.51 from 20261209_v3_tau2/tau.log), step2_relabel.py --v3 --set
+tau-dev-clean.json; the tau script checks that the stream's header names
+that model file and that tau. On the grid 0.50 to 0.99 the tau with the
+largest correct-committed fraction whose false-commit rate is at most
+THE LIMIT, a tie to the higher tau; THE LIMIT is LA-2's false-commit
+rate on the 271 tau files on step 1's stream (step2_anchors.py
+--held-out tau-dev-clean.json). Seed 0's tau is chosen alone (--seeds 0)
+by the chain's tau unit, which copies its TAU line into
+results/raw/step5/tau.txt before the first test loop; each seed-0 loop
+reads it there and checks it against the tau log. Seeds 1 and 2: the
+same rule, --seeds 1 2, in the unit tau-robust after the primary scoring
+(tau-robust.log, tau-robust.txt). No tau meets THE LIMIT for seed 0: the
+tau log's STOP line, and no seed-0 loop runs (each writes its abort
+record). On the v3 data tau'(3) was 0.52 for seed 0.
+DECISION 4, decided under Ali's standing GO of 2026-12-17: THE TAU
+STREAM. tau'(3) was chosen on S'(2), the stream relabel 2 made with
+M'(1) at tau'(2). The procedure unchanged makes that stream on the tau
+set: M'(1) at 0.51, relabelled under v3's rule. Option not taken: step
+1's stream (LA-2's), on which no v3 tau was chosen.
+
+OUT-OF-SAMPLE VALIDITY (glue, e8c9b58 and 4df45f6): three of the tau
+script's checks assume the split's held-out files and cannot hold on
+files the fit never read: the model's held-out files, the stream's label
+files among the fit's, P reproducing the held-out predictions. With
+--set they are replaced by: the stream is step 5's (its relabel header
+names the set file and its sha256, and the maker's model file and tau
+above); its label files' sha256 and its corpus are not among the fit's
+(the manifest); each seed's model file and sha256 printed. The relabel's
+check that step 1's label files are the fit's becomes the check that
+they are not. Every other check stands, among them the loop's and the
+relabel's check that the model's P through the loop's feature path
+reproduces its scored P on the selection set, before any decode.
+
+THE BARS (Ali: "Bars, per set, paired by file, 2000 draws, nothing
+pooled across sets:"), the CIs percentile bootstrap over the set's
+files, 2000 resamples, seed 0, the one set of draws for every line of
+the set's scorer run:
+- B1 g_cl: CI entirely above 0. Also report whether it clears 0.5.
+ESTIMATOR: g_cl = (model - LA-2) / (oracle - LA-2) in correct-committed
+words, pooled over the set's files: the model on its own stream, LA-2
+and the oracle on step 1's, paired by file (step2_v2_score.py --v3
+--set, the v3 verdict's scorer). THE NUMBER SCORED: its LOOP line for
+L15_R600_text_s0. B1 HOLDS if the CI's lower end is above 0. Beside: it
+clears 0.5 if the CI lies entirely above 0.5.
+- B2 false-commit rate: within the LA-2 limit recomputed on that set, as
+the v3 precision bar was defined. ESTIMATOR: the same scorer's PRECISION
+BAR line, the v3 precision bar (carried from d8797b2): NOT MET if the
+false-commit rate's CI lies entirely above LA-2's false-commit rate on
+that set's step 1 stream (recomputed by the scorer and checked against
+the set's anchors log); MET otherwise.
+- B3 WER against the corpus reference (wer_num) of the text the system
+hands on (committed words, then the final pass after the committed end):
+v3 minus LA-2, CI upper end at most +0.005 (0.5 WER points). ESTIMATOR,
+Scorer written after the data (Ali: "For each metric, name the existing
+scorer. If the loop does not log what B3 or the latency needs, say so in
+the registration, keep the definition, and write that scorer after the
+runs, flagged as written after the data."): the loop does not log the
+final pass. It replays step 1's recorded turns and keeps, per turn,
+every offered hypothesis with its commits and step 1's whole-turn final;
+the final pass after the committed end is never decoded. So Ali's
+definition is kept and its scorer, written after the runs, decodes it:
+per turn and per arm, the turn's audio from the arm's committed end (the
+end of its last committed word; the turn's origin if it committed
+nothing) to the turn's endpoint, with the live final's model and decode
+settings (src/twl/stt.py: "THE FINAL DECODES ONLY WHAT IS UNCOMMITTED");
+THE TEXT HANDED ON is the committed words in order, then that decode's
+text. v3's commits from its loop; LA-2's from its guarded commits on
+step 1's stream. A file's turns joined in order; WER is
+twl.wer.wer_num's against the corpus reference (step 1's reference
+column), pooled over the set, errors over reference words, per arm; v3
+minus LA-2 paired by file, 2000 draws, seed 0. B3 HOLDS if the CI's
+upper end is at most +0.005. Beside, labelled an approximation: the same
+with step 1's whole-turn final's words whose centre lies after the
+committed end in place of the decode. A B3 that fails with its point at
+or below +0.005 is reported as not shown within the margin, never as
+worse.
+- Verdict: HOLDS on a set only if B1, B2 and B3 all hold there. Each set
+is reported separately.
+
+DESCRIPTIVE (Ali: "Descriptive, with CIs and marginal rates, v3 against
+LA-2: word finalisation latency (the time a word became final, or end of
+utterance if never committed, minus its end time), median and p95; share
+of words committed before end of speech; first-word stall rate."), with
+CIs (the same draws) and marginal rates (numerator and denominator), v3
+against LA-2, each arm on its own stream, scorers written after the
+data:
+- WORD FINALISATION LATENCY: per scored word of a turn's final (the
+units g_cl counts), the time it became final minus its end time. The
+time it became final: the time the commit that completes its unit takes
+effect on the replay's simulated clock, the hypothesis's issue time plus
+its modelled decode time (issued_s + modelled_ms / 1000; the replay's
+own `done`, src/twl/label_replay.py); if never committed, the end of the
+utterance. Median and p95 over words, pooled per set. Beside, the same
+on issue times.
+- COMMITTED BEFORE END OF SPEECH: the share of those words whose unit's
+commit takes effect at or before the turn's end of speech (step 1's
+speech_end_s).
+- FIRST-WORD STALL RATE, one definition for both arms: among the offers
+after a commit (twl.step2_stops's offer set: an offered, guard-kept
+hypothesis with a scored fresh word, its context the turn's latest
+earlier commit), the share at which the arm commits no fresh word.
+Beside, v3's MECHANISM line (P-stop or guard first), its registered
+mechanism.
+DECISION 5, decided under Ali's standing GO of 2026-12-17: THE END OF
+THE UTTERANCE. Ali: "end of utterance if never committed". Read as the
+turn's endpoint (endpoint_s: the end of speech plus the VAD's stop time,
+where the live final pass starts). Option not taken: the end of speech
+(speech_end_s), which would make a never-committed word final before the
+system could finalise it.
+DECISION 6, decided under Ali's standing GO of 2026-12-17: WHAT IS NOT
+RUN, AND WHAT IS PRINTED BESIDE. v3's unguarded sensitivity (the v3
+registration's reading of Ali's STEP 4, run on the 574) is not run:
+Ali's step-5 bars do not include it. The scorer's V3 RULE'S WORD,
+MECHANISM, SECONDARY LAG and SECONDARY CALIBRATION lines carry v3's
+registered bars; they are printed beside and are not step 5's verdict.
+
+THE SCORERS, by metric: g_cl, the false-commit rate, B2, the mechanism,
+the lag and the calibration: step2_v2_score.py --v3 --set; LA-2's
+false-commit rate and counts: step2_anchors.py --held-out SET;
+PRIMARY.md and ROBUSTNESS.md: step5_report.py, which copies those lines
+and reads B1 and B2 off them (the verdict's loop by seed 0). Written
+after the data, flagged "Scorer written after the data" wherever scored:
+B3, the latency, the share committed before end of speech, the
+first-word stall of both arms.
+
+EXPECTED VALUES AND POWER: Ali's bars are thresholds; no expected value
+is registered for g_cl, the false-commit rate or the WER difference (a
+deviation from the preregister skill's PREDICTION, Ali's design). n =
+2356 and 2859 files. If the per-file spread is v3's, B1's CI spans about
+0.0434 and 0.0394 (ARITHMETIC: v3's 0.6289 - 0.5410 = 0.0879 on 574
+files, times the square root of 574/n); an expectation, not a
+measurement.
+
+THE SMOKE (the chain at 4df45f6 in smoke mode: three tau files, never a
+test file, its own directories, never scored): its chain.log, copied by
+script: UNIT labels-tau OK 2026-12-17 16:48:16; UNIT anchors-tau OK
+2026-12-17 16:48:22; UNIT relabel-tau OK 2026-12-17 16:48:43; UNIT tau
+OK 2026-12-17 16:48:51; UNIT loop-dc-s0 OK 2026-12-17 16:49:14; UNIT
+score-primary OK 2026-12-17 16:49:19; UNIT tau-robust OK 2026-12-17
+16:49:27; UNIT loop-dc-s1 OK 2026-12-17 16:49:49; UNIT loop-dc-s2 OK
+2026-12-17 16:50:10; UNIT score-robust OK 2026-12-17 16:50:18; CHAIN END
+smoke 2026-12-17 16:50:18. Swap, by script from its board.txt and
+after.txt: labels-tau 0 kB at its board, 0 kB after it; anchors-tau 0 kB
+at its board, 0 kB after it; relabel-tau 0 kB at its board, 0 kB after
+it; tau 0 kB at its board, 0 kB after it; loop-dc-s0 0 kB at its board,
+0 kB after it; score-primary 0 kB at its board, 0 kB after it;
+tau-robust 0 kB at its board, 0 kB after it; loop-dc-s1 0 kB at its
+board, 0 kB after it; loop-dc-s2 0 kB at its board, 0 kB after it;
+score-robust 0 kB at its board, 0 kB after it. Its logs hold the fields
+every metric above needs (results/raw/step5_smoke/fields_check.txt,
+written by a scratch check script; copied):
+results/raw/step5_smoke/loop-dc-s0/closed_loop.jsonl: 3 files; every
+turn holds origin_s, opens_s, endpoint_s, final_words, hyps: True; every
+offered hypothesis (9) holds issued_s, modelled_ms, words,
+committed_idx, committed_end_s, p, stop, guard: True; final words timed:
+True; frozen hypotheses 2, without commit fields
+results/raw/step5_smoke/loop-dc-s1/closed_loop.jsonl: 3 files; every
+turn holds origin_s, opens_s, endpoint_s, final_words, hyps: True; every
+offered hypothesis (9) holds issued_s, modelled_ms, words,
+committed_idx, committed_end_s, p, stop, guard: True; final words timed:
+True; frozen hypotheses 2, without commit fields
+results/raw/step5_smoke/loop-dc-s2/closed_loop.jsonl: 3 files; every
+turn holds origin_s, opens_s, endpoint_s, final_words, hyps: True; every
+offered hypothesis (9) holds issued_s, modelled_ms, words,
+committed_idx, committed_end_s, p, stop, guard: True; final words timed:
+True; frozen hypotheses 2, without commit fields
+step 1 utterances (3 files): reference present True; every turn holds
+origin_s, endpoint_s, speech_end_s, hyps, final_words: True; every
+hypothesis holds issued_s, modelled_ms, words: True
+
+RUNS: one loop per set decides (seed 0); seeds 1 and 2 are robustness.
+File order is corpus order, the replay deterministic on the simulated
+clock (as v3's loops).
+
+THE CHAIN AND THE VOID RULE: one launch; one systemd user unit per stage
+in twl.slice, each started by the exit of the one before, the scripts
+run from snapshots (src/scripts/step5/: launch.sh, driver.sh, order.sh):
+labels, anchors and relabel on the tau set and seed 0's tau; labels,
+anchors and the seed-0 loop on each test set; the primary scoring;
+tau-robust; the seed-1 and seed-2 loops; the robustness scoring. Before
+the first unit that reads a test file, the board checks that the launch
+build holds this entry and is on origin's main (trying the push itself
+if not, Ali's 15:59 message); if not, that unit and every later one
+abort. A unit that fails or is invalid writes abort.txt and a FLAGGED
+line in chain.log; an EXIT trap starts the next unit whatever happened
+(three tries); nothing is rerun. The board waits for tj below 62 C for
+at most 3600 s, then stops the unit if tj is at or above 65 C; swap left
+after the routine is recorded, not a failure (the clock is simulated). A
+restart by hand: commit_labels.py resumes from its checkpoint; a relabel
+or loop moves its earlier output aside, says RESTART and starts over;
+the command is in launch.sh's header. The freeze-lift entry carries each
+unit's expected duration.
+DECISION 7, decided under Ali's standing GO of 2026-12-17: THE CHECKOUT
+DURING THE CHAIN. Every unit refuses a dirty tree or a HEAD other than
+the launch build, and make check, python and scripts stay off the board
+during the units (the run skill's carve-out and its reading (1)); the
+chain has no window between units. So from the launch to CHAIN END the
+main checkout is not edited or committed; the carve-out's text work
+(Ali's 5) is done in a separate git worktree, committed after CHAIN END;
+the after-run entries, the scorers written after the data, the commits
+and the report follow CHAIN END. A wakeup at PRIMARY's expected end
+reads the units' state and logs only. The carve-out holds beside the
+labels, relabel and loop units (simulated clock); the anchors, tau,
+tau-robust and scoring units keep the full fence (its reading (2)).
+
+WHAT THIS PASS CAN AND CANNOT SHOW: it can show whether v3's gain over
+LA-2 (B1), its precision (B2) and the text it hands on (B3) carry to
+read speech the system never saw, on two sets. It cannot show the live
+system: the clock is simulated, and the final pass is decoded per turn
+after the runs, outside the replay. One model seed decides. The test
+sets are not the ones Ali named (DECISION 1 of af20e7b): dev-clean's
+test part shares a recording setup with the tau set, though no speaker;
+dev-other has no tau of its own. Not the sealed set.
+
+Reviewed before commit (round 211: 15 findings, 15 resolved; one round,
+its fixes applied without a second, as Ali ordered; the code's fixes in
+4df45f6).

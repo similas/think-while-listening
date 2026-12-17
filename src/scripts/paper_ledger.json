@@ -589,5 +589,14 @@
   "verdict": "lag MET, calibration MET: on the scored loop, lag median +2.454 s [+2.451, +2.461] earlier than LA-2 (6282 words); ECE 0.0235 [0.0197, 0.0282] (16347 words)",
   "corrections": [],
   "notes": "results/raw/run_logs/20261209_v3_score/score.log"
+ },
+ {
+  "id": "step 5",
+  "prediction": "Per set (LibriSpeech dev-clean's test part, dev-other), M'(2) seed 0 under v3's rule: B1 g_cl: CI entirely above 0. Also report whether it clears 0.5. B2 false-commit rate: within the LA-2 limit recomputed on that set, as the v3 precision bar was defined. B3 WER against the corpus reference (wer_num) of the text the system hands on (committed words, then the final pass after the committed end): v3 minus LA-2, CI upper end at most +0.005 (0.5 WER points). Verdict: HOLDS on a set only if B1, B2 and B3 all hold there. Each set is reported separately.",
+  "registered": "2026-12-17 — PRE-REGISTRATION: step 5, v3's verdict repeated out of sample on LibriSpeech dev-clean and dev-other (Ali's STEP 5 and standing GO of 2026-12-17; the bars are Ali's). Committed and pushed before any model reads a test file",
+  "scored": null,
+  "verdict": "PENDING",
+  "corrections": [],
+  "notes": ""
  }
 ]
