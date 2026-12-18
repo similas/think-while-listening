@@ -75,6 +75,13 @@ choose() {  # choose LOG TXT SEED... : the tau rule on the tau set's stream; the
   echo "TAU FILE $txt:"; sed 's/^/TAU FILE LINE /' "$txt"
   local s; for s in "$@"; do [ -n "$(tau_of "$s")" ] || return 6; done
 }
+after_decode() {  # after_decode SET LABELS RUN TAILS: resumes from its own output
+  "${PY[@]}" src/scripts/step5_after.py decode --set "$1" --labels "$2" --run "$3" --out "$4"
+}
+after_score() {  # after_score NAME SET LABELS RUN TAILS SCORE_LOG LOG
+  "${PY[@]}" src/scripts/step5_after.py score --name "$1" --set "$2" --labels "$3" --run "$4" \
+    --tails "$5" --score-log "$6" --log "$7"
+}
 run() {
   case "$NAME" in
     labels-tau) "${PY[@]}" src/scripts/commit_labels.py --corpus librispeech-dev-clean \
@@ -124,6 +131,18 @@ run() {
         --title "Step 5 ROBUSTNESS ($MODE): M'(2) seeds 1 and 2, each at its own tau (they do not enter the verdict; seed 0 is PRIMARY.md's)" \
         --set dev-clean "$R/score-dc-robust.log" "$DCANCH" \
         --set dev-other "$R/score-do-robust.log" "$DOANCH" > /dev/null || rc=$?
+      return $rc ;;
+    after-decode-dc) after_decode "$DCSET" "$DCLAB" "$OUT/loop-dc-s0/closed_loop.jsonl" "$OUT/after/tails-dc.jsonl" ;;
+    after-decode-do) after_decode "$DOSET" "$DOLAB" "$OUT/loop-do-s0/closed_loop.jsonl" "$OUT/after/tails-do.jsonl" ;;
+    after-score)
+      local rc=0 F=results/raw/run_logs/step5_full
+      rm -f "$R/after-dc.log" "$R/after-do.log" "$OUT/AFTER.md"  # a restart copies nothing stale
+      after_score dev-clean "$DCSET" "$DCLAB" "$OUT/loop-dc-s0/closed_loop.jsonl" \
+        "$OUT/after/tails-dc.jsonl" "$F/score-dc-primary.log" "$R/after-dc.log" || rc=$?
+      after_score dev-other "$DOSET" "$DOLAB" "$OUT/loop-do-s0/closed_loop.jsonl" \
+        "$OUT/after/tails-do.jsonl" "$F/score-do-primary.log" "$R/after-do.log" || rc=$?
+      "${PY[@]}" src/scripts/step5_after.py report --out "$OUT/AFTER.md" \
+        "$R/after-dc.log" "$R/after-do.log" || rc=$?
       return $rc ;;
     *) echo "REFUSING: unit $NAME"; return 2 ;;
   esac

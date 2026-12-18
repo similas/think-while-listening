@@ -23220,3 +23220,276 @@ Reviewed before commit: no round of its own; round 211 on the
 registration covered the chain this entry describes (its 15 findings
 resolved in 4df45f6 and 35bbc6d), and Ali's STEP 5 allows that one
 round.
+
+## 2026-12-18 — AFTER THE RUN: step 5's chain ended, 17 units OK; PRIMARY (B1, B2) and ROBUSTNESS as scored; the scorers written after the data (B3, latency, before end of speech, first-word stall), checked and smoked, before their decode
+
+THE CHAIN, copied by script from its chain.log (OK lines and the end):
+UNIT labels-tau OK 2026-12-17 17:15:47; UNIT anchors-tau OK 2026-12-17
+17:18:33; UNIT relabel-tau OK 2026-12-17 17:32:32; UNIT tau OK
+2026-12-17 17:34:56; UNIT labels-dc OK 2026-12-17 20:39:05; UNIT
+anchors-dc OK 2026-12-17 20:43:12; UNIT loop-dc-s0 OK 2026-12-17
+22:34:50; UNIT labels-do OK 2026-12-18 02:03:27; UNIT anchors-do OK
+2026-12-18 02:07:43; UNIT loop-do-s0 OK 2026-12-18 04:05:58; UNIT
+score-primary OK 2026-12-18 04:11:20; UNIT tau-robust OK 2026-12-18
+04:12:48; UNIT loop-dc-s1 OK 2026-12-18 06:04:34; UNIT loop-dc-s2 OK
+2026-12-18 07:59:26; UNIT loop-do-s1 OK 2026-12-18 10:00:37; UNIT
+loop-do-s2 OK 2026-12-18 11:59:32; UNIT score-robust OK 2026-12-18
+12:05:06; CHAIN END full 2026-12-18 12:05:06.
+PER UNIT, from its board.txt, after.txt and driver_py.log by script:
+labels-tau: driver exit 0; board tj 60.6 C after 0 s, swap 0 kB; after
+it 0 kB, 0 kernel lines naming OOM or throttling; anchors-tau: driver
+exit 0; board tj 61.8 C after 150 s, swap 0 kB; after it 0 kB, 0 kernel
+lines naming OOM or throttling; relabel-tau: driver exit 0; board tj
+61.7 C after 30 s, swap 0 kB; after it 0 kB, 0 kernel lines naming OOM
+or throttling, DONE 271 files, 5733 rows in 798 s, tj max 65.2 C; tau:
+driver exit 0; board tj 61.8 C after 90 s, swap 0 kB; after it 0 kB, 0
+kernel lines naming OOM or throttling; labels-dc: driver exit 0; board
+tj 61.3 C after 60 s, swap 0 kB; after it 0 kB, 0 kernel lines naming
+OOM or throttling; anchors-dc: driver exit 0; board tj 61.6 C after 150
+s, swap 0 kB; after it 0 kB, 0 kernel lines naming OOM or throttling;
+loop-dc-s0: driver exit 0; board tj 61.7 C after 30 s, swap 0 kB; after
+it 0 kB, 0 kernel lines naming OOM or throttling, DONE 2356 files in
+6658 s, tj max 65.9 C; labels-do: driver exit 0; board tj 61.8 C after
+120 s, swap 0 kB; after it 0 kB, 0 kernel lines naming OOM or
+throttling; anchors-do: driver exit 0; board tj 61.9 C after 150 s, swap
+0 kB; after it 0 kB, 0 kernel lines naming OOM or throttling;
+loop-do-s0: driver exit 0; board tj 61.5 C after 60 s, swap 0 kB; after
+it 0 kB, 0 kernel lines naming OOM or throttling, DONE 2859 files in
+7024 s, tj max 66.0 C; score-primary: driver exit 0; board tj 61.9 C
+after 120 s, swap 0 kB; after it 0 kB, 0 kernel lines naming OOM or
+throttling; tau-robust: driver exit 0; board tj 61.8 C after 30 s, swap
+0 kB; after it 0 kB, 0 kernel lines naming OOM or throttling;
+loop-dc-s1: driver exit 0; board tj 61.8 C after 30 s, swap 0 kB; after
+it 0 kB, 0 kernel lines naming OOM or throttling, DONE 2356 files in
+6665 s, tj max 66.3 C; loop-dc-s2: driver exit 0; board tj 61.7 C after
+150 s, swap 0 kB; after it 0 kB, 0 kernel lines naming OOM or
+throttling, DONE 2356 files in 6731 s, tj max 66.0 C; loop-do-s1: driver
+exit 0; board tj 61.5 C after 150 s, swap 0 kB; after it 0 kB, 0 kernel
+lines naming OOM or throttling, DONE 2859 files in 7110 s, tj max 66.0
+C; loop-do-s2: driver exit 0; board tj 61.8 C after 120 s, swap 0 kB;
+after it 0 kB, 0 kernel lines naming OOM or throttling, DONE 2859 files
+in 7002 s, tj max 66.2 C; score-robust: driver exit 0; board tj 61.6 C
+after 120 s, swap 0 kB; after it 0 kB, 0 kernel lines naming OOM or
+throttling.
+
+THE NUMBERS SCORED, copied by script from results/raw/step5/PRIMARY.md
+(seed 0, the verdict's): LOOP L15_R600_text_s0 (tau 0.52): g_cl = 0.6132
+[0.5882, 0.6378] (model 26398 on its own stream; LA-2 15029, oracle
+33568 on step 1's; of 47343 words); false-commit rate 0.0502 [0.0472,
+0.0533] (27795 commits, 1396 false) | PRECISION BAR (carried from
+d8797b2): the scored loop's false-commit rate 0.0502 [0.0472, 0.0533]
+does not lie entirely above LA-2's 0.0498 (step 1's stream); the bar is
+met | VERDICT: PENDING B3 on dev-clean (B1 HOLDS, B2 MET) | LOOP
+L15_R600_text_s0 (tau 0.52): g_cl = 0.4460 [0.4196, 0.4722] (model 20188
+on its own stream; LA-2 10994, oracle 31608 on step 1's; of 51097
+words); false-commit rate 0.0928 [0.0881, 0.0981] (22254 commits, 2066
+false) | PRECISION BAR (carried from d8797b2): the scored loop's
+false-commit rate 0.0928 [0.0881, 0.0981] does not lie entirely above
+LA-2's 0.1013 (step 1's stream); the bar is met | VERDICT: PENDING B3 on
+dev-other (B1 HOLDS, B2 MET).
+From ROBUSTNESS.md (seeds 1 and 2, each at its own tau; descriptive, no
+verdict): LOOP L15_R600_text_s1 (tau 0.52): g_cl = 0.6216 [0.5965,
+0.6442] (model 26552 on its own stream; LA-2 15029, oracle 33568 on step
+1's; of 47343 words); false-commit rate 0.0504 [0.0474, 0.0535] (27962
+commits, 1409 false) | LOOP L15_R600_text_s2 (tau 0.50): g_cl = 0.6258
+[0.6010, 0.6489] (model 26630 on its own stream; LA-2 15029, oracle
+33568 on step 1's; of 47343 words); false-commit rate 0.0506 [0.0475,
+0.0538] (28049 commits, 1418 false) | LOOP L15_R600_text_s1 (tau 0.52):
+g_cl = 0.4536 [0.4273, 0.4797] (model 20345 on its own stream; LA-2
+10994, oracle 31608 on step 1's; of 51097 words); false-commit rate
+0.0923 [0.0876, 0.0975] (22414 commits, 2069 false) | LOOP
+L15_R600_text_s2 (tau 0.50): g_cl = 0.4601 [0.4338, 0.4863] (model 20478
+on its own stream; LA-2 10994, oracle 31608 on step 1's; of 51097
+words); false-commit rate 0.0957 [0.0908, 0.1010] (22646 commits, 2168
+false).
+So far (B3 not scored): on dev-clean B1 HOLDS and g_cl clears 0.5, B2
+MET; on dev-other B1 HOLDS and g_cl does not clear 0.5 (its CI entirely
+below it), B2 MET; both PENDING B3. Seeds 1 and 2 read the same per set
+on B1, B2 and 0.5 (ROBUSTNESS.md's lines).
+
+THE SCORERS WRITTEN AFTER THE DATA (the registration's: "Written after
+the data, flagged"): src/scripts/step5_after.py, in this commit; every
+line that reports a number scored after the data, the VERDICT included,
+carries the flag "Scorer written after the data" (the VALIDITY lines are
+checks). decode: per set, per turn, the tail of each arm (the turn's
+audio from the arm's committed end to its endpoint) decoded as the live
+final decodes (the config's model, no prompt, beam 1, temperature 0, the
+VAD filter, segments with no_speech_prob below 0.6), one decode where
+the two arms' ends share a sample; resumable. score: the arms' commits
+by twl.step2_count's one counting function (v3's recorded commits on its
+loop with its fresh words by centre; LA-2's on step 1's stream), checked
+against the set's scorer log before any number (v3's correct-committed
+words, commits and false commits, LA-2's correct-committed words); B3
+and its approximation beside (the final's words whose centre lies at or
+after the committed end: twl.survival_labels.is_fresh by centre, the v3
+rule's; the registration says "after"); HOLES, descriptive (below); the
+latency to the commit's effect and, beside, to the issue; the share
+committed before the end of speech; the first-word stall of both arms,
+v3's offers checked against step2_stops' and the MECHANISM line; the
+verdict per set, B1 and B2 read off the scorer log as step5_report.py
+reads them. The draws are the scorer's (2000, seed 0, over the set's
+files in step 1's order). Tests: src/tests/test_step5_after.py (11; they
+need pyarrow, so make check's venv skips them). The learning venv has no
+pytest; they ran there through results/raw/step5_after_smoke/runtests.py
+(a shim for importorskip), its output tests.txt: "11 tests, 0 failed".
+READINGS IN THE CODE (the registration's words kept; how they are read):
+a scored final word whose final unit no commit of the arm credits
+(including a unit it committed wrongly or in part) takes the endpoint,
+and its lines call such words "never credited"; "the time it became
+final" is the completing hypothesis's issued_s + modelled_ms / 1000,
+matched to it by its issue time (two offered hypotheses of a turn issued
+at one time raise); the committed text is joined as twl.commit's
+committed_text joins it (single spaces), then a space, then the tail, as
+src/twl/stt.py joins them.
+
+CHECKS BEFORE ANY DECODE (a scratch check script,
+results/raw/step5_after_smoke/dry_check.py; its output dry_check.txt,
+copied by script): test-dev-clean: v3 correct-committed 26398, commits
+27795, false 1396; LA-2 correct-committed 15029; the LOOP line's 26398,
+27795, 1396; 15029: equal True | test-dev-clean: v3 offers after a
+commit 3298 (stalls 415), step2_stops' 3298, the MECHANISM line's 3298
+(stop at the first word 415); LA-2 offers after a commit 1844 |
+test-dev-clean: 2356 files, 2484 turns, 4711 tails to decode; tail audio
+v3 9198 s, LA-2 13153 s | test-dev-other: v3 correct-committed 20188,
+commits 22254, false 2066; LA-2 correct-committed 10994; the LOOP line's
+20188, 22254, 2066; 10994: equal True | test-dev-other: v3 offers after
+a commit 2973 (stalls 736), step2_stops' 2973, the MECHANISM line's 2973
+(stop at the first word 736); LA-2 offers after a commit 1435 |
+test-dev-other: 2859 files, 3138 turns, 5692 tails to decode; tail audio
+v3 12813 s, LA-2 16162 s.
+THE SMOKE DECODE (the first 12 files of dev-clean, its own output under
+results/raw/step5_after_smoke/; never scored; run again on this commit's
+scorer after round 212's fixes): VALIDITY corpus:
+librispeech-dev-clean's files' sha256 verified | Scorer written after
+the data: 28 tails over 12 files (15 turns, the two arms' committed
+ends; one decode where they share one); 28 to decode | DONE: 28 tails
+decoded in 50 s; 28 in results/raw/step5_after_smoke/tails-dc-12.jsonl.
+In its first file (reference "MISTER QUILTER IS THE APOSTLE OF THE
+MIDDLE CLASSES AND WE ARE GLAD TO WELCOME HIS GOSPEL"): v3 committed
+"Mr. Quilter is the apostle of the middle classes and we are" (its end
+3.60 s), the tail decoded from there "to welcome his gospel."; LA-2
+committed "Mr. Quilter is the" (its end 1.54 s), the tail decoded from
+there "of the middle classes and we are glad to welcome his gospel.".
+Read by hand, n = 1, descriptive: at each arm's committed end the tail
+lost one word ("glad" for v3, "apostle" for LA-2). The tail starts at
+the end of the last committed word as its hypothesis timed it, as the
+live final's does, so B3 counts such a loss for both arms. By script:
+"glad" starts at 3.48 s in step 1's final, before v3's end 3.60 s;
+"apostle" starts at 1.36 s in step 1's final, before LA-2's end 1.54 s.
+
+HOLES (round 212's finding, the scorer's line since): on dev-clean,
+guarded LA-2 can leave final words neither committed nor in its tail: a
+runaway hypothesis the guard drops lets step 1's stream run ahead of
+LA-2's own commits, and LA-2's next commit moves its committed end past
+the words between (file 2902-9006-0007 turn 0, found by the reviewer).
+The registration's LA-2 is its guarded commits on step 1's stream, so B3
+keeps them; the score prints the count per arm.
+A CODE-PATH TEST, BEFORE THIS COMMIT, AND WHAT IT SHOWED (disclosed):
+after round 212's fixes, the score and report paths ran end to end on
+both sets with stand-in tails, step 1's final's words at or after each
+committed end (results/raw/step5_after_smoke/codepath_tails.py, a
+scratch script); that makes its B3 lines the registered approximation's,
+and its other lines the after-data scorers' own, which do not read the
+tails. So those numbers were seen before this commit. The scorer was
+frozen by its sha256 before the test and is committed unchanged
+(043c4541ad02036e, checked by script). Its approximation and descriptive
+lines, copied by script (dev-clean || dev-other; its lines for B3 itself
+and its verdict, which with stand-in tails only repeat the
+approximation, are left out here and stay in its logs,
+results/raw/step5_after_smoke/codepath-dc.log and codepath-do.log): B3
+APPROXIMATION, BESIDE (Scorer written after the data; step 1's final's
+words after the committed end in place of the decode): WER v3 0.0849
+[0.0817, 0.0881] (4045 errors of 47671 reference words); LA-2 0.0757
+[0.0726, 0.0788] (3608 errors); v3 minus LA-2 +0.0092 [+0.0070, +0.0114]
+| HOLES (Scorer written after the data; descriptive): scored final words
+an arm neither commits nor hands to its tail (its stream ran past its
+own commits, then it committed again): v3 0 words in 0 turns; LA-2 13
+words in 1 turns | LATENCY median (Scorer written after the data; to the
+commit's effect): v3 2.702 s [2.664, 2.732], LA-2 4.175 s [4.126,
+4.226]; v3 minus LA-2 -1.473 s [-1.501, -1.447] | LATENCY p95 (Scorer
+written after the data; to the commit's effect): v3 6.675 s [6.232,
+7.145], LA-2 8.262 s [8.000, 8.527]; v3 minus LA-2 -1.587 s [-1.923,
+-1.191] | LATENCY median (Scorer written after the data; to the issue,
+beside): v3 1.930 s [1.906, 1.953], LA-2 3.381 s [3.352, 3.414]; v3
+minus LA-2 -1.451 s [-1.479, -1.426] | LATENCY p95 (Scorer written after
+the data; to the issue, beside): v3 6.457 s [5.945, 6.961], LA-2 7.734 s
+[7.425, 8.036]; v3 minus LA-2 -1.277 s [-1.692, -0.834] | LATENCY words
+(Scorer written after the data): 47343 scored final words; never
+credited (their unit never committed whole and right: the endpoint): v3
+20945, LA-2 32314 | BEFORE END OF SPEECH (Scorer written after the
+data): v3 22197/47343 = 0.4689 [0.4563, 0.4809]; LA-2 12540/47343 =
+0.2649 [0.2524, 0.2770]; v3 minus LA-2 +0.2040 [+0.1924, +0.2152] |
+FIRST-WORD STALL (Scorer written after the data): v3 415 of 3298 offers
+after a commit = 0.1258 [0.1097, 0.1427]; LA-2 618 of 1844 = 0.3351
+[0.3141, 0.3570]; v3 minus LA-2 -0.2093 [-0.2349, -0.1842] || B3
+APPROXIMATION, BESIDE (Scorer written after the data; step 1's final's
+words after the committed end in place of the decode): WER v3 0.1529
+[0.1481, 0.1580] (7878 errors of 51519 reference words); LA-2 0.1417
+[0.1366, 0.1468] (7302 errors); v3 minus LA-2 +0.0112 [+0.0087, +0.0138]
+| HOLES (Scorer written after the data; descriptive): scored final words
+an arm neither commits nor hands to its tail (its stream ran past its
+own commits, then it committed again): v3 0 words in 0 turns; LA-2 0
+words in 0 turns | LATENCY median (Scorer written after the data; to the
+commit's effect): v3 2.720 s [2.680, 2.760], LA-2 3.816 s [3.747,
+3.889]; v3 minus LA-2 -1.096 s [-1.141, -1.055] | LATENCY p95 (Scorer
+written after the data; to the commit's effect): v3 8.004 s [7.568,
+8.452], LA-2 8.435 s [8.213, 8.715]; v3 minus LA-2 -0.431 s [-0.754,
+-0.110] | LATENCY median (Scorer written after the data; to the issue,
+beside): v3 2.159 s [2.126, 2.194], LA-2 3.295 s [3.266, 3.334]; v3
+minus LA-2 -1.136 s [-1.167, -1.110] | LATENCY p95 (Scorer written after
+the data; to the issue, beside): v3 7.831 s [7.417, 8.306], LA-2 7.940 s
+[7.682, 8.219]; v3 minus LA-2 -0.109 s [-0.423, +0.259] | LATENCY words
+(Scorer written after the data): 51097 scored final words; never
+credited (their unit never committed whole and right: the endpoint): v3
+30909, LA-2 40103 | BEFORE END OF SPEECH (Scorer written after the
+data): v3 16389/51097 = 0.3207 [0.3098, 0.3314]; LA-2 8567/51097 =
+0.1677 [0.1586, 0.1773]; v3 minus LA-2 +0.1531 [+0.1427, +0.1634] |
+FIRST-WORD STALL (Scorer written after the data): v3 736 of 2973 offers
+after a commit = 0.2476 [0.2269, 0.2688]; LA-2 613 of 1435 = 0.4272
+[0.4043, 0.4506]; v3 minus LA-2 -0.1796 [-0.2090, -0.1516].
+On those lines, in words: by the approximation, the text v3 hands on has
+more errors than LA-2's on both sets, beyond B3's margin; the decode
+decides B3. The latency medians, the share committed before the end of
+speech and the first-word stall favour v3 on both sets.
+DECISION 9, decided under Ali's standing GO of 2026-12-17: THE
+AFTER-DATA SCORERS RUN ON SEED 0 ONLY, the verdict's loop. Option not
+taken: decode the seed-1 and seed-2 tails too. LA-2's tails do not
+depend on the seed, so each adds at most one v3 tail per turn: at most 2
+x 2484 = 4968 and 2 x 3138 = 6276 tails (ARITHMETIC), about seed 0's
+decode time again, for robustness lines Ali's bars do not ask for.
+DECISION 10, decided under Ali's standing GO of 2026-12-17: THE DECODE
+AS A CHAIN OF ITS OWN, one set per unit, one decode process at a time.
+The same launcher, board, watchdog and after-checks as the chain
+(src/scripts/step5/: MODE after, ORDER_after after-decode-dc,
+after-decode-do, after-score; its snapshot
+results/raw/script_snapshots/step5_after/, the chain's own kept as it
+ran; its logs results/raw/run_logs/step5_after/; the tails
+results/raw/step5/after/; AFTER.md). Its snapshot's order.sh gets
+LAUNCH_BUILD=<this commit> appended by script after this commit; every
+board checks HEAD against it, and that this commit's NOTES holds this
+entry; the first board pushes the launch build to origin's main if it is
+not there (as the chain's did), and every later one refuses if it is
+not. A restart of after-score by hand removes its earlier logs and
+AFTER.md first, and the report refuses a log with no VERDICT line. The
+base model on the config's three cores, as step 1's final. EXPECTED
+(ARITHMETIC from the smoke: 50 s for 28 tails, 1.79 s a tail): dev-clean
+4711 tails, about 2.3 h; dev-other 5692 tails, about 2.8 h; the scoring
+minutes. Option not taken: the two sets at once on the other three cores
+(about half the time; six busy cores, not tried on this board).
+DECISION 11, decided under Ali's standing GO of 2026-12-17: THE FENCE
+DURING THE AFTER-DATA UNITS. The two decode units decode and count; no
+measured time enters any number they score (the tails' wall_ms is
+recorded, never scored), as for the label units. So beside them, the
+carve-out of the label units: text-only work in the worktree (drafting
+the next NOTES text there included), reviewer rounds, read-only shell.
+after-score is a scoring unit and keeps the full fence (DECISION 7). The
+main checkout is untouched from this launch to its CHAIN END (every
+board checks it).
+NEXT: the launch of the after-data chain at this commit; after its end,
+an entry with its lines; the paper's macros for the v3 attribution loops
+(from their score log of 2026-12-10) and the text from the worktree; a
+reviewer round; the report.
+
+Reviewed before commit (round 212: 15 findings, 15 resolved; the
+code-path test and the HOLES line came after it, no second round, as for
+round 211).

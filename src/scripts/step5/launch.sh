@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Step 5's chain (Ali's STEP 5 of 2026-12-17): ONE UNIT. Run the snapshot
-# (results/raw/script_snapshots/step5/), never this file. Usage: launch.sh MODE NAME
-#   MODE: smoke (three tau files, never a test file) or full; NAME: a unit of the order.
+# (results/raw/script_snapshots/step5/; MODE after: script_snapshots/step5_after/),
+# never this file. Usage: launch.sh MODE NAME
+#   MODE: smoke (three tau files, never a test file), full, or after (the scorers
+#   written after the data, on full's outputs); NAME: a unit of the order.
 # In order: the board routine (board.txt), with, before any unit that reads a
 # test file, the check that the registration is pushed; the driver in its own
 # session under the thermal watchdog, PROVEN attached; the after-run checks and
@@ -9,7 +11,8 @@
 # order, started as its own transient user unit in twl.slice whatever this
 # one's outcome (an EXIT trap does the last two even if this script fails). A
 # failed or invalid unit writes abort.txt and is FLAGGED; nothing is rerun.
-# Resume by hand from a unit U (the chain's one manual command):
+# Resume by hand from a unit U (the chain's one manual command; for MODE after,
+# read script_snapshots/step5_after for script_snapshots/step5 below):
 #   systemd-run --user --slice=twl.slice --unit=twl-s5-U-MODE --collect \
 #     --working-directory=/home/ali/think-while-listening /bin/bash -c \
 #     "exec bash results/raw/script_snapshots/step5/launch.sh MODE U \
@@ -18,6 +21,7 @@ set -u
 cd /home/ali/think-while-listening
 MODE=${1:?smoke or full}; NAME=${2:?unit}
 SNAP=results/raw/script_snapshots/step5
+[ "$MODE" = after ] && SNAP=results/raw/script_snapshots/step5_after  # the chain's own stays as run
 R=results/raw/run_logs/step5_${MODE}; L=$R/$NAME
 mkdir -p "$L"; rm -f "$L/armed" "$L/driver.rc"
 TS() { date '+%Y-%m-%d %H:%M:%S'; }
@@ -33,7 +37,13 @@ finish() {  # the unit's line and the next unit, whatever happened above
   if ! declare -p ORDER > /dev/null 2>&1; then
     echo "CHAIN BROKEN: $NAME could not read the order ($(TS))" >> "$R/chain.log"; return
   fi
-  for i in "${!ORDER[@]}"; do [ "${ORDER[$i]}" = "$NAME" ] && next=${ORDER[$((i + 1))]:-}; done
+  local found=0
+  for i in "${!ORDER[@]}"; do
+    [ "${ORDER[$i]}" = "$NAME" ] && { found=1; next=${ORDER[$((i + 1))]:-}; }
+  done
+  if [ "$found" = 0 ]; then
+    echo "CHAIN BROKEN: $NAME is not in ORDER_$MODE of $SNAP/order.sh ($(TS))" >> "$R/chain.log"; return
+  fi
   if [ -z "$next" ]; then echo "CHAIN END $MODE $(TS)" >> "$R/chain.log"; return; fi
   mkdir -p "$R/$next"
   for k in 1 2 3; do
@@ -95,6 +105,8 @@ G=(git --no-optional-locks)
     else
       if [ "$MODE" = full ] && ! "${G[@]}" show "$LAUNCH_BUILD:results/NOTES.md" | grep -q "PRE-REGISTRATION: step 5,"; then
         echo "BOARD FAIL: the launch build's NOTES holds no step-5 PRE-REGISTRATION"; ok=0
+      elif [ "$MODE" = after ] && ! "${G[@]}" show "$LAUNCH_BUILD:results/NOTES.md" | grep -q "AFTER THE RUN: step 5's chain ended"; then
+        echo "BOARD FAIL: the launch build's NOTES holds no step-5 after-run entry"; ok=0
       else
         pushed=""
         for k in $(seq 10); do
