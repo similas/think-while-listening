@@ -23493,3 +23493,270 @@ reviewer round; the report.
 Reviewed before commit (round 212: 15 findings, 15 resolved; the
 code-path test and the HOLES line came after it, no second round, as for
 round 211).
+
+## 2026-12-18 — STEP 5 SCORED: DOES NOT HOLD on dev-clean and on dev-other. B1 HOLDS and B2 MET on each set; B3 (the WER of the text handed on, v3 minus LA-2) DOES NOT HOLD on each, dev-clean +0.0137 [-0.0004, +0.0280], dev-other +0.0191 [+0.0078, +0.0278], each CI's upper end above +0.005; the after-data chain ended, 3 units OK
+
+THE CHAIN (launched at d5d7b8c, the after-run entry's commit), copied by
+script from its chain.log (its OK lines and the end): UNIT
+after-decode-dc OK 2026-12-18 15:36:01; UNIT after-decode-do OK
+2026-12-18 18:52:25; UNIT after-score OK 2026-12-18 18:58:03; CHAIN END
+after 2026-12-18 18:58:03.
+PER UNIT, from its board.txt, after.txt, watchdog.log and driver_py.log
+by script: after-decode-dc: driver exit 0; board tj 61.8 C after 0 s,
+swap 0 kB; after it 0 kB, 0 kernel lines naming OOM or throttling; peak
+tj 66.5 C; VALIDITY 1; STOP 0; DONE 1; ABORTED 0; Traceback 0; DONE:
+4711 tails decoded in 9650 s; 4711 in
+results/raw/step5/after/tails-dc.jsonl; after-decode-do: driver exit 0;
+board tj 61.6 C after 120 s, swap 0 kB; after it 5888 kB, 0 kernel lines
+naming OOM or throttling; peak tj 67.2 C; VALIDITY 1; STOP 0; DONE 1;
+ABORTED 0; Traceback 0; DONE: 5692 tails decoded in 11624 s; 5692 in
+results/raw/step5/after/tails-do.jsonl; after-score: driver exit 0;
+board tj 61.7 C after 150 s, swap 0 kB; after it 0 kB, 0 kernel lines
+naming OOM or throttling; peak tj 63.9 C; VALIDITY 8; STOP 0; DONE 0;
+ABORTED 0; Traceback 0.
+RECORDED, NOT ACTED ON: after-decode-do's after-checks show swap in use
+at its end (5888 kB, copied by script), and its window's system journal,
+by identifier (copied by script): {'systemd': 55, 'kernel': 5,
+'tailscaled': 262, 'sshd': 3, 'systemd-logind': 2, 'systemd-resolved':
+2, 'CRON': 18, 'snapd': 6, 'cups.cups-browsed': 57, 'cups.cupsd': 127,
+'audit': 3, 'anacron': 6, 'wpa_supplicant': 3, 'NetworkManager': 1}. Its
+kernel lines beside the swap's, copied by script, each cut before its
+exe= field and with its audit(...) stamp elided: 16:18:27 loop1:
+detected capacity change from 0 to 98832; 16:18:29 audit: type=1326
+audit(...): auid=4294967295 uid=0 gid=0 ses=4294967295 subj=kernel
+pid=1417601 comm="cupsd"; 16:18:32 audit: type=1326 audit(...):
+auid=4294967295 uid=0 gid=0 ses=4294967295 subj=kernel pid=1488937
+comm="cupsd"; 16:18:33 audit: type=1326 audit(...): auid=4294967295
+uid=0 gid=0 ses=4294967295 subj=kernel pid=1488937 comm="cupsd". Read by
+hand: a snap refresh of the print service (snapd, a loop device, cupsd's
+audit lines) at 16:18, and an SSH login (sshd, systemd-logind) in the
+unit's window (15:36:01 to 18:52:25, its board's wait included). Neither
+swap nor these lines are a flag of the after-checks, and the unit ended
+OK. No number below is a time measured in these units (DECISION 11): the
+decode is beam 1 at temperature 0, and the latency lines are on the
+replays' simulated clocks (v3's loop; step 1's stream for LA-2).
+THE SCORES, copied by script from
+results/raw/run_logs/step5_after/after-dc.log (each line also in
+results/raw/step5/AFTER.md, checked by script):
+VALIDITY loop: results/raw/step5/loop-dc-s0/closed_loop.jsonl (seed 0,
+tau 0.52, build 7d660bc)
+VALIDITY counts: correct-committed v3 26398, LA-2 15029; v3 commits
+27795 (1396 false):
+results/raw/run_logs/step5_full/score-dc-primary.log's seed-0 LOOP line
+VALIDITY offers: v3's offers after a commit 3298: step2_stops' and the
+MECHANISM line's
+VALIDITY tails: every turn's two tails in
+results/raw/step5/after/tails-dc.jsonl (4711 decodes)
+B3 (Scorer written after the data), the text handed on: WER v3 0.1029
+[0.0954, 0.1141] (4904 errors of 47671 reference words); LA-2 0.0892
+[0.0822, 0.1008] (4253 errors); v3 minus LA-2 +0.0137 [-0.0004, +0.0280]
+B3 (Scorer written after the data): v3 minus LA-2 +0.0137 [-0.0004,
++0.0280]; the CI's upper end above +0.005 -> DOES NOT HOLD
+B3 APPROXIMATION, BESIDE (Scorer written after the data; step 1's
+final's words after the committed end in place of the decode): WER v3
+0.0849 [0.0817, 0.0881] (4045 errors of 47671 reference words); LA-2
+0.0757 [0.0726, 0.0788] (3608 errors); v3 minus LA-2 +0.0092 [+0.0070,
++0.0114]
+HOLES (Scorer written after the data; descriptive): scored final words
+an arm neither commits nor hands to its tail (its stream ran past its
+own commits, then it committed again): v3 0 words in 0 turns; LA-2 13
+words in 1 turns
+LATENCY median (Scorer written after the data; to the commit's effect):
+v3 2.702 s [2.664, 2.732], LA-2 4.175 s [4.126, 4.226]; v3 minus LA-2
+-1.473 s [-1.501, -1.447]
+LATENCY p95 (Scorer written after the data; to the commit's effect): v3
+6.675 s [6.232, 7.145], LA-2 8.262 s [8.000, 8.527]; v3 minus LA-2
+-1.587 s [-1.923, -1.191]
+LATENCY median (Scorer written after the data; to the issue, beside): v3
+1.930 s [1.906, 1.953], LA-2 3.381 s [3.352, 3.414]; v3 minus LA-2
+-1.451 s [-1.479, -1.426]
+LATENCY p95 (Scorer written after the data; to the issue, beside): v3
+6.457 s [5.945, 6.961], LA-2 7.734 s [7.425, 8.036]; v3 minus LA-2
+-1.277 s [-1.692, -0.834]
+LATENCY words (Scorer written after the data): 47343 scored final words;
+never credited (their unit never committed whole and right: the
+endpoint): v3 20945, LA-2 32314
+BEFORE END OF SPEECH (Scorer written after the data): v3 22197/47343 =
+0.4689 [0.4563, 0.4809]; LA-2 12540/47343 = 0.2649 [0.2524, 0.2770]; v3
+minus LA-2 +0.2040 [+0.1924, +0.2152]
+FIRST-WORD STALL (Scorer written after the data): v3 415 of 3298 offers
+after a commit = 0.1258 [0.1097, 0.1427]; LA-2 618 of 1844 = 0.3351
+[0.3141, 0.3570]; v3 minus LA-2 -0.2093 [-0.2349, -0.1842]
+FIRST-WORD STALL BESIDE (Scorer written after the data; v3's registered
+mechanism, copied): MECHANISM (Ali's; C (b)): after a commit, 415 of
+3298 offers stop at the first word (P-stop or guard first): 0.1258
+[0.1097, 0.1427] -> NOT FALSIFIED; the point at or below 0.30 (the
+predicted fall reached)
+COPIED: LOOP L15_R600_text_s0 (tau 0.52): g_cl = 0.6132 [0.5882, 0.6378]
+(model 26398 on its own stream; LA-2 15029, oracle 33568 on step 1's; of
+47343 words); false-commit rate 0.0502 [0.0472, 0.0533] (27795 commits,
+1396 false)
+COPIED: PRECISION BAR (carried from d8797b2): the scored loop's
+false-commit rate 0.0502 [0.0472, 0.0533] does not lie entirely above
+LA-2's 0.0498 (step 1's stream); the bar is met
+VERDICT dev-clean (Scorer written after the data: B3): DOES NOT HOLD (B1
+HOLDS, g_cl 0.6132 [0.5882, 0.6378], clears 0.5 (the CI entirely above
+it); B2 MET; B3 DOES NOT HOLD, +0.0137 [-0.0004, +0.0280])
+And from after-do.log:
+VALIDITY loop: results/raw/step5/loop-do-s0/closed_loop.jsonl (seed 0,
+tau 0.52, build 7d660bc)
+VALIDITY counts: correct-committed v3 20188, LA-2 10994; v3 commits
+22254 (2066 false):
+results/raw/run_logs/step5_full/score-do-primary.log's seed-0 LOOP line
+VALIDITY offers: v3's offers after a commit 2973: step2_stops' and the
+MECHANISM line's
+VALIDITY tails: every turn's two tails in
+results/raw/step5/after/tails-do.jsonl (5692 decodes)
+B3 (Scorer written after the data), the text handed on: WER v3 0.1811
+[0.1757, 0.1867] (9328 errors of 51519 reference words); LA-2 0.1619
+[0.1522, 0.1747] (8342 errors); v3 minus LA-2 +0.0191 [+0.0078, +0.0278]
+B3 (Scorer written after the data): v3 minus LA-2 +0.0191 [+0.0078,
++0.0278]; the CI's upper end above +0.005 -> DOES NOT HOLD
+B3 APPROXIMATION, BESIDE (Scorer written after the data; step 1's
+final's words after the committed end in place of the decode): WER v3
+0.1529 [0.1481, 0.1580] (7878 errors of 51519 reference words); LA-2
+0.1417 [0.1366, 0.1468] (7302 errors); v3 minus LA-2 +0.0112 [+0.0087,
++0.0138]
+HOLES (Scorer written after the data; descriptive): scored final words
+an arm neither commits nor hands to its tail (its stream ran past its
+own commits, then it committed again): v3 0 words in 0 turns; LA-2 0
+words in 0 turns
+LATENCY median (Scorer written after the data; to the commit's effect):
+v3 2.720 s [2.680, 2.760], LA-2 3.816 s [3.747, 3.889]; v3 minus LA-2
+-1.096 s [-1.141, -1.055]
+LATENCY p95 (Scorer written after the data; to the commit's effect): v3
+8.004 s [7.568, 8.452], LA-2 8.435 s [8.213, 8.715]; v3 minus LA-2
+-0.431 s [-0.754, -0.110]
+LATENCY median (Scorer written after the data; to the issue, beside): v3
+2.159 s [2.126, 2.194], LA-2 3.295 s [3.266, 3.334]; v3 minus LA-2
+-1.136 s [-1.167, -1.110]
+LATENCY p95 (Scorer written after the data; to the issue, beside): v3
+7.831 s [7.417, 8.306], LA-2 7.940 s [7.682, 8.219]; v3 minus LA-2
+-0.109 s [-0.423, +0.259]
+LATENCY words (Scorer written after the data): 51097 scored final words;
+never credited (their unit never committed whole and right: the
+endpoint): v3 30909, LA-2 40103
+BEFORE END OF SPEECH (Scorer written after the data): v3 16389/51097 =
+0.3207 [0.3098, 0.3314]; LA-2 8567/51097 = 0.1677 [0.1586, 0.1773]; v3
+minus LA-2 +0.1531 [+0.1427, +0.1634]
+FIRST-WORD STALL (Scorer written after the data): v3 736 of 2973 offers
+after a commit = 0.2476 [0.2269, 0.2688]; LA-2 613 of 1435 = 0.4272
+[0.4043, 0.4506]; v3 minus LA-2 -0.1796 [-0.2090, -0.1516]
+FIRST-WORD STALL BESIDE (Scorer written after the data; v3's registered
+mechanism, copied): MECHANISM (Ali's; C (b)): after a commit, 736 of
+2973 offers stop at the first word (P-stop or guard first): 0.2476
+[0.2269, 0.2688] -> NOT FALSIFIED; the point at or below 0.30 (the
+predicted fall reached)
+COPIED: LOOP L15_R600_text_s0 (tau 0.52): g_cl = 0.4460 [0.4196, 0.4722]
+(model 20188 on its own stream; LA-2 10994, oracle 31608 on step 1's; of
+51097 words); false-commit rate 0.0928 [0.0881, 0.0981] (22254 commits,
+2066 false)
+COPIED: PRECISION BAR (carried from d8797b2): the scored loop's
+false-commit rate 0.0928 [0.0881, 0.0981] does not lie entirely above
+LA-2's 0.1013 (step 1's stream); the bar is met
+VERDICT dev-other (Scorer written after the data: B3): DOES NOT HOLD (B1
+HOLDS, g_cl 0.4460 [0.4196, 0.4722], does not clear 0.5 (the CI entirely
+below it); B2 MET; B3 DOES NOT HOLD, +0.0191 [+0.0078, +0.0278])
+CHECKED BY SCRIPT: the HOLES, LATENCY, BEFORE END OF SPEECH, FIRST-WORD
+STALL and B3 APPROXIMATION lines equal the code-path test's (d5d7b8c's
+entry), line for line on each set; none of them reads a tail.
+THE VERDICT PER SET, from its VERDICT line: VERDICT dev-clean (Scorer
+written after the data: B3): DOES NOT HOLD (B1 HOLDS, g_cl 0.6132
+[0.5882, 0.6378], clears 0.5 (the CI entirely above it); B2 MET; B3 DOES
+NOT HOLD, +0.0137 [-0.0004, +0.0280]). VERDICT dev-other (Scorer written
+after the data: B3): DOES NOT HOLD (B1 HOLDS, g_cl 0.4460 [0.4196,
+0.4722], does not clear 0.5 (the CI entirely below it); B2 MET; B3 DOES
+NOT HOLD, +0.0191 [+0.0078, +0.0278]).
+READING (B3, the bar that fails). On dev-other the CI lies entirely
+above 0 and its lower end, +0.0078, is above the margin as well. On
+dev-clean the CI includes 0 (its lower end -0.0004): the difference is
+not shown to differ from 0, and it is not shown to lie within the
+margin; the bar asks the upper end to be at most +0.005, and it is
++0.0280. The approximation, disclosed in d5d7b8c's entry before the
+decode, was above the margin on each set; the decoded B3 is larger on
+each, and its CIs wider.
+WHERE THE GAP SITS (ARITHMETIC on the lines above, by script; a split of
+the point, not a test): dev-clean: B3's errors v3 minus LA-2 651, of
+47671 reference words = +0.0137; the approximation's 437 = +0.0092; the
+decode's own 214 = +0.0045 (the decoded tails' errors beyond the
+approximation's: v3 859, LA-2 645). Commits: v3 27795 (1396 false, its
+LOOP line above); LA-2 15816 (787 false, by subtraction from
+score-dc-primary.log's line, copied by script: VALIDITY anchors: on step
+1's stream, LA-2 commits 15816 (correct 15029), correct-committed 15029,
+the oracle 33568: the anchors log's totals; LA-2's false-commit rate
+0.0498); v3 commits 11979 more words, 609 more of them false. dev-other:
+B3's errors v3 minus LA-2 986, of 51519 reference words = +0.0191; the
+approximation's 576 = +0.0112; the decode's own 410 = +0.0080 (the
+decoded tails' errors beyond the approximation's: v3 1450, LA-2 1040).
+Commits: v3 22254 (2066 false, its LOOP line above); LA-2 12233 (1239
+false, by subtraction from score-do-primary.log's line, copied by
+script: VALIDITY anchors: on step 1's stream, LA-2 commits 12233
+(correct 10994), correct-committed 10994, the oracle 31608: the anchors
+log's totals; LA-2's false-commit rate 0.1013); v3 commits 10021 more
+words, 827 more of them false.
+A READING, NOT TESTED: the approximation's part is the text v3 commits
+in place of the final pass's (a committed word is a partial
+hypothesis's, from the config's partial_model tiny; the final pass is
+the config's model base, as in step 1's labels): v3 commits more words
+and more false ones. The decode's own part is where the final pass
+starts: the smoke (DONE: 28 tails decoded in 50 s; 28 in
+results/raw/step5_after_smoke/tails-dc-12.jsonl) lost a word that starts
+before an arm's committed end, for each arm ("glad" for v3, "apostle"
+for LA-2; one turn, so it says nothing about v3's excess), and v3
+commits a larger share of words before the end of speech (BEFORE END OF
+SPEECH above), which leaves more of its tails starting inside speech.
+B1'S SECOND QUESTION ("Also report whether it clears 0.5.", the
+registration's words, copied by script): dev-clean clears it (0.6132
+[0.5882, 0.6378], the CI entirely above); dev-other does not (0.4460
+[0.4196, 0.4722], the CI entirely below). The robustness seeds as
+d5d7b8c's entry records them.
+THE DESCRIPTIVE LINES, v3 against LA-2, as registered (no bar): the
+latency to the commit's effect is lower for v3 on each set at the median
+(dev-clean -1.473 s [-1.501, -1.447], dev-other -1.096 s [-1.141,
+-1.055]) and at p95 (-1.587 s [-1.923, -1.191]; -0.431 s [-0.754,
+-0.110]); the share of words committed before end of speech is higher
+(+0.2040 [+0.1924, +0.2152]; +0.1531 [+0.1427, +0.1634]); the first-word
+stall rate is lower (-0.2093 [-0.2349, -0.1842]; -0.1796 [-0.2090,
+-0.1516]). To the issue, beside: dev-other's p95 difference -0.109 s
+[-0.423, +0.259] includes 0.
+DECISION 12, decided under Ali's standing GO of 2026-12-17: THE LEDGER.
+Step 5's row in src/scripts/paper_ledger.json is scored from this entry:
+DOES NOT HOLD on each set, with its B1, B2 and B3 arithmetic. It goes in
+the commit after this one, because the ledger resolves its scored commit
+from this heading. The CAVEATS line of v3's verdict
+(src/scripts/paper_results.py) carries each set's B1, B2 and B3 with
+their numbers, and its attribution as measured after it; the v3 row's
+ledger qualifier no longer says "attribution not shown". Step 5's row
+carries a qualifier: B3's scorer written after the data, dev-other's
+g_cl below 0.5, the dev sets not the sealed 80. Option not taken: leave
+the row PENDING until Ali reads the report (the verdict is the
+registered scorer's, so nothing waits on a ruling).
+DECISION 13, decided under Ali's standing GO of 2026-12-17: NO STEP-5
+PROSE in the paper, the thesis or the slides beyond the generated ledger
+and caveat. Where it goes and how much of it is Ali's (the report
+carries it as a decision). These sentences stay true as written, since
+they speak of the sealed 80, and say nothing of step 5: paper/main.tex's
+committer paragraph ("its sealed out-of-sample test has not been run")
+and its short build's v3 sentence; thesis ch6's v3 limits and summary
+("the out-of-sample test, on the sealed 80 after the live step, has not
+been run"); ch7's scope paragraph; ch8's summary and its future-work
+item "The committer, out of sample and live"; the slides' note ("The
+sealed out-of-sample test has not been run"). One sentence was false
+after step 5 and is changed: ch8's "has still to be tested out of sample
+and live" now reads "on the sealed set and live". The attribution text
+the GO asked for (the lookback is the mechanism) goes in with the same
+commit as the ledger, corrected by round 213 (the verdict on three
+seeds, the attribution on one; the loop without the lookback has the
+other two parts off; its difference holds the change in cadence too;
+"The lookback carries v3's gain" replaced by the paired difference; the
+stale "attribution not shown" in ch1 and ch7 limited to v2), its numbers
+from the attribution log through new macros
+(src/scripts/paper_sources.py's v3_attr source; its scorer, unchanged
+since 34c4925's log, rerun now into
+results/raw/step5_after_smoke/attr_rerun.txt, reproduces the logged
+lines body for body, checked by diff).
+NEXT: the ledger row, the macros and the text (make results, make
+check), commit and push; the report.
+
+Reviewed before commit (round 213: 18 findings, 18 resolved; no second
+round, as for rounds 211 and 212).
