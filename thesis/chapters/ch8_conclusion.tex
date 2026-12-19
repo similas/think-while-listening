@@ -43,15 +43,21 @@ LocalAgreement-2, a reading that is across streams, in-sample and informed,
 and not shown on one of three seeds. Its third design, v3, which decodes
 each hypothesis from a second before the committed end, holds as
 registered: it closes $g_{\mathrm{cl}} = \VthreeGcl$ of LocalAgreement-2's
-gap to an oracle on its own stream ($n=\SelFiles$ files). That verdict is
-across streams, in-sample and informed, and from a replay with the sealed
-test unread.
+gap to an oracle on its own stream ($n=\SelFiles$ files). The lookback
+is the mechanism: loops that drop one part of the rule at a time give a
+paired $\Delta g_{\mathrm{cl}} = \VthreeAttrLookback$ for the lookback, with
+the two parts that act only through it and the change in the hypotheses'
+cadence, and \VthreeAttrPrompt{} for the
+prompt's cut, while the dedup's share, \VthreeAttrDedup, is not detectable.
+That verdict and its attribution are across streams, in-sample and
+informed, and from a replay with the sealed test unread; the verdict
+rests on three seeds of one fit, its attribution on one.
 
 On this device the listening window belongs to the listener, and in
 simulation a simple gate is near the best way to spend it; a learned
 committer does better than agreement inside a registered verdict,
-in-sample and in a replay, and has still to be tested out of sample and
-live.
+in-sample and in a replay, and has still to be tested on the sealed set
+and live.
 
 \section{Future work}
 
@@ -76,14 +82,14 @@ live.
 \item \textbf{Live speakers.} The measurements use speech played in at real
   time. More speakers and spontaneous speech would test how far the
   endpointing, the gate and the committer carry.
-\item \textbf{What in v3 did what.} v3's verdict is on its rule as a
-  whole: the lookback, the prompt and the dedup together, on top of v2's
-  rounds and tail guard. After a commit its prefix stops at its first word
-  in \VthreeMech{} of offers, against v2's \VtwoMech{}
-  (Section~\ref{sec:committer}), which fits the hypothesis that the cold
-  start was the cause but does not show which part removed it. Loops that
-  drop one part at a time, each registered before it runs, would
-  attribute it.
+\item \textbf{How much left context.} Dropping the lookback, with the two
+  parts that act through it, gives the largest of the three paired
+  differences in $g_{\mathrm{cl}}$, \VthreeAttrLookback{}
+  (Section~\ref{sec:committer}), but the lookback was tried at one length, 1.0\,s,
+  and no loop drops it while keeping the two parts that act through it,
+  since without it they act on nothing. Loops over the lookback's length,
+  each registered before it runs, would show how much left context the
+  committer needs and what it costs in decode time.
 \item \textbf{The committer, out of sample and live.} The sealed 80
   multi-step items have not been read. A committer that passes its verdict
   in closed loop has still to be run live, where its commits would shorten

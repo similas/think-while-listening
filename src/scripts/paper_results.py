@@ -423,6 +423,15 @@ SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "v3_gap_m1",
             "v3_gap_m2",
             "v3_convergence",
+            "v3_arm_lookback",
+            "v3_attr_lookback",
+            "v3_beside_lookback",
+            "v3_arm_prompt",
+            "v3_attr_prompt",
+            "v3_beside_prompt",
+            "v3_arm_dedup",
+            "v3_attr_dedup",
+            "v3_beside_dedup",
         ),
     ),
 )
@@ -443,6 +452,11 @@ V3_REL3 = (
     "gap(2) rests on relabel 3's stream S'(3), whose run carries an extra process 5 s after its "
     "launch, a lesser breach by Ali's decision, the run standing (NOTES, V3 RELABEL 3 DONE; "
     "DECISIONS on e3d830c)."
+)
+V3_ATTR = (
+    "Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). "
+    "M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The "
+    "lookback arm drops the two parts that act only through it."
 )
 CAVEATS = {
     "step2_loop_gap": "A point against a CI, not a CI of a difference: the closed loop's "
@@ -466,8 +480,14 @@ CAVEATS = {
     "v2_convergence": "|gap| is biased away from 0 near 0: M(1)'s |gap| CI excludes 0 while its "
     "signed gap's includes it.",
     "v3_verdict": V3_ACROSS + " One verdict on the rule as a whole (the lookback, the prompt and "
-    "the dedup), attribution not shown. A simulated clock; three seeds of one fit; the sealed "
-    "out-of-sample test not run.",
+    "the dedup); its attribution was measured after it, descriptive (NOTES 2026-12-10, V3 "
+    "ATTRIBUTION SCORED). A simulated clock; three seeds of one fit. Repeated out of sample on "
+    "LibriSpeech dev-clean and dev-other (step 5, NOTES 2026-12-18): B1, g_cl's CI above 0, "
+    "HOLDS on both (dev-clean 0.6132 [0.5882, 0.6378] clears 0.5; dev-other 0.4460 [0.4196, "
+    "0.4722] lies entirely below it); B2 MET on both; B3, the WER of the text handed on, v3 "
+    "minus LA-2, DOES NOT HOLD on both (+0.0137 [-0.0004, +0.0280]; +0.0191 [+0.0078, "
+    "+0.0278]; each CI's upper end above +0.005); so step 5 DOES NOT HOLD on either set. The "
+    "sealed 80 not read.",
     "v3_loop_s0": V3_ACROSS,
     "v3_loop_s1": V3_ACROSS,
     "v3_loop_s2": V3_ACROSS,
@@ -476,6 +496,20 @@ CAVEATS = {
     "v3_mechanism_beside": "The P-stop-only share has run (2)'s definition; compared across runs, "
     "not paired. guard-emptied only counts offers where the guard was first without a P-stop at "
     "the first word; offers where both held count as P-stops.",
+    **{
+        k: V3_ATTR
+        for k in (
+            "v3_arm_lookback",
+            "v3_attr_lookback",
+            "v3_beside_lookback",
+            "v3_arm_prompt",
+            "v3_attr_prompt",
+            "v3_beside_prompt",
+            "v3_arm_dedup",
+            "v3_attr_dedup",
+            "v3_beside_dedup",
+        )
+    },
     "v3_unguarded": "Off-policy on step 1's stream, not a closed loop; a sensitivity with no "
     "verdict (v3's registration). Its comparators are LA-2's and the oracle's unguarded totals.",
     "v3_guarded_beside": "Off-policy on step 1's stream, printed beside the unguarded sensitivity "
@@ -767,7 +801,7 @@ NUMBERS: tuple[tuple[str, str, str], ...] = (
     ("VtwoFcrSzero", "v2_loop_s0", r"false-commit rate ([0-9.]+ \[[^\]]+\])"),
     ("VtwoFcrStwo", "v2_loop_s2", r"false-commit rate ([0-9.]+ \[[^\]]+\])"),
     ("VtwoModelCc", "v2_loop_s1", r"\(model (\d+) on its own stream"),
-    ("VtwoCommits", "v2_loop_s1", r"\((\d+) commits\)"),
+    ("VtwoCommits", "v2_loop_s1", r"\((\d+) commits[,)]"),
     ("VtwoGcl", "v2_verdict", r"g_cl = ([0-9.]+ \[[^\]]+\])"),
     ("VtwoFcr", "v2_precision", r"false-commit rate ([0-9.]+ \[[^\]]+\])"),
     ("VtwoMech", "v2_mechanism", r": ([0-9.]+ \[[^\]]+\]) ->"),
@@ -794,7 +828,7 @@ NUMBERS: tuple[tuple[str, str, str], ...] = (
     ("VthreeFcrSone", "v3_loop_s1", r"false-commit rate ([0-9.]+ \[[^\]]+\])"),
     ("VthreeFcrStwo", "v3_loop_s2", r"false-commit rate ([0-9.]+ \[[^\]]+\])"),
     ("VthreeModelCc", "v3_loop_s0", r"\(model (\d+) on its own stream"),
-    ("VthreeCommits", "v3_loop_s0", r"\((\d+) commits\)"),
+    ("VthreeCommits", "v3_loop_s0", r"\((\d+) commits[,)]"),
     ("VthreeGcl", "v3_verdict", r"g_cl = ([0-9.]+ \[[^\]]+\])"),
     ("VthreeFcr", "v3_precision", r"false-commit rate ([0-9.]+ \[[^\]]+\])"),
     ("VthreeMech", "v3_mechanism", r": ([0-9.]+ \[[^\]]+\]) ->"),
@@ -818,6 +852,19 @@ NUMBERS: tuple[tuple[str, str, str], ...] = (
     ("VthreeSignedGapTwo", "v3_gap_m2", r"; gap ([+-][0-9.]+ \[[^\]]+\])"),
     ("VthreeOffTwo", "v3_gap_m2", r"off-policy ([0-9.]+ \[[^\]]+\])"),
     ("VthreeClTwo", "v3_gap_m2", r"closed-loop ([0-9.]+ \[[^\]]+\])"),
+    ("VthreeAttrLookback", "v3_attr_lookback", r"Delta g_cl = ([+-][0-9.]+ \[[^\]]+\])"),
+    ("VthreeAttrPrompt", "v3_attr_prompt", r"Delta g_cl = ([+-][0-9.]+ \[[^\]]+\])"),
+    ("VthreeAttrDedup", "v3_attr_dedup", r"Delta g_cl = ([+-][0-9.]+ \[[^\]]+\])"),
+    ("VthreeArmLookbackGcl", "v3_arm_lookback", r"g_cl = ([0-9.]+ \[[^\]]+\])"),
+    ("VthreeArmPromptGcl", "v3_arm_prompt", r"g_cl = ([0-9.]+ \[[^\]]+\])"),
+    ("VthreeArmDedupGcl", "v3_arm_dedup", r"g_cl = ([0-9.]+ \[[^\]]+\])"),
+    ("VthreeArmLookbackMech", "v3_arm_lookback", r"first word: ([0-9.]+ \[[^\]]+\])"),
+    (
+        "VthreeAttrLookbackMech",
+        "v3_beside_lookback",
+        r"Delta mechanism share ([+-][0-9.]+ \[[^\]]+\])",
+    ),
+    ("VthreeAttrDedupFcr", "v3_beside_dedup", r"Delta false-commit rate ([+-][0-9.]+ \[[^\]]+\])"),
 )
 
 
@@ -1069,10 +1116,33 @@ def pass6_numbers() -> dict[str, str]:
     }
 
 
+# Macros whose value prints the same in text and in math mode: a true minus sign and the
+# spaces kept, as \ensuremath{+0.0018\ [-0.0006,\ +0.0060]}.
+MATH_SAFE = frozenset(
+    {
+        "VthreeAttrLookback",
+        "VthreeAttrPrompt",
+        "VthreeAttrDedup",
+        "VthreeArmLookbackGcl",
+        "VthreeArmPromptGcl",
+        "VthreeArmDedupGcl",
+        "VthreeArmLookbackMech",
+        "VthreeAttrLookbackMech",
+        "VthreeAttrDedupFcr",
+    }
+)
+
+
+def math_safe(val: str) -> str:
+    return r"\ensuremath{" + val.replace(" ", "\\ ") + "}"
+
+
 def numbers_tex() -> str:
     out = ["% Generated by src/scripts/paper_results.py from the claim registry.", "% Do not edit."]
     for macro, key, pat in NUMBERS:
         val = grab(key, pat).replace("%", r"\%")
+        if macro in MATH_SAFE:
+            val = math_safe(val)
         out.append(f"\\newcommand{{\\{macro}}}{{{val}}}  % {key}")
     for macro, key, _pat, _fmt in FORMATTED:
         val = formatted(macro)

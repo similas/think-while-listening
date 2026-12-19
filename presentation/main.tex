@@ -439,6 +439,42 @@
   }
 \end{frame}
 
+% ---------------------------------------------------------------- 12b
+\begin{frame}{A learned committer: the lookback is the mechanism}
+  \begin{itemize}
+  \item Instead of waiting for agreement, predict $P$, the chance a word
+    survives into the final, and commit the prefix with $P \ge \tau$.
+    Judged in closed loop on its own stream: $g_{\mathrm{cl}}$, the share
+    of LocalAgreement-2's gap to an oracle, in correct-committed words.
+  \item Third design, after two that failed their predictions: each
+    hypothesis decodes from 1.0\,s before the committed end.
+    $g_{\mathrm{cl}} = \VthreeGcl$, entirely above the registered 0.5
+    ($n=\SelFiles$ files).
+  \item Dropping one part at a time (paired $\Delta g_{\mathrm{cl}}$, the
+    full rule minus the rule without it):
+    \begin{itemize}
+    \item the lookback: \VthreeAttrLookback
+    \item the prompt's cut: \VthreeAttrPrompt
+    \item the dedup: \VthreeAttrDedup, not detectable
+    \end{itemize}
+  \end{itemize}
+  \note{
+    \begin{itemize}
+    \item Without the lookback each hypothesis decodes from the committed
+      end, as in v2, and after a commit the prefix stops at its first word
+      in \VthreeArmLookbackMech{} of offers, against \VthreeMech{} with it:
+      the cold start v3 was registered to remove.
+    \item The prompt's cut and the dedup act only through the lookback, so
+      its difference holds all three, and the change in the hypotheses'
+      cadence; the parts interact, and the three
+      differences need not add up.
+    \item In-sample on the selection files; the verdict on three seeds of
+      one fit, the attribution on one; a replay on a simulated clock. The
+      sealed out-of-sample test has not been run.
+    \end{itemize}
+  }
+\end{frame}
+
 % ---------------------------------------------------------------- 13
 \begin{frame}{Stopping the orphan: two designs that failed}
   \begin{itemize}

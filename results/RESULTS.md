@@ -1153,7 +1153,7 @@ DIFFERENCE run (2) R1 START share AFTER A COMMIT - FROM THE OPEN: +0.3769 [+0.32
 ### v2, seed 0 at tau 0.56: g_cl and false-commit rate
 
 ```
-LOOP L15_R600_text_s0 (tau 0.56): g_cl = 0.0710 [-0.0138, 0.1535] (model 7082 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0462 [0.0401, 0.0528] (7424 commits)
+LOOP L15_R600_text_s0 (tau 0.56): g_cl = 0.0710 [-0.0138, 0.1535] (model 7082 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0462 [0.0401, 0.0528] (7424 commits, 343 false)
 ```
 
 - command:
@@ -1169,7 +1169,7 @@ LOOP L15_R600_text_s0 (tau 0.56): g_cl = 0.0710 [-0.0138, 0.1535] (model 7082 on
 ### v2, seed 1 at tau 0.54 (the median, scored): g_cl and false-commit rate
 
 ```
-LOOP L15_R600_text_s1 (tau 0.54): g_cl = 0.1083 [0.0263, 0.1881] (model 7273 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0458 [0.0399, 0.0520] (7621 commits)
+LOOP L15_R600_text_s1 (tau 0.54): g_cl = 0.1083 [0.0263, 0.1881] (model 7273 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0458 [0.0399, 0.0520] (7621 commits, 349 false)
 ```
 
 - command:
@@ -1185,7 +1185,7 @@ LOOP L15_R600_text_s1 (tau 0.54): g_cl = 0.1083 [0.0263, 0.1881] (model 7273 on 
 ### v2, seed 2 at tau 0.54: g_cl and false-commit rate
 
 ```
-LOOP L15_R600_text_s2 (tau 0.54): g_cl = 0.1406 [0.0582, 0.2182] (model 7439 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0463 [0.0403, 0.0527] (7800 commits)
+LOOP L15_R600_text_s2 (tau 0.54): g_cl = 0.1406 [0.0582, 0.2182] (model 7439 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0463 [0.0403, 0.0527] (7800 commits, 361 false)
 ```
 
 - command:
@@ -1356,7 +1356,7 @@ READING (convergence, on |gap|: the AMENDMENT of 2026-11-30): |gap(3)| 0.0178, C
 ### v3, seed 0 at tau 0.52 (the median, scored): g_cl and false-commit rate
 
 ```
-LOOP L15_R600_text_s0 (tau 0.52): g_cl = 0.5861 [0.5410, 0.6289] (model 9723 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0437 [0.0387, 0.0488] (10167 commits)
+LOOP L15_R600_text_s0 (tau 0.52): g_cl = 0.5861 [0.5410, 0.6289] (model 9723 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0437 [0.0387, 0.0488] (10167 commits, 444 false)
 ```
 
 - command:
@@ -1372,7 +1372,7 @@ LOOP L15_R600_text_s0 (tau 0.52): g_cl = 0.5861 [0.5410, 0.6289] (model 9723 on 
 ### v3, seed 1 at tau 0.51: g_cl and false-commit rate
 
 ```
-LOOP L15_R600_text_s1 (tau 0.51): g_cl = 0.5682 [0.5183, 0.6160] (model 9631 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0444 [0.0392, 0.0499] (10079 commits)
+LOOP L15_R600_text_s1 (tau 0.51): g_cl = 0.5682 [0.5183, 0.6160] (model 9631 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0444 [0.0392, 0.0499] (10079 commits, 448 false)
 ```
 
 - command:
@@ -1388,7 +1388,7 @@ LOOP L15_R600_text_s1 (tau 0.51): g_cl = 0.5682 [0.5183, 0.6160] (model 9631 on 
 ### v3, seed 2 at tau 0.51: g_cl and false-commit rate
 
 ```
-LOOP L15_R600_text_s2 (tau 0.51): g_cl = 0.5963 [0.5480, 0.6397] (model 9775 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0444 [0.0393, 0.0497] (10229 commits)
+LOOP L15_R600_text_s2 (tau 0.51): g_cl = 0.5963 [0.5480, 0.6397] (model 9775 on its own stream; LA-2 6718, oracle 11845 on step 1's; of 15220 words); false-commit rate 0.0444 [0.0393, 0.0497] (10229 commits, 454 false)
 ```
 
 - command:
@@ -1415,7 +1415,7 @@ VERDICT (v3, the v3 PRE-REGISTRATION; the median of three seeds' g_cl, E (a): L1
 
 - runs: none; the inputs are on the command line
 - NOTES: "2026-12-09 — V3 SCORED: HOLDS (the median loop's g_cl 0.5861 [0.5410, 0.6289], entirely above 0.5), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 reached; lag and calibration MET; the convergence NOT FALSIFIED, at or below 0.05, |gap(1)| above |gap(2)| not shown, pending Ali's ruling on relabel 3" (03f7e55 2026-12-09)
-- caveat: Across streams: the model on its own stream, LA-2 and the oracle on step 1's. In-sample and informed on the 574 (v3's registration, WHAT V3 CAN AND CANNOT SHOW). One verdict on the rule as a whole (the lookback, the prompt and the dedup), attribution not shown. A simulated clock; three seeds of one fit; the sealed out-of-sample test not run.
+- caveat: Across streams: the model on its own stream, LA-2 and the oracle on step 1's. In-sample and informed on the 574 (v3's registration, WHAT V3 CAN AND CANNOT SHOW). One verdict on the rule as a whole (the lookback, the prompt and the dedup); its attribution was measured after it, descriptive (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). A simulated clock; three seeds of one fit. Repeated out of sample on LibriSpeech dev-clean and dev-other (step 5, NOTES 2026-12-18): B1, g_cl's CI above 0, HOLDS on both (dev-clean 0.6132 [0.5882, 0.6378] clears 0.5; dev-other 0.4460 [0.4196, 0.4722] lies entirely below it); B2 MET on both; B3, the WER of the text handed on, v3 minus LA-2, DOES NOT HOLD on both (+0.0137 [-0.0004, +0.0280]; +0.0191 [+0.0078, +0.0278]; each CI's upper end above +0.005); so step 5 DOES NOT HOLD on either set. The sealed 80 not read.
 
 ### v3's precision bar: the scored loop's false-commit rate against LA-2's
 
@@ -1589,3 +1589,147 @@ READING (convergence, on |gap|: the v3 PRE-REGISTRATION): |gap(2)| 0.0020, CI lo
 - runs: none; the inputs are on the command line
 - NOTES: "2026-12-09 — V3 SCORED: HOLDS (the median loop's g_cl 0.5861 [0.5410, 0.6289], entirely above 0.5), the precision bar met; the mechanism NOT FALSIFIED, its fall to 0.30 reached; lag and calibration MET; the convergence NOT FALSIFIED, at or below 0.05, |gap(1)| above |gap(2)| not shown, pending Ali's ruling on relabel 3" (03f7e55 2026-12-09)
 - caveat: |gap| is biased away from 0 near 0: M'(2)'s |gap| CI excludes 0 while its signed gap's includes it. gap(2) rests on relabel 3's stream S'(3), whose run carries an extra process 5 s after its launch, a lesser breach by Ali's decision, the run standing (NOTES, V3 RELABEL 3 DONE; DECISIONS on e3d830c).
+
+### v3 without the lookback, with the two parts that act only through it (descriptive): g_cl, false-commit rate and the mechanism share
+
+```
+ARM lookback (v3 without the lookback): g_cl = 0.1342 [0.0535, 0.2123] (model 7406); false-commit rate 0.0471 [0.0411, 0.0533] (7772 commits); mechanism after a commit, 544 of 1556 offers stop at the first word: 0.3496 [0.3130, 0.3857]
+```
+
+- command:
+
+  ```
+  PYTHONPATH=src ~/.venvs/twl-learn/bin/python src/scripts/v3_attribution_score.py --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log
+  ```
+
+- runs: none; the inputs are on the command line
+- NOTES: "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]" (9bb42b8 2026-12-10)
+- caveat: Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The lookback arm drops the two parts that act only through it.
+
+### v3's attribution, the lookback, with the two parts that act only through it (descriptive): the verdict loop minus the loop without it, paired by file
+
+```
+ATTRIBUTION lookback: the comparator minus the loop without the lookback, paired by file: Delta g_cl = +0.4519 [+0.3705, +0.5297] -> the CI lies entirely above 0: on this model at this tau, the comparator closes more of LA-2's gap to the oracle with the lookback (and so the prompt's cut and the dedup, which act only with it) than without it
+```
+
+- command:
+
+  ```
+  PYTHONPATH=src ~/.venvs/twl-learn/bin/python src/scripts/v3_attribution_score.py --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log
+  ```
+
+- runs: none; the inputs are on the command line
+- NOTES: "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]" (9bb42b8 2026-12-10)
+- caveat: Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The lookback arm drops the two parts that act only through it.
+
+### v3's attribution, the lookback, with the two parts that act only through it, beside: the paired differences in false-commit rate and mechanism share
+
+```
+BESIDE lookback: Delta false-commit rate -0.0034 [-0.0083, +0.0014]; Delta mechanism share -0.2557 [-0.2909, -0.2204] (the comparator minus the loop)
+```
+
+- command:
+
+  ```
+  PYTHONPATH=src ~/.venvs/twl-learn/bin/python src/scripts/v3_attribution_score.py --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log
+  ```
+
+- runs: none; the inputs are on the command line
+- NOTES: "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]" (9bb42b8 2026-12-10)
+- caveat: Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The lookback arm drops the two parts that act only through it.
+
+### v3 without the prompt's cut (descriptive): g_cl, false-commit rate and the mechanism share
+
+```
+ARM prompt (v3 without the prompt's cut): g_cl = 0.4240 [0.3726, 0.4720] (model 8892); false-commit rate 0.0435 [0.0383, 0.0490] (9296 commits); mechanism after a commit, 228 of 1568 offers stop at the first word: 0.1454 [0.1179, 0.1716]
+```
+
+- command:
+
+  ```
+  PYTHONPATH=src ~/.venvs/twl-learn/bin/python src/scripts/v3_attribution_score.py --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log
+  ```
+
+- runs: none; the inputs are on the command line
+- NOTES: "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]" (9bb42b8 2026-12-10)
+- caveat: Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The lookback arm drops the two parts that act only through it.
+
+### v3's attribution, the prompt's cut (descriptive): the verdict loop minus the loop without it, paired by file
+
+```
+ATTRIBUTION prompt: the comparator minus the loop without the prompt's cut, paired by file: Delta g_cl = +0.1621 [+0.1152, +0.2118] -> the CI lies entirely above 0: on this model at this tau, the comparator closes more of LA-2's gap to the oracle with the prompt's cut than without it
+```
+
+- command:
+
+  ```
+  PYTHONPATH=src ~/.venvs/twl-learn/bin/python src/scripts/v3_attribution_score.py --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log
+  ```
+
+- runs: none; the inputs are on the command line
+- NOTES: "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]" (9bb42b8 2026-12-10)
+- caveat: Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The lookback arm drops the two parts that act only through it.
+
+### v3's attribution, the prompt's cut, beside: the paired differences in false-commit rate and mechanism share
+
+```
+BESIDE prompt: Delta false-commit rate +0.0002 [-0.0032, +0.0037]; Delta mechanism share -0.0515 [-0.0768, -0.0250] (the comparator minus the loop)
+```
+
+- command:
+
+  ```
+  PYTHONPATH=src ~/.venvs/twl-learn/bin/python src/scripts/v3_attribution_score.py --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log
+  ```
+
+- runs: none; the inputs are on the command line
+- NOTES: "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]" (9bb42b8 2026-12-10)
+- caveat: Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The lookback arm drops the two parts that act only through it.
+
+### v3 without the dedup (descriptive): g_cl, false-commit rate and the mechanism share
+
+```
+ARM dedup (v3 without the dedup): g_cl = 0.5844 [0.5392, 0.6263] (model 9714); false-commit rate 0.0452 [0.0402, 0.0505] (10174 commits); mechanism after a commit, 148 of 1554 offers stop at the first word: 0.0952 [0.0763, 0.1141]
+```
+
+- command:
+
+  ```
+  PYTHONPATH=src ~/.venvs/twl-learn/bin/python src/scripts/v3_attribution_score.py --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log
+  ```
+
+- runs: none; the inputs are on the command line
+- NOTES: "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]" (9bb42b8 2026-12-10)
+- caveat: Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The lookback arm drops the two parts that act only through it.
+
+### v3's attribution, the dedup (descriptive): the verdict loop minus the loop without it, paired by file
+
+```
+ATTRIBUTION dedup: the comparator minus the loop without the dedup, paired by file: Delta g_cl = +0.0018 [-0.0006, +0.0060] -> the CI includes 0: not detectable at n = 574 files (the paired 95 % CI spans [-0.0006, +0.0060])
+```
+
+- command:
+
+  ```
+  PYTHONPATH=src ~/.venvs/twl-learn/bin/python src/scripts/v3_attribution_score.py --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log
+  ```
+
+- runs: none; the inputs are on the command line
+- NOTES: "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]" (9bb42b8 2026-12-10)
+- caveat: Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The lookback arm drops the two parts that act only through it.
+
+### v3's attribution, the dedup, beside: the paired differences in false-commit rate and mechanism share
+
+```
+BESIDE dedup: Delta false-commit rate -0.0015 [-0.0023, -0.0009]; Delta mechanism share -0.0013 [-0.0034, +0.0000] (the comparator minus the loop)
+```
+
+- command:
+
+  ```
+  PYTHONPATH=src ~/.venvs/twl-learn/bin/python src/scripts/v3_attribution_score.py --comparator results/raw/step2/v3_loop_s0/closed_loop.jsonl --lookback results/raw/step2/v3_attr_lookback/closed_loop.jsonl --prompt results/raw/step2/v3_attr_prompt/closed_loop.jsonl --dedup results/raw/step2/v3_attr_dedup/closed_loop.jsonl --repro-smoke results/raw/step2/v3_attr_repro_smoke/closed_loop.jsonl --comparator-smoke results/raw/step2/v3_loop_s0_smoke/closed_loop.jsonl --tau-log results/raw/run_logs/20261209_v3_tau3/tau.log --anchors results/raw/run_logs/20261124_step2_anchors/anchors.log --score-log results/raw/run_logs/20261209_v3_score/score.log
+  ```
+
+- runs: none; the inputs are on the command line
+- NOTES: "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 [0.5410, 0.6289]" (9bb42b8 2026-12-10)
+- caveat: Descriptive: no prediction and no verdict word (NOTES 2026-12-10, V3 ATTRIBUTION SCORED). M'(2) seed 0 at tau 0.52 on the 574 selection files, in-sample; a simulated clock. The lookback arm drops the two parts that act only through it.

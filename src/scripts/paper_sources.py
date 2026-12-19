@@ -250,6 +250,48 @@ SOURCES: dict[str, Source] = {
             f"{LABELS}/v2_s2",
         ),
     ),
+    # v3's attribution loops A1-A3 against its verdict loop, run on 34c4925 as 9bb42b8
+    # records (NOTES 2026-12-10, V3 ATTRIBUTION SCORED); descriptive, no prediction.
+    "v3_attr": Source(
+        "v3_attribution_score.py",
+        (
+            "--comparator",
+            f"{STEP2}/v3_loop_s0/closed_loop.jsonl",
+            "--lookback",
+            f"{STEP2}/v3_attr_lookback/closed_loop.jsonl",
+            "--prompt",
+            f"{STEP2}/v3_attr_prompt/closed_loop.jsonl",
+            "--dedup",
+            f"{STEP2}/v3_attr_dedup/closed_loop.jsonl",
+            "--repro-smoke",
+            f"{STEP2}/v3_attr_repro_smoke/closed_loop.jsonl",
+            "--comparator-smoke",
+            f"{STEP2}/v3_loop_s0_smoke/closed_loop.jsonl",
+            "--tau-log",
+            TAU3,
+            "--anchors",
+            ANCHORS,
+            "--score-log",
+            "results/raw/run_logs/20261209_v3_score/score.log",
+        ),
+        venv="twl-learn",
+        # as v3_score's: the comparator's model file and its fit's train log, M'(2)'s lineage
+        # (its models, relabels and their train logs), and the selection set's label files
+        reads=(
+            f"{LABELS}/num",
+            f"{STEP2}/v3_m2",
+            f"{STEP2}/v3_m1",
+            f"{STEP2}/v2_m3",
+            f"{LABELS}/onpolicy",
+            f"{LABELS}/v2_s1",
+            f"{LABELS}/v2_s2",
+            f"{LABELS}/v2_s3",
+            f"{LABELS}/v3_s1",
+            f"{LABELS}/v3_s2",
+            f"{V3LOGS}_fit1/train.log",
+            f"{V3LOGS}_fit2/train.log",
+        ),
+    ),
     "tax": Source("occupancy_tax.py"),
     "worker": Source("worker_memory.py"),
     "alloc": Source("allocator_decisions.py", PASS6),
@@ -528,6 +570,14 @@ H_V3 = (
     "entirely above 0.5), the precision bar met; the mechanism NOT FALSIFIED, its fall to "
     "0.30 reached; lag and calibration MET; the convergence NOT FALSIFIED, at or below "
     "0.05, |gap(1)| above |gap(2)| not shown, pending Ali's ruling on relabel 3"
+)
+H_V3ATTR = (
+    "2026-12-10 — V3 ATTRIBUTION SCORED (descriptive; no prediction, no verdict word): A1 (the "
+    "lookback, with the two parts that act only through it) Δg_cl +0.4519 [+0.3705, +0.5297], "
+    "the CI entirely above 0; A2 (the prompt's cut) Δg_cl +0.1621 [+0.1152, +0.2118], the CI "
+    "entirely above 0; A3 (the dedup) Δg_cl +0.0018 [-0.0006, +0.0060], the CI includes 0; "
+    "paired by file on all 574 files, the comparator v3's verdict loop 1, g_cl 0.5861 "
+    "[0.5410, 0.6289]"
 )
 
 CLAIMS: tuple[Claim, ...] = (
@@ -1474,5 +1524,80 @@ CLAIMS: tuple[Claim, ...] = (
         "v3_conv",
         r"^READING \(convergence",
         H_V3,
+    ),
+    Claim(
+        "v3_arm_lookback",
+        "v3 without the lookback, with the two parts that act only through it (descriptive): "
+        "g_cl, false-commit rate and the mechanism share",
+        "v3_attr",
+        r"^ARM lookback \(",
+        H_V3ATTR,
+    ),
+    Claim(
+        "v3_attr_lookback",
+        "v3's attribution, the lookback, with the two parts that act only through it "
+        "(descriptive): the verdict loop minus the loop without it, "
+        "paired by file",
+        "v3_attr",
+        r"^ATTRIBUTION lookback:",
+        H_V3ATTR,
+    ),
+    Claim(
+        "v3_beside_lookback",
+        "v3's attribution, the lookback, with the two parts that act only through it, beside: the "
+        "paired differences in false-commit rate and "
+        "mechanism share",
+        "v3_attr",
+        r"^BESIDE lookback: Delta",
+        H_V3ATTR,
+    ),
+    Claim(
+        "v3_arm_prompt",
+        "v3 without the prompt's cut (descriptive): g_cl, false-commit rate and the mechanism "
+        "share",
+        "v3_attr",
+        r"^ARM prompt \(",
+        H_V3ATTR,
+    ),
+    Claim(
+        "v3_attr_prompt",
+        "v3's attribution, the prompt's cut (descriptive): the verdict loop minus the loop "
+        "without it, "
+        "paired by file",
+        "v3_attr",
+        r"^ATTRIBUTION prompt:",
+        H_V3ATTR,
+    ),
+    Claim(
+        "v3_beside_prompt",
+        "v3's attribution, the prompt's cut, beside: the paired differences in false-commit rate "
+        "and "
+        "mechanism share",
+        "v3_attr",
+        r"^BESIDE prompt: Delta",
+        H_V3ATTR,
+    ),
+    Claim(
+        "v3_arm_dedup",
+        "v3 without the dedup (descriptive): g_cl, false-commit rate and the mechanism share",
+        "v3_attr",
+        r"^ARM dedup \(",
+        H_V3ATTR,
+    ),
+    Claim(
+        "v3_attr_dedup",
+        "v3's attribution, the dedup (descriptive): the verdict loop minus the loop without it, "
+        "paired by file",
+        "v3_attr",
+        r"^ATTRIBUTION dedup:",
+        H_V3ATTR,
+    ),
+    Claim(
+        "v3_beside_dedup",
+        "v3's attribution, the dedup, beside: the paired differences in false-commit rate and "
+        "mechanism share",
+        "v3_attr",
+        r"^BESIDE dedup: Delta",
+        H_V3ATTR,
     ),
 )

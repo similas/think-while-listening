@@ -865,11 +865,17 @@ before its treatment; it is read with that caveat.
 \textbf{The committer.} A learned committer, judged in closed loop on its
 own stream, held its pre-registered prediction in its third design, after
 two designs that failed theirs: it closes a share $g_{\mathrm{cl}} = \VthreeGcl$ of LocalAgreement-2's gap to a
-perfect committer, in correct-committed words ($n=\SelFiles$ files). That verdict is
-in-sample on files earlier designs were examined on, compares different
-streams, is one verdict on that design's rule as a whole, and comes from a
-replay on a simulated clock; its sealed out-of-sample test has not been
-run. It is reported
+perfect committer, in correct-committed words ($n=\SelFiles$ files). The
+lookback is the mechanism. Dropping one part of the rule at a time, on the
+same files, model and threshold, gives the paired difference, the full rule
+minus the rule without the part, $\Delta g_{\mathrm{cl}} = \VthreeAttrLookback$
+for the decode's 1.0\,s lookback (with the two parts that act only through
+it, and the change in the hypotheses' cadence), $\VthreeAttrPrompt$ for the prompt's cut, and $\VthreeAttrDedup$ for the
+dedup, whose interval includes zero. The parts interact, so the three need
+not add up. The verdict and its attribution are in-sample on files earlier
+designs were examined on, compare different streams, rest on three seeds of
+one fit (the attribution on one), and come from a replay on a simulated clock; its sealed out-of-sample test
+has not been run. It is reported
 \ifanonymous separately\else in \theauthors{} thesis\fi.
 \else
 The gate's prior is the set's own median, which a deployment must learn. The

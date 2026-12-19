@@ -630,11 +630,48 @@ hold every time it is cited:
   files on which every $\tau$ was then chosen;
 \item there is one verdict on the rule as a whole, the lookback, the prompt
   and the dedup together, on top of v2's rounds and tail guard; which part
-  did what is not shown;
+  did what was measured after it, descriptively and with no verdict
+  (below);
 \item it is a replay on a simulated clock, its three loops are three seeds
   of one fit after rounds run once, and the out-of-sample test, on the
   sealed 80 after the live step, has not been run.
 \end{itemize}
+
+\textbf{What each part did.} After the verdict, three more closed loops ran
+on the same $n=\SelFiles$ files with the scored model at its $\tau$. Each
+dropped one part of the rule and kept the others (without the lookback
+the other two are off, having nothing to act on), and each was registered
+as descriptive, with no prediction. The number read is the paired
+difference $\Delta g_{\mathrm{cl}}$, the full rule's loop minus the loop
+without the part, by file:
+\begin{itemize}
+\item \textbf{Without the lookback}, each hypothesis decodes from the
+  committed end, as in v2, and the prompt's cut and the dedup have nothing
+  to act on. $g_{\mathrm{cl}}$ falls to \VthreeArmLookbackGcl, and
+  $\Delta g_{\mathrm{cl}} = \VthreeAttrLookback$, its interval entirely
+  above 0. After a commit, the prefix stops at its first word in
+  \VthreeArmLookbackMech{} of offers, against \VthreeMech{} with the
+  lookback (paired difference \VthreeAttrLookbackMech).
+\item \textbf{Without the prompt's cut}, the prompt is the whole committed
+  text, v2's prompt, so it repeats the committed words that the lookback
+  decodes again. $g_{\mathrm{cl}} = \VthreeArmPromptGcl$, and
+  $\Delta g_{\mathrm{cl}} = \VthreeAttrPrompt$, its interval entirely
+  above 0.
+\item \textbf{Without the dedup}, $g_{\mathrm{cl}} = \VthreeArmDedupGcl$,
+  and $\Delta g_{\mathrm{cl}} = \VthreeAttrDedup$, whose interval includes
+  0: its share is not detectable on these files. Beside, the dedup lowers
+  the false-commit rate: the paired difference is \VthreeAttrDedupFcr.
+\end{itemize}
+The lookback is the mechanism. It removes the cold start after a commit
+that v3 was registered to test, and the prompt's cut and the dedup act
+only through it. Its difference therefore holds the lookback together with
+those two parts, and also the change in the hypotheses' cadence that a
+shorter decode brings. The parts interact, so the three differences need
+not add up to v3's gain over v2, and none of them is a share of a total.
+Like the verdict, the attribution is in-sample on the selection files and
+in a replay on a simulated clock; it rests on one model seed, the verdict
+on three seeds of one fit. The loop without the
+lookback is not v2's verdict loop: its model is $M'(2)$, at v3's $\tau$.
 
 A learned committer met its prediction off-policy and failed it in each of
 step 2's three closed loops, two models and a segment rule. Its next
